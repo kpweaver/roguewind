@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Validate cross-file references in the shipped Emberwake content pack."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PACK = ROOT / "content" / "saltreach"
+
+
+def read(name: str):
+    return json.loads((PACK / name).read_text())
+
+
+def ids(name: str) -> set[str]:
+    return {row["id"] for row in read(name)}
+
+
+def base(spec: str) -> str:
+    return spec.split(":", 1)[0]
+
+
+def main() -> int:
+    item_ids = ids("items.json")
+    spell_ids = ids("spells.json")
+    effect_ids = ids("effects.json")
+    race_ids = ids("races.json")
+    class_ids = ids("classes.json")
+    creature_ids = ids("creatures.json")
+    npc_ids = ids("npcs.json")
+    faction_ids = ids("factions.json")
+    town_ids = ids("towns.json")
+    dungeon_ids = ids("dungeons.json")
+    tables = read("tables.json")
+    errors: list[str] = []
+
+    def require(value: str, valid: set[str], where: str) -> None:
+        if value not in valid:
+            errors.append(f"{where}: unknown id {value!r}")
+
+    def check_effects(entries: list[dict], where: str) -> None:
+        for index, effect in enumerate(entries):
+            require(effect["eff"], effect_ids, f"{where}.effects[{index}]")
+            if effect["eff"] == "summon":
+                require(effect.get("arg", ""), creature_ids, f"{where}.effects[{index}].arg")
+            if effect["eff"] in {"bound_weapon", "bound_item"}:
+                require(effect.get("arg", ""), item_ids, f"{where}.effects[{index}].arg")
+
+    for row in read("races.json"):
+        for value in row.get("powers", []):
+            require(value, spell_ids, f"race {row['id']}.powers")
+        check_effects(row.get("abilities", []), f"race {row['id']}")
+    for row in read("omens.json"):
+        for value in row.get("powers", []):
+            require(value, spell_ids, f"birthsign {row['id']}.powers")
+        for value in row.get("spells", []):
+            require(value, spell_ids, f"birthsign {row['id']}.spells")
+        check_effects(row.get("abilities", []), f"birthsign {row['id']}")
+    for row in read("classes.json"):
+        for value in row.get("gear", []):
+            require(base(value), item_ids, f"class {row['id']}.gear")
+        for value in row.get("spells", []):
+            require(value, spell_ids, f"class {row['id']}.spells")
+    for row in read("spells.json"):
+        check_effects(row.get("effects", []), f"spell {row['id']}")
+    for row in read("items.json"):
+        check_effects(row.get("effects", []), f"item {row['id']}")
+        check_effects(row.get("ench", {}).get("effects", []), f"item {row['id']}.ench")
+    for row in read("creatures.json"):
+        require(row["loot"], set(tables["loot"]), f"creature {row['id']}.loot")
+        for value in row.get("spells", []):
+            require(value, spell_ids, f"creature {row['id']}.spells")
+        if row.get("disease"):
+            require(row["disease"], set(tables["diseases"]), f"creature {row['id']}.disease")
+        check_effects(row.get("abilities", []), f"creature {row['id']}.abilities")
+        if row.get("onhit"):
+            check_effects([row["onhit"]], f"creature {row['id']}.onhit")
+    for row in read("npcs.json"):
+        require(row["race"], race_ids, f"npc {row['id']}.race")
+        require(row["cls"], class_ids, f"npc {row['id']}.class")
+        if row.get("faction"):
+            require(row["faction"], faction_ids, f"npc {row['id']}.faction")
+        if row.get("loot"):
+            require(row["loot"], set(tables["loot"]), f"npc {row['id']}.loot")
+        if row.get("sells"):
+            require(row["sells"], set(tables["shops"]), f"npc {row['id']}.sells")
+        for value in row.get("gear", []):
+            require(base(value), item_ids, f"npc {row['id']}.gear")
+        for key in ("spells", "teaches"):
+            for value in row.get(key, []):
+                require(value, spell_ids, f"npc {row['id']}.{key}")
+    for row in read("towns.json"):
+        for building in row["buildings"]:
+            for value in building.get("npcs", []):
+                require(value, npc_ids, f"town {row['id']} building {building['name']}")
+        for value in row.get("outdoor", []):
+            require(value, npc_ids, f"town {row['id']}.outdoor")
+    for row in read("dungeons.json"):
+        require(row["table"], set(tables["spawn"]), f"dungeon {row['id']}.table")
+        require(row["relic"], item_ids, f"dungeon {row['id']}.relic")
+        boss = row["boss"]
+        require(boss[4:], npc_ids, f"dungeon {row['id']}.boss") if boss.startswith("npc:") else require(boss, creature_ids, f"dungeon {row['id']}.boss")
+    for row in read("quests.json"):
+        require(row["giver"], npc_ids, f"quest {row['id']}.giver")
+        require(row["faction"], faction_ids, f"quest {row['id']}.faction")
+        require(row["dungeon"], dungeon_ids, f"quest {row['id']}.dungeon")
+        target_ids = item_ids if row["type"] == "fetch" else creature_ids | npc_ids
+        require(row["target"], target_ids, f"quest {row['id']}.target")
+        for value in row.get("items", []):
+            require(value, item_ids, f"quest {row['id']}.items")
+    for section in ("loot", "chest"):
+        for table, rows in tables[section].items():
+            for row in rows:
+                require(row[0], item_ids, f"tables.{section}.{table}")
+    for table, rows in tables["shops"].items():
+        for value in rows:
+            require(base(value), item_ids, f"tables.shops.{table}")
+    for biome, rows in tables["flora"].items():
+        for value in rows:
+            require(value, item_ids, f"tables.flora.{biome}")
+    for table, rows in tables["spawn"].items():
+        for value, _floor in rows:
+            require(value[4:], npc_ids, f"tables.spawn.{table}") if value.startswith("npc:") else require(value, creature_ids, f"tables.spawn.{table}")
+    for biome, rows in tables["wild"].items():
+        for value in rows:
+            require(value, creature_ids, f"tables.wild.{biome}")
+    for disease, value in tables["diseases"].items():
+        check_effects(value["effects"], f"disease {disease}")
+    meta = read("meta.json")
+    require(meta["start_town"], town_ids, "meta.start_town")
+    for value in meta["start_items"]:
+        require(base(value), item_ids, "meta.start_items")
+    for school, value in meta["starter_spells"].items():
+        require(value, spell_ids, f"meta.starter_spells.{school}")
+
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    print("content references valid")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

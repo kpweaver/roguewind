@@ -1,7 +1,7 @@
 [
 {
 "id": "mud_rat",
-"name": "mud rat",
+"name": "Rat",
 "glyph": "r",
 "color": "a08060",
 "level": 1,
@@ -28,7 +28,7 @@
 },
 {
 "id": "shore_crab",
-"name": "shore crab",
+"name": "Mudcrab",
 "glyph": "c",
 "color": "e07050",
 "level": 1,
@@ -54,7 +54,7 @@
 },
 {
 "id": "marsh_hopper",
-"name": "marsh hopper",
+"name": "Scrib",
 "glyph": "h",
 "color": "70c050",
 "level": 2,
@@ -79,7 +79,7 @@
 },
 {
 "id": "bog_strider",
-"name": "bog strider",
+"name": "Kwama Forager",
 "glyph": "S",
 "color": "608040",
 "level": 4,
@@ -111,7 +111,7 @@
 },
 {
 "id": "marsh_hound",
-"name": "marsh hound",
+"name": "Nix-Hound",
 "glyph": "d",
 "color": "b08040",
 "level": 3,
@@ -137,7 +137,7 @@
 },
 {
 "id": "reed_stalker",
-"name": "reed stalker",
+"name": "Alit",
 "glyph": "f",
 "color": "c0a030",
 "level": 6,
@@ -163,7 +163,7 @@
 },
 {
 "id": "ash_boar",
-"name": "ash boar",
+"name": "Kagouti",
 "glyph": "b",
 "color": "806050",
 "level": 5,
@@ -189,7 +189,7 @@
 },
 {
 "id": "marsh_wisp",
-"name": "marsh wisp",
+"name": "Ancestor Ghost",
 "glyph": "w",
 "color": "c0ffff",
 "level": 3,
@@ -224,7 +224,7 @@
 },
 {
 "id": "bone_thrall",
-"name": "bone thrall",
+"name": "Skeleton",
 "glyph": "z",
 "color": "e0e0d0",
 "level": 3,
@@ -261,7 +261,7 @@
 },
 {
 "id": "barrow_guard",
-"name": "barrow guard",
+"name": "Greater Bonewalker",
 "glyph": "Z",
 "color": "d0d0a0",
 "level": 7,
@@ -294,7 +294,7 @@
 },
 {
 "id": "pale_shade",
-"name": "pale shade",
+"name": "Bonelord",
 "glyph": "G",
 "color": "a0b0ff",
 "level": 6,
@@ -338,7 +338,7 @@
 },
 {
 "id": "barrow_king",
-"name": "Barrow-King Othrem",
+"name": "Ancestral Guardian Othrelas",
 "glyph": "K",
 "color": "ffe080",
 "level": 11,
@@ -376,7 +376,7 @@
 },
 {
 "id": "brass_scuttler",
-"name": "brass scuttler",
+"name": "Centurion Spider",
 "glyph": "x",
 "color": "c8a040",
 "level": 4,
@@ -413,7 +413,7 @@
 },
 {
 "id": "brass_sentinel",
-"name": "brass sentinel",
+"name": "Centurion Sphere",
 "glyph": "X",
 "color": "e0b040",
 "level": 9,
@@ -450,7 +450,7 @@
 },
 {
 "id": "kesh_warden",
-"name": "Kesh Warden-Engine",
+"name": "Steam Centurion",
 "glyph": "W",
 "color": "fff080",
 "level": 13,
@@ -488,7 +488,7 @@
 },
 {
 "id": "ember_imp",
-"name": "ember imp",
+"name": "Flame Atronach",
 "glyph": "i",
 "color": "ff7030",
 "level": 5,
@@ -523,7 +523,7 @@
 },
 {
 "id": "hollow_knight",
-"name": "hollow knight",
+"name": "Dremora",
 "glyph": "H",
 "color": "c03050",
 "level": 10,
@@ -555,7 +555,7 @@
 },
 {
 "id": "hollow_seer",
-"name": "hollow seer",
+"name": "Daedroth",
 "glyph": "e",
 "color": "ff50a0",
 "level": 9,
@@ -591,7 +591,7 @@
 },
 {
 "id": "hollow_herald",
-"name": "Herald of the Hollow King",
+"name": "Golden Saint",
 "glyph": "D",
 "color": "ff2040",
 "level": 15,

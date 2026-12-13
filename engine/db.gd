@@ -94,7 +94,11 @@ static func effect_label(e: Dictionary) -> String:
 		elif creatures.has(arg):
 			s += " " + creatures[arg]["name"]
 		elif items.has(arg):
-			s += " " + items[arg]["name"]
+			var item_name: String = items[arg]["name"]
+			if e["eff"] in ["bound_weapon", "bound_item"] and item_name.begins_with("Bound "):
+				s = item_name
+			else:
+				s += " " + item_name
 	if not ed.get("no_mag", false):
 		var mn: float = float(e.get("min", e.get("mag", 1)))
 		var mx: float = float(e.get("max", e.get("mag", mn)))

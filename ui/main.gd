@@ -350,7 +350,7 @@ func describe(x: int, y: int) -> String:
 			fs += " (locked %d)" % int(f["lock"])
 		parts.append(fs)
 	var names: Dictionary = {T.FLOOR: "floor", T.WALL: "wall", T.DOOR: "closed door", T.DOOR_OPEN: "open door", T.WATER: "shallows",
-		T.DEEP: "deep water", T.GRASS: "grass", T.TREE: "tree", T.SWAMP: "bog", T.ROAD: "road", T.SAND: "sand", T.ASH: "ash",
+		T.DEEP: "deep water", T.GRASS: "grass", T.TREE: "tree", T.SWAMP: "Bitter Coast swamp", T.ROAD: "road", T.SAND: "mudflat", T.ASH: "ashland",
 		T.ROCK: "rock", T.DOWN: "way down", T.UP: "way up", T.REEDS: "reeds", T.BRIDGE: "bridge", T.LAVA: "lava",
 		T.WOOD_WALL: "timber wall", T.PLANK: "plank floor"}
 	parts.append(str(names.get(m.get_t(x, y), "ground")))
@@ -849,7 +849,7 @@ func pick_race() -> void:
 			build["race"] = rid
 			pick_omen()})
 		entries.append({"t": "      " + ", ".join(sk) + ".  " + ", ".join(ab), "c": "607080"})
-	open_menu("Choose your people", entries)
+	open_menu("Choose your race", entries)
 
 func pick_omen() -> void:
 	var entries: Array = []
@@ -858,7 +858,7 @@ func pick_omen() -> void:
 		entries.append({"t": o["name"], "d": o["desc"], "f": func() -> void:
 			build["omen"] = oid
 			pick_class()})
-	open_menu("Under which omen were you born?", entries)
+	open_menu("Under which birthsign were you born?", entries)
 
 func pick_class() -> void:
 	var entries: Array = []
@@ -871,7 +871,7 @@ func pick_class() -> void:
 			build["cls"] = cid
 			start_game()})
 	entries.append({"t": "Custom class...", "d": "Choose your own specialization, attributes and skills.", "f": func() -> void: custom_class()})
-	open_menu("Choose your class", entries)
+	open_menu("Choose your class", entries, {"footer": "Acrobatics is listed on some classes and is inactive."})
 
 func custom_class() -> void:
 	var cls: Dictionary = {"name": "Adventurer", "spec": "", "fav": [], "major": [], "minor": [], "gear": ["iron_dagger", "leather_cuirass"]}
@@ -925,7 +925,7 @@ func pick_multi(title: String, ids: Array, names: Dictionary, count: int, done: 
 func start_game() -> void:
 	var seed_v: int = int(Time.get_unix_time_from_system()) ^ (randi() << 8)
 	g = Game.new_game(seed_v, build)
-	g.msg("Press ? for help. Walk into people to speak with them.", "808080")
+	g.msg("Press ? for help. Walk into NPCs to speak with them.", "808080")
 	close_all_menus()
 	queue_redraw()
 
@@ -1078,7 +1078,9 @@ func rest_menu() -> void:
 			g.act_rest(h)
 			g.run()
 			after_action()})
-	open_menu("Rest", es, {"body": "Each hour restores Health by a tenth of your Endurance and Magicka by 0.15 x Intelligence. Magicka does not return by any other means than rest, potions and shrines."})
+	var recovery: String = "Stunted Magicka prevents recovery by resting." if g.player.has_eff("stunted_magicka") \
+		else "Each hour restores Magicka by 0.15 × Intelligence."
+	open_menu("Rest", es, {"body": "Each hour restores Health by a tenth of your Endurance. " + recovery})
 
 func levelup_menu() -> void:
 	var chosen: Array = []
@@ -1138,7 +1140,7 @@ func talk_menu(npc: Actor) -> void:
 		if sv.has("rest"):
 			es.append({"t": "Rent a bed (10 gold, 8 hours)", "f": func() -> void:
 				if g.player.gold < 10:
-					said[0] = "Ten coin, friend. No coin, no bed."
+					said[0] = "Ten drakes, friend. No drakes, no bed."
 				else:
 					g.player.gold -= 10
 					close_all_menus()
@@ -1268,11 +1270,11 @@ func recharge_menu(gem: Item) -> void:
 	open_menu("Spend the soul of %s on..." % gem.soul_name, es)
 
 func altar_menu() -> void:
-	open_menu("The altar of the Tide Mother", [
+	open_menu("The Tribunal Temple altar", [
 		{"t": "Pray (restores Health and Magicka, cures disease; once the tide has turned)", "f": func() -> void:
 			var p: Actor = g.player
 			if int(p.powers_used.get("altar", 0)) > g.now:
-				g.msg("The waters are still. Return tomorrow.")
+				g.msg("The shrine is quiet. Return tomorrow.")
 			else:
 				p.powers_used["altar"] = g.now + int(86400.0 / Rules.c("fTimeScale") * Rules.TPS)
 				p.hp = p.max_hp()
@@ -1397,7 +1399,7 @@ func enchant_menu(npc: Actor) -> void:
 				if it.type() == "soulgem" and it.soul > 0:
 					es.append({"t": it.name(), "r": "soul %d" % it.soul, "f": func() -> void: st["gem"] = it})
 			if es.is_empty():
-				es.append({"t": "You have no filled soul shards. Cast Soul Bind on a creature, then slay it."})
+				es.append({"t": "You have no filled soul gems. Cast Soul Trap on a creature, then slay it."})
 			return {"entries": es, "title": "Enchanting: choose a soul"}
 		if st["mode"] == "":
 			var it2: Item = st["item"]
@@ -1440,7 +1442,7 @@ func journal_menu() -> void:
 		es.append({"t": "%s %s" % ["[done]" if done else "[open]", q["title"]], "c": "707070" if done else "ffff80",
 			"d": "%s  (%s; return to %s)" % [q["offer"], where, DB.npcs[q["giver"]]["name"]]})
 	if es.is_empty():
-		es.append({"t": "You have taken on no tasks. Ask people about work."})
+		es.append({"t": "You have taken on no tasks. Ask NPCs about work."})
 	es.append({"t": "-- Standing --", "c": "606080"})
 	for fid: String in g.player.faction_ranks:
 		var fd: Dictionary = DB.factions[fid]
@@ -1542,7 +1544,7 @@ func draw_world_map() -> void:
 
 func draw_help() -> void:
 	var lines: Array = [
-		["MOVEMENT", "arrows, numpad, or h j k l y u b n. Walk into foes to attack, into people to talk, into doors to open."],
+		["MOVEMENT", "arrows, numpad, or h j k l y u b n. Walk into foes to attack, into NPCs to talk, into doors to open."],
 		["r / s", "toggle running / sneaking. Running drains Fatigue and trains Athletics. Sneak attacks on the unaware do 4x damage."],
 		["z or .", "wait one second.     R  rest (heals, restores Magicka, and is when you level up)."],
 		["Tab", "toggle full-power swings and quick jabs (minimum damage, half the time)."],
@@ -1557,7 +1559,7 @@ func draw_help() -> void:
 		["", "Attribute multipliers depend on which skills you raised. Trainers and skill books also count."],
 		["FATIGUE", "Low Fatigue makes everything worse: hitting, dodging, casting, bartering, sneaking. At zero you collapse."],
 		["TIME", "Every action costs simulated time. Fast weapons and light loads act more often. Spell durations run in seconds."],
-		["MAGICKA", "does not regenerate on its own. Rest, drink potions, or pray."],
+		["MAGICKA", "Recover it by resting, drinking potions, or praying. The Atronach absorbs spells and gains no Magicka from rest."],
 		["LOCKS", "walk into a locked door or open a locked chest with a lockpick in your pack. Probes disarm traps."],
 		["BINDINGS", "override any key by writing {\"key\": \"action\"} pairs to keys.json in the game's user data folder."]]
 	term.text(2, 1, "HELP", "ffff80")

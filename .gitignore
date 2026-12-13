@@ -2,6 +2,10 @@
 build/
 *.tmp
 .DS_Store
+__pycache__/
+*.pyc
+/Morrowind Data Files/
+/.morrowind-reference/
 
 # local working notes
 CLAUDE.md

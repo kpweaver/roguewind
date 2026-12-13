@@ -1,7 +1,8 @@
 # Content pack format
 
 Everything setting-specific lives in one folder of JSON files, the *content pack*.
-The shipped pack is `content/saltreach/`. The engine (`engine/`) holds rules and
+The shipped Morrowind pack is `content/saltreach/`; the legacy directory name is
+retained for save/build compatibility. The engine (`engine/`) holds rules and
 systems only; `engine/db.gd` loads the pack at startup.
 
 This guide describes every file and field, what is safe to change, and what the
@@ -19,10 +20,10 @@ a `name` (what the player sees).
   (listed under [Ids the engine depends on](#ids-the-engine-depends-on)), and the
   tests and existing save files use them too.
 
-Example: to rename a people, edit only `name` and `desc` in `races.json`:
+Example: to rename a race, edit only `name` and `desc` in `races.json`:
 
 ```json
-{"id": "saltborn", "name": "Saltborn", "desc": "Coast-dwellers and deckhands...", ...}
+{"id": "saltborn", "name": "Redguard", "desc": "The most naturally talented warriors...", ...}
 ```
 
 ## Before you edit
@@ -94,25 +95,26 @@ The window title and app name are separate: `config/name` in `project.godot`.
 
 ## races.json
 
-Playable peoples; also used for NPCs.
+Playable races; also used for NPCs.
 
 | Field | Meaning |
 |---|---|
 | `id`, `name`, `desc` | Identity and chargen text. |
-| `attrs` | Base value for all eight attributes. Shipped peoples total 310. |
+| `attrs` | Base value for all eight attributes. Shipped races total 310. |
 | `skills` | Skill id → starting bonus. |
 | `abilities` | Effect entries applied permanently (resistances, weaknesses). |
 | `powers` | Spell ids usable once per day (the spell must have `"power": true`). |
 
 ## omens.json
 
-Birth omens chosen at character creation.
+Birthsigns chosen at character creation.
 
 | Field | Meaning |
 |---|---|
 | `id`, `name`, `desc` | Identity and chargen text. `desc` is hand-written; keep it in step with the numbers. |
 | `abilities` | Permanent effect entries. |
 | `powers` | Once-a-day spell ids. |
+| `spells` | Optional spell ids learned at character creation. These use ordinary Magicka costs and cast chances. |
 
 ## classes.json
 
@@ -183,17 +185,17 @@ Creatures use three ratings instead of the 27 skills.
 
 ## npcs.json
 
-NPC stats are calculated from people, class and level.
+NPC stats are calculated from race, class and level.
 
 | Field | Meaning |
 |---|---|
 | `id`, `name`, `glyph`, `color` | Identity and appearance. |
-| `race`, `cls`, `level` | People id, class id, level. |
+| `race`, `cls`, `level` | Race id, class id, level. |
 | `disp` | Base disposition (0–100). |
 | `gold` | Barter gold, refreshed on restock. |
 | `gear` | Item specs; equipped automatically. |
 | `hostile` | `true` = attacks on sight. |
-| `generic` | `true` = an unnamed type that can appear many times ("wrecker"). |
+| `generic` | `true` = an unnamed type that can appear many times ("smuggler"). |
 | `boss` | `true` for dungeon bosses. |
 | `guard` | `true` = enforces the law and accepts bounty payment. |
 | `loot` | Key into `tables.json` → `loot`. |
@@ -326,7 +328,7 @@ These are referenced from code. Rename their `name`, keep their `id`.
 - **Effects:** every id in `effects.json`.
 - **Dungeon types:** `cave`, `tomb`, `ruin`, `shrine`.
 - **Biomes:** `sand`, `swamp`, `grass`, `ash`.
-- **Tests:** `tests/run_tests.gd` uses several people, class, omen, item and
+- **Tests:** `tests/run_tests.gd` uses several race, class, birthsign, item and
   spell ids. If you change those ids the tests need the same change.
 
 ## Where the rest lives

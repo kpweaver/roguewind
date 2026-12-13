@@ -45,14 +45,15 @@ static func cast(g: Game, a: Actor, spell_id: String, tx: int, ty: int) -> bool:
 			return true
 		Progression.use_skill(g, a, sp["school"], "cast")
 	g.pmsg(a, "%s cast%s %s." % [g.The(a), "" if a.is_player else "s", sp["name"]], "a0a0ff")
-	deliver(g, a, sp["effects"], tx, ty, sp["name"])
+	deliver(g, a, sp["effects"], tx, ty, sp["name"], 0.0 if is_power else float(sp["cost"]))
 	return true
 
 ## Deliver a bundle of effects from a caster toward a point.
-static func deliver(g: Game, a: Actor, effects: Array, tx: int, ty: int, src: String) -> void:
+static func deliver(g: Game, a: Actor, effects: Array, tx: int, ty: int, src: String, spell_cost: float = -1.0) -> void:
 	var self_effs: Array = []
 	var touch_effs: Array = []
 	var target_effs: Array = []
+	var absorption_rolls: Dictionary = {}
 	var area: float = 0.0
 	for e: Dictionary in effects:
 		match str(e.get("range", "self")):
@@ -67,7 +68,7 @@ static func deliver(g: Game, a: Actor, effects: Array, tx: int, ty: int, src: St
 		var t: Actor = g.map.actor_at(tx, ty)
 		if maxi(absi(tx - a.x), absi(ty - a.y)) > 1:
 			t = null
-		apply_effects(g, a, t, touch_effs, src, tx, ty)
+		_deliver_hit(g, a, t, touch_effs, src, tx, ty, spell_cost, absorption_rolls)
 	if not target_effs.is_empty():
 		var end := Vector2i(a.x, a.y)
 		var hit: Actor = null
@@ -85,9 +86,27 @@ static func deliver(g: Game, a: Actor, effects: Array, tx: int, ty: int, src: St
 			g.fx.append({"type": "burst", "at": end, "radius": rad, "color": fxc})
 			for o: Actor in g.map.actors.duplicate():
 				if not o.dead and maxi(absi(o.x - end.x), absi(o.y - end.y)) <= rad and g.map.los(end.x, end.y, o.x, o.y):
-					apply_effects(g, a, o, target_effs, src, end.x, end.y)
+					_deliver_hit(g, a, o, target_effs, src, end.x, end.y, spell_cost, absorption_rolls)
 		else:
-			apply_effects(g, a, hit, target_effs, src, end.x, end.y)
+			_deliver_hit(g, a, hit, target_effs, src, end.x, end.y, spell_cost, absorption_rolls)
+
+static func _deliver_hit(g: Game, caster: Actor, target: Actor, effects: Array, src: String,
+		x: int, y: int, spell_cost: float, absorption_rolls: Dictionary) -> void:
+	if spell_cost >= 0.0 and target != null and not target.dead and target != caster:
+		var chance: float = clampf(target.eff("spell_absorption"), 0.0, 100.0)
+		if chance > 0.0:
+			if not absorption_rolls.has(target.id):
+				var harmful: bool = effects.any(func(e: Dictionary) -> bool: return DB.effects[e["eff"]].get("harmful", false))
+				if harmful:
+					var absorbed: bool = g.rng.chance(chance * 0.01)
+					absorption_rolls[target.id] = absorbed
+					if absorbed:
+						g.provoke(target, caster)
+						target.mp = minf(target.max_mp(), target.mp + spell_cost)
+						g.pmsg(target, "You absorb %s." % src if target.is_player else "%s absorbs %s." % [g.The(target), src], "a0a0ff")
+			if absorption_rolls.get(target.id, false):
+				return
+	apply_effects(g, caster, target, effects, src, x, y)
 
 static func apply_effects(g: Game, caster: Actor, target: Actor, effects: Array, src: String, px: int = -1, py: int = -1) -> void:
 	for e: Dictionary in effects:

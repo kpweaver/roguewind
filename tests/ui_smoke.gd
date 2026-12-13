@@ -18,11 +18,21 @@ func _init() -> void:
 	await process_frame
 	await process_frame
 	dump(ui, "title")
-	ui.set("build", {"name": "Smoke", "race": "saltborn", "omen": "heron", "cls": "marshwarden"})
+	ui.set("build", {"name": "Smoke", "race": "", "omen": "", "cls": ""})
 	ui.call("pick_race")
 	dump(ui, "race menu")
-	ui.call("start_game")
+	ui.call("menu_input", "j") # Orc is the tenth race.
+	dump(ui, "birthsign menu")
+	ui.call("menu_input", "k") # The Atronach is the eleventh birthsign.
+	dump(ui, "class menu")
+	ui.call("menu_input", "PageDown")
+	dump(ui, "class menu page 2")
+	ui.call("menu_input", "d") # Nightblade is on the second page.
 	var g: Game = ui.get("g")
+	if g == null or g.player.race != "orc" or g.player.omen != "atronach" or g.player.cls_name != "Nightblade":
+		push_error("Could not create an Orc Nightblade born under The Atronach")
+		quit(1)
+		return
 	dump(ui, "play")
 	for k: String in ["l", "l", "j", "r", "s", "Tab", "z"]:
 		ui.call("play_input", k)

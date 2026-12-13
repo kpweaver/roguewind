@@ -476,7 +476,7 @@ func act_use(it: Item) -> void:
 			if it.soul > 0:
 				ui_request = {"type": "recharge", "item": it}
 			else:
-				msg("The shard is empty. Bind a soul with a Soul Bind spell.")
+				msg("The soul gem is empty. Cast Soul Trap to capture a soul.")
 			return
 		_:
 			if it.slot() != "":
@@ -540,7 +540,8 @@ func act_rest(hours: int, safe: bool = false) -> int:
 		now += per_hour_ticks
 		next_pulse = now + Rules.TPS
 		player.hp = minf(player.max_hp(), player.hp + Rules.rest_health_per_hour(player.attr("end")))
-		player.mp = minf(player.max_mp(), player.mp + Rules.rest_magicka_per_hour(player.attr("int")))
+		if not player.has_eff("stunted_magicka"):
+			player.mp = minf(player.max_mp(), player.mp + Rules.rest_magicka_per_hour(player.attr("int")))
 		player.fp = player.max_fp()
 		for a: Actor in map.actors:
 			Magic.expire_all_timed(self, a)

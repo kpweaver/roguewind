@@ -1,7 +1,7 @@
 [
 {
 "id": "gulls_rest",
-"name": "Gull's Rest",
+"name": "Seyda Neen",
 "x": 14,
 "y": 62,
 "w": 30,
@@ -12,7 +12,7 @@
 ],
 "buildings": [
 {
-"name": "Customs Hut",
+"name": "Census and Excise Office",
 "x": 10,
 "y": 3,
 "w": 9,
@@ -23,7 +23,7 @@
 ]
 },
 {
-"name": "Oakum's Chandlery",
+"name": "Arrille's Tradehouse",
 "x": 21,
 "y": 3,
 "w": 8,
@@ -34,7 +34,7 @@
 ]
 },
 {
-"name": "Reed House",
+"name": "Seyda Neen Apothecary",
 "x": 2,
 "y": 10,
 "w": 7,
@@ -45,7 +45,7 @@
 ]
 },
 {
-"name": "Brann's Yard",
+"name": "Seyda Neen Training Yard",
 "x": 21,
 "y": 11,
 "w": 8,
@@ -63,14 +63,14 @@
 },
 {
 "id": "harrowmead",
-"name": "Harrowmead",
+"name": "Pelagiad",
 "x": 58,
 "y": 38,
 "w": 34,
 "h": 20,
 "buildings": [
 {
-"name": "Ironhand Forge",
+"name": "Meldor: Armorer",
 "x": 2,
 "y": 2,
 "w": 9,
@@ -81,7 +81,7 @@
 ]
 },
 {
-"name": "Covenant Hall",
+"name": "Fighters Guild",
 "x": 13,
 "y": 2,
 "w": 10,
@@ -92,7 +92,7 @@
 ]
 },
 {
-"name": "The Barley Mow",
+"name": "Halfway Tavern",
 "x": 25,
 "y": 2,
 "w": 8,
@@ -104,7 +104,7 @@
 ]
 },
 {
-"name": "Tide Shrine",
+"name": "Tribunal Temple",
 "x": 3,
 "y": 12,
 "w": 10,
@@ -116,7 +116,7 @@
 "altar": true
 },
 {
-"name": "Wen's Farmhouse",
+"name": "Drarayne Thelas' House",
 "x": 24,
 "y": 13,
 "w": 8,
@@ -135,7 +135,7 @@
 },
 {
 "id": "caldwick",
-"name": "Caldwick",
+"name": "Balmora",
 "x": 98,
 "y": 10,
 "w": 36,
@@ -143,7 +143,7 @@
 "walled": true,
 "buildings": [
 {
-"name": "Lanternwrights' College",
+"name": "Mages Guild",
 "x": 3,
 "y": 3,
 "w": 12,
@@ -155,7 +155,7 @@
 ]
 },
 {
-"name": "Morvane Counting-House",
+"name": "Hlaalu Council Manor",
 "x": 18,
 "y": 3,
 "w": 10,
@@ -166,7 +166,7 @@
 ]
 },
 {
-"name": "Garrison Stores",
+"name": "Fighters Guild Armory",
 "x": 3,
 "y": 13,
 "w": 9,
@@ -177,7 +177,7 @@
 ]
 },
 {
-"name": "Koll's Emporium",
+"name": "Ra'Virr: Trader",
 "x": 16,
 "y": 14,
 "w": 8,
@@ -188,7 +188,7 @@
 ]
 },
 {
-"name": "The Pit",
+"name": "Caius Cosades' House",
 "x": 26,
 "y": 13,
 "w": 7,

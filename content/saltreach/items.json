@@ -1,7 +1,7 @@
 [
 {
 "id": "iron_dagger",
-"name": "iron dagger",
+"name": "Iron Dagger",
 "type": "weapon",
 "skill": "short_blade",
 "chop": [
@@ -25,7 +25,7 @@
 },
 {
 "id": "steel_dagger",
-"name": "steel dagger",
+"name": "Steel Dagger",
 "type": "weapon",
 "skill": "short_blade",
 "chop": [
@@ -49,7 +49,7 @@
 },
 {
 "id": "silver_stiletto",
-"name": "silver stiletto",
+"name": "Silver Dagger",
 "type": "weapon",
 "skill": "short_blade",
 "chop": [
@@ -73,7 +73,7 @@
 },
 {
 "id": "iron_shortsword",
-"name": "iron shortsword",
+"name": "Iron Shortsword",
 "type": "weapon",
 "skill": "short_blade",
 "chop": [
@@ -97,7 +97,7 @@
 },
 {
 "id": "steel_shortsword",
-"name": "steel shortsword",
+"name": "Steel Shortsword",
 "type": "weapon",
 "skill": "short_blade",
 "chop": [
@@ -121,7 +121,7 @@
 },
 {
 "id": "blacksteel_tanto",
-"name": "blacksteel fang",
+"name": "Daedric Tanto",
 "type": "weapon",
 "skill": "short_blade",
 "chop": [
@@ -145,7 +145,7 @@
 },
 {
 "id": "iron_longsword",
-"name": "iron longsword",
+"name": "Iron Longsword",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -169,7 +169,7 @@
 },
 {
 "id": "steel_longsword",
-"name": "steel longsword",
+"name": "Steel Longsword",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -193,7 +193,7 @@
 },
 {
 "id": "steel_sabre",
-"name": "steel sabre",
+"name": "Steel Saber",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -217,7 +217,7 @@
 },
 {
 "id": "silver_longsword",
-"name": "silver longsword",
+"name": "Silver Longsword",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -241,7 +241,7 @@
 },
 {
 "id": "blacksteel_longsword",
-"name": "blacksteel longsword",
+"name": "Daedric Longsword",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -265,7 +265,7 @@
 },
 {
 "id": "iron_greatsword",
-"name": "iron greatsword",
+"name": "Iron Claymore",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -290,7 +290,7 @@
 },
 {
 "id": "steel_greatsword",
-"name": "steel greatsword",
+"name": "Steel Claymore",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -315,7 +315,7 @@
 },
 {
 "id": "hand_axe",
-"name": "hand axe",
+"name": "Iron War Axe",
 "type": "weapon",
 "skill": "axe",
 "chop": [
@@ -339,7 +339,7 @@
 },
 {
 "id": "steel_war_axe",
-"name": "steel war axe",
+"name": "Steel War Axe",
 "type": "weapon",
 "skill": "axe",
 "chop": [
@@ -363,7 +363,7 @@
 },
 {
 "id": "iron_battleaxe",
-"name": "iron battleaxe",
+"name": "Iron Battle Axe",
 "type": "weapon",
 "skill": "axe",
 "chop": [
@@ -388,7 +388,7 @@
 },
 {
 "id": "blacksteel_axe",
-"name": "blacksteel war axe",
+"name": "Daedric Battle Axe",
 "type": "weapon",
 "skill": "axe",
 "chop": [
@@ -412,7 +412,7 @@
 },
 {
 "id": "club",
-"name": "wooden club",
+"name": "Chitin Club",
 "type": "weapon",
 "skill": "blunt",
 "chop": [
@@ -436,7 +436,7 @@
 },
 {
 "id": "iron_mace",
-"name": "iron mace",
+"name": "Iron Mace",
 "type": "weapon",
 "skill": "blunt",
 "chop": [
@@ -460,7 +460,7 @@
 },
 {
 "id": "steel_mace",
-"name": "steel mace",
+"name": "Steel Mace",
 "type": "weapon",
 "skill": "blunt",
 "chop": [
@@ -484,7 +484,7 @@
 },
 {
 "id": "iron_warhammer",
-"name": "iron warhammer",
+"name": "Iron Warhammer",
 "type": "weapon",
 "skill": "blunt",
 "chop": [
@@ -509,7 +509,7 @@
 },
 {
 "id": "oak_staff",
-"name": "oak staff",
+"name": "Wooden Staff",
 "type": "weapon",
 "skill": "blunt",
 "chop": [
@@ -534,7 +534,7 @@
 },
 {
 "id": "iron_spear",
-"name": "iron spear",
+"name": "Iron Spear",
 "type": "weapon",
 "skill": "spear",
 "chop": [
@@ -559,7 +559,7 @@
 },
 {
 "id": "steel_spear",
-"name": "steel spear",
+"name": "Steel Spear",
 "type": "weapon",
 "skill": "spear",
 "chop": [
@@ -584,7 +584,7 @@
 },
 {
 "id": "steel_halberd",
-"name": "steel halberd",
+"name": "Steel Halberd",
 "type": "weapon",
 "skill": "spear",
 "chop": [
@@ -609,7 +609,7 @@
 },
 {
 "id": "shortbow",
-"name": "shortbow",
+"name": "Short Bow",
 "type": "weapon",
 "skill": "marksman",
 "chop": [
@@ -635,7 +635,7 @@
 },
 {
 "id": "longbow",
-"name": "longbow",
+"name": "Long Bow",
 "type": "weapon",
 "skill": "marksman",
 "chop": [
@@ -661,7 +661,7 @@
 },
 {
 "id": "horn_bow",
-"name": "hornbow",
+"name": "Bonemold Long Bow",
 "type": "weapon",
 "skill": "marksman",
 "chop": [
@@ -687,7 +687,7 @@
 },
 {
 "id": "ghost_blade",
-"name": "ghost blade",
+"name": "Bound Longsword",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -713,7 +713,7 @@
 },
 {
 "id": "embertongue",
-"name": "Embertongue",
+"name": "Steel Flameblade",
 "type": "weapon",
 "skill": "long_blade",
 "chop": [
@@ -798,7 +798,7 @@
 },
 {
 "id": "arrow_iron",
-"name": "iron arrow",
+"name": "Iron Arrow",
 "type": "ammo",
 "dmg": [
 1,
@@ -809,7 +809,7 @@
 },
 {
 "id": "arrow_steel",
-"name": "steel arrow",
+"name": "Steel Arrow",
 "type": "ammo",
 "dmg": [
 1,
@@ -820,7 +820,7 @@
 },
 {
 "id": "arrow_silver",
-"name": "silver arrow",
+"name": "Silver Arrow",
 "type": "ammo",
 "dmg": [
 2,
@@ -831,7 +831,7 @@
 },
 {
 "id": "leather_helm",
-"name": "leather helm",
+"name": "Netch Leather Helm",
 "type": "armor",
 "slot": "helm",
 "ar": 5,
@@ -842,7 +842,7 @@
 },
 {
 "id": "leather_cuirass",
-"name": "leather cuirass",
+"name": "Netch Leather Cuirass",
 "type": "armor",
 "slot": "cuirass",
 "ar": 5,
@@ -853,7 +853,7 @@
 },
 {
 "id": "leather_pauldrons",
-"name": "leather pauldrons",
+"name": "Netch Leather Pauldrons",
 "type": "armor",
 "slot": "pauldrons",
 "ar": 5,
@@ -864,7 +864,7 @@
 },
 {
 "id": "leather_greaves",
-"name": "leather greaves",
+"name": "Netch Leather Greaves",
 "type": "armor",
 "slot": "greaves",
 "ar": 5,
@@ -875,7 +875,7 @@
 },
 {
 "id": "leather_boots",
-"name": "leather boots",
+"name": "Netch Leather Boots",
 "type": "armor",
 "slot": "boots",
 "ar": 5,
@@ -886,7 +886,7 @@
 },
 {
 "id": "leather_gauntlets",
-"name": "leather gauntlets",
+"name": "Netch Leather Gauntlets",
 "type": "armor",
 "slot": "gauntlets",
 "ar": 5,
@@ -897,7 +897,7 @@
 },
 {
 "id": "buckler",
-"name": "leather buckler",
+"name": "Netch Leather Shield",
 "type": "armor",
 "slot": "shield",
 "ar": 5,
@@ -908,7 +908,7 @@
 },
 {
 "id": "eelskin_helm",
-"name": "eelskin helm",
+"name": "Chitin Helm",
 "type": "armor",
 "slot": "helm",
 "ar": 10,
@@ -919,7 +919,7 @@
 },
 {
 "id": "eelskin_cuirass",
-"name": "eelskin cuirass",
+"name": "Chitin Cuirass",
 "type": "armor",
 "slot": "cuirass",
 "ar": 10,
@@ -930,7 +930,7 @@
 },
 {
 "id": "eelskin_pauldrons",
-"name": "eelskin pauldrons",
+"name": "Chitin Pauldrons",
 "type": "armor",
 "slot": "pauldrons",
 "ar": 10,
@@ -941,7 +941,7 @@
 },
 {
 "id": "eelskin_greaves",
-"name": "eelskin greaves",
+"name": "Chitin Greaves",
 "type": "armor",
 "slot": "greaves",
 "ar": 10,
@@ -952,7 +952,7 @@
 },
 {
 "id": "eelskin_boots",
-"name": "eelskin boots",
+"name": "Chitin Boots",
 "type": "armor",
 "slot": "boots",
 "ar": 10,
@@ -963,7 +963,7 @@
 },
 {
 "id": "eelskin_gauntlets",
-"name": "eelskin gauntlets",
+"name": "Chitin Gauntlets",
 "type": "armor",
 "slot": "gauntlets",
 "ar": 10,
@@ -974,7 +974,7 @@
 },
 {
 "id": "eelskin_shield",
-"name": "eelskin shield",
+"name": "Chitin Shield",
 "type": "armor",
 "slot": "shield",
 "ar": 10,
@@ -985,7 +985,7 @@
 },
 {
 "id": "ring_helm",
-"name": "ringmail helm",
+"name": "Imperial Chain Coif",
 "type": "armor",
 "slot": "helm",
 "ar": 12,
@@ -996,7 +996,7 @@
 },
 {
 "id": "ring_cuirass",
-"name": "ringmail cuirass",
+"name": "Imperial Chain Cuirass",
 "type": "armor",
 "slot": "cuirass",
 "ar": 12,
@@ -1007,7 +1007,7 @@
 },
 {
 "id": "ring_pauldrons",
-"name": "ringmail pauldrons",
+"name": "Imperial Chain Pauldrons",
 "type": "armor",
 "slot": "pauldrons",
 "ar": 12,
@@ -1018,7 +1018,7 @@
 },
 {
 "id": "ring_greaves",
-"name": "ringmail greaves",
+"name": "Imperial Chain Greaves",
 "type": "armor",
 "slot": "greaves",
 "ar": 12,
@@ -1029,7 +1029,7 @@
 },
 {
 "id": "ring_boots",
-"name": "ringmail boots",
+"name": "Imperial Steel Boots",
 "type": "armor",
 "slot": "boots",
 "ar": 12,
@@ -1040,7 +1040,7 @@
 },
 {
 "id": "ring_gauntlets",
-"name": "ringmail gauntlets",
+"name": "Imperial Steel Gauntlets",
 "type": "armor",
 "slot": "gauntlets",
 "ar": 12,
@@ -1051,7 +1051,7 @@
 },
 {
 "id": "ring_shield",
-"name": "ringmail shield",
+"name": "Imperial Shield",
 "type": "armor",
 "slot": "shield",
 "ar": 12,
@@ -1062,7 +1062,7 @@
 },
 {
 "id": "scale_helm",
-"name": "bronze scale helm",
+"name": "Bonemold Helm",
 "type": "armor",
 "slot": "helm",
 "ar": 20,
@@ -1073,7 +1073,7 @@
 },
 {
 "id": "scale_cuirass",
-"name": "bronze scale cuirass",
+"name": "Bonemold Cuirass",
 "type": "armor",
 "slot": "cuirass",
 "ar": 20,
@@ -1084,7 +1084,7 @@
 },
 {
 "id": "scale_pauldrons",
-"name": "bronze scale pauldrons",
+"name": "Bonemold Pauldrons",
 "type": "armor",
 "slot": "pauldrons",
 "ar": 20,
@@ -1095,7 +1095,7 @@
 },
 {
 "id": "scale_greaves",
-"name": "bronze scale greaves",
+"name": "Bonemold Greaves",
 "type": "armor",
 "slot": "greaves",
 "ar": 20,
@@ -1106,7 +1106,7 @@
 },
 {
 "id": "scale_boots",
-"name": "bronze scale boots",
+"name": "Bonemold Boots",
 "type": "armor",
 "slot": "boots",
 "ar": 20,
@@ -1117,7 +1117,7 @@
 },
 {
 "id": "scale_gauntlets",
-"name": "bronze scale gauntlets",
+"name": "Bonemold Gauntlets",
 "type": "armor",
 "slot": "gauntlets",
 "ar": 20,
@@ -1128,7 +1128,7 @@
 },
 {
 "id": "scale_shield",
-"name": "bronze scale shield",
+"name": "Bonemold Shield",
 "type": "armor",
 "slot": "shield",
 "ar": 20,
@@ -1139,7 +1139,7 @@
 },
 {
 "id": "iron_helm",
-"name": "iron helm",
+"name": "Iron Helmet",
 "type": "armor",
 "slot": "helm",
 "ar": 10,
@@ -1150,7 +1150,7 @@
 },
 {
 "id": "iron_cuirass",
-"name": "iron cuirass",
+"name": "Iron Cuirass",
 "type": "armor",
 "slot": "cuirass",
 "ar": 10,
@@ -1161,7 +1161,7 @@
 },
 {
 "id": "iron_pauldrons",
-"name": "iron pauldrons",
+"name": "Iron Pauldrons",
 "type": "armor",
 "slot": "pauldrons",
 "ar": 10,
@@ -1172,7 +1172,7 @@
 },
 {
 "id": "iron_greaves",
-"name": "iron greaves",
+"name": "Iron Greaves",
 "type": "armor",
 "slot": "greaves",
 "ar": 10,
@@ -1183,7 +1183,7 @@
 },
 {
 "id": "iron_boots",
-"name": "iron boots",
+"name": "Iron Boots",
 "type": "armor",
 "slot": "boots",
 "ar": 10,
@@ -1194,7 +1194,7 @@
 },
 {
 "id": "iron_gauntlets",
-"name": "iron gauntlets",
+"name": "Iron Gauntlets",
 "type": "armor",
 "slot": "gauntlets",
 "ar": 10,
@@ -1205,7 +1205,7 @@
 },
 {
 "id": "iron_shield",
-"name": "iron shield",
+"name": "Iron Shield",
 "type": "armor",
 "slot": "shield",
 "ar": 10,
@@ -1216,7 +1216,7 @@
 },
 {
 "id": "steel_helm",
-"name": "steel plate helm",
+"name": "Steel Helm",
 "type": "armor",
 "slot": "helm",
 "ar": 16,
@@ -1227,7 +1227,7 @@
 },
 {
 "id": "steel_cuirass",
-"name": "steel plate cuirass",
+"name": "Steel Cuirass",
 "type": "armor",
 "slot": "cuirass",
 "ar": 16,
@@ -1238,7 +1238,7 @@
 },
 {
 "id": "steel_pauldrons",
-"name": "steel plate pauldrons",
+"name": "Steel Pauldrons",
 "type": "armor",
 "slot": "pauldrons",
 "ar": 16,
@@ -1249,7 +1249,7 @@
 },
 {
 "id": "steel_greaves",
-"name": "steel plate greaves",
+"name": "Steel Greaves",
 "type": "armor",
 "slot": "greaves",
 "ar": 16,
@@ -1260,7 +1260,7 @@
 },
 {
 "id": "steel_boots",
-"name": "steel plate boots",
+"name": "Steel Boots",
 "type": "armor",
 "slot": "boots",
 "ar": 16,
@@ -1271,7 +1271,7 @@
 },
 {
 "id": "steel_gauntlets",
-"name": "steel plate gauntlets",
+"name": "Steel Gauntlets",
 "type": "armor",
 "slot": "gauntlets",
 "ar": 16,
@@ -1282,7 +1282,7 @@
 },
 {
 "id": "steel_shield",
-"name": "steel plate shield",
+"name": "Steel Shield",
 "type": "armor",
 "slot": "shield",
 "ar": 16,
@@ -1293,7 +1293,7 @@
 },
 {
 "id": "blacksteel_helm",
-"name": "blacksteel helm",
+"name": "Daedric Face of Terror",
 "type": "armor",
 "slot": "helm",
 "ar": 30,
@@ -1304,7 +1304,7 @@
 },
 {
 "id": "blacksteel_cuirass",
-"name": "blacksteel cuirass",
+"name": "Daedric Cuirass",
 "type": "armor",
 "slot": "cuirass",
 "ar": 30,
@@ -1315,7 +1315,7 @@
 },
 {
 "id": "blacksteel_pauldrons",
-"name": "blacksteel pauldrons",
+"name": "Daedric Pauldrons",
 "type": "armor",
 "slot": "pauldrons",
 "ar": 30,
@@ -1326,7 +1326,7 @@
 },
 {
 "id": "blacksteel_greaves",
-"name": "blacksteel greaves",
+"name": "Daedric Greaves",
 "type": "armor",
 "slot": "greaves",
 "ar": 30,
@@ -1337,7 +1337,7 @@
 },
 {
 "id": "blacksteel_boots",
-"name": "blacksteel boots",
+"name": "Daedric Boots",
 "type": "armor",
 "slot": "boots",
 "ar": 30,
@@ -1348,7 +1348,7 @@
 },
 {
 "id": "blacksteel_gauntlets",
-"name": "blacksteel gauntlets",
+"name": "Daedric Gauntlets",
 "type": "armor",
 "slot": "gauntlets",
 "ar": 30,
@@ -1359,7 +1359,7 @@
 },
 {
 "id": "blacksteel_shield",
-"name": "blacksteel shield",
+"name": "Daedric Shield",
 "type": "armor",
 "slot": "shield",
 "ar": 30,
@@ -1370,7 +1370,7 @@
 },
 {
 "id": "robe_common",
-"name": "homespun robe",
+"name": "Common Robe",
 "type": "clothing",
 "slot": "robe",
 "weight": 3,
@@ -1379,7 +1379,7 @@
 },
 {
 "id": "robe_fine",
-"name": "embroidered robe",
+"name": "Exquisite Robe",
 "type": "clothing",
 "slot": "robe",
 "weight": 3,
@@ -1388,7 +1388,7 @@
 },
 {
 "id": "ring_copper",
-"name": "copper ring",
+"name": "Common Ring",
 "type": "clothing",
 "slot": "ring",
 "weight": 0.1,
@@ -1398,7 +1398,7 @@
 },
 {
 "id": "ring_silver",
-"name": "silver ring",
+"name": "Expensive Ring",
 "type": "clothing",
 "slot": "ring",
 "weight": 0.1,
@@ -1408,7 +1408,7 @@
 },
 {
 "id": "amulet_bone",
-"name": "bone amulet",
+"name": "Common Amulet",
 "type": "clothing",
 "slot": "amulet",
 "weight": 0.2,
@@ -1417,7 +1417,7 @@
 },
 {
 "id": "amulet_silver",
-"name": "silver amulet",
+"name": "Expensive Amulet",
 "type": "clothing",
 "slot": "amulet",
 "weight": 0.2,
@@ -1426,7 +1426,7 @@
 },
 {
 "id": "ring_warding",
-"name": "ring of the tide",
+"name": "Ring of Fire Warding",
 "type": "clothing",
 "slot": "ring",
 "weight": 0.1,
@@ -1451,7 +1451,7 @@
 },
 {
 "id": "amulet_owl",
-"name": "owl-eye amulet",
+"name": "Amulet of Night Sight",
 "type": "clothing",
 "slot": "amulet",
 "weight": 0.2,
@@ -1471,7 +1471,7 @@
 },
 {
 "id": "ring_mending",
-"name": "ring of mending",
+"name": "Engraved Ring of Healing",
 "type": "clothing",
 "slot": "ring",
 "weight": 0.1,
@@ -1496,7 +1496,7 @@
 },
 {
 "id": "potion_mending",
-"name": "potion of mending",
+"name": "Standard Restore Health Potion",
 "type": "potion",
 "effects": [
 {
@@ -1511,7 +1511,7 @@
 },
 {
 "id": "potion_mending_strong",
-"name": "strong potion of mending",
+"name": "Quality Restore Health",
 "type": "potion",
 "effects": [
 {
@@ -1526,7 +1526,7 @@
 },
 {
 "id": "potion_vigor",
-"name": "potion of vigor",
+"name": "Standard Restore Fatigue",
 "type": "potion",
 "effects": [
 {
@@ -1541,7 +1541,7 @@
 },
 {
 "id": "potion_clarity",
-"name": "potion of clarity",
+"name": "Standard Restore Magicka Potion",
 "type": "potion",
 "effects": [
 {
@@ -1556,7 +1556,7 @@
 },
 {
 "id": "potion_oxblood",
-"name": "oxblood draught",
+"name": "Standard Fortify Strength",
 "type": "potion",
 "effects": [
 {
@@ -1572,7 +1572,7 @@
 },
 {
 "id": "potion_fleet",
-"name": "fleetfoot draught",
+"name": "Standard Fortify Speed",
 "type": "potion",
 "effects": [
 {
@@ -1588,7 +1588,7 @@
 },
 {
 "id": "potion_cure_disease",
-"name": "fever tonic",
+"name": "Potion of Cure Common Disease",
 "type": "potion",
 "effects": [
 {
@@ -1601,7 +1601,7 @@
 },
 {
 "id": "potion_cure_poison",
-"name": "antivenom",
+"name": "Potion of Cure Poison",
 "type": "potion",
 "effects": [
 {
@@ -1614,7 +1614,7 @@
 },
 {
 "id": "potion_shadow",
-"name": "shadow tincture",
+"name": "Standard Potion of Shadow",
 "type": "potion",
 "effects": [
 {
@@ -1629,7 +1629,7 @@
 },
 {
 "id": "potion_firewall",
-"name": "ashwater",
+"name": "Standard Fire Resistance",
 "type": "potion",
 "effects": [
 {
@@ -1644,7 +1644,7 @@
 },
 {
 "id": "marsh_lily",
-"name": "marsh lily",
+"name": "Marshmerrow",
 "type": "ingredient",
 "effects": [
 {
@@ -1667,7 +1667,7 @@
 },
 {
 "id": "sedge_root",
-"name": "sedge root",
+"name": "Saltrice",
 "type": "ingredient",
 "effects": [
 {
@@ -1689,7 +1689,7 @@
 },
 {
 "id": "gullwort",
-"name": "gullwort",
+"name": "Chokeweed",
 "type": "ingredient",
 "effects": [
 {
@@ -1711,7 +1711,7 @@
 },
 {
 "id": "saltcap",
-"name": "saltcap mushroom",
+"name": "Violet Coprinus",
 "type": "ingredient",
 "effects": [
 {
@@ -1733,7 +1733,7 @@
 },
 {
 "id": "glowcap",
-"name": "glowcap mushroom",
+"name": "Luminous Russula",
 "type": "ingredient",
 "effects": [
 {
@@ -1755,7 +1755,7 @@
 },
 {
 "id": "emberbloom",
-"name": "emberbloom petal",
+"name": "Fire Petal",
 "type": "ingredient",
 "effects": [
 {
@@ -1777,7 +1777,7 @@
 },
 {
 "id": "ashmoss",
-"name": "ash moss",
+"name": "Scathecraw",
 "type": "ingredient",
 "effects": [
 {
@@ -1799,7 +1799,7 @@
 },
 {
 "id": "bog_strider_gland",
-"name": "strider gland",
+"name": "Kwama Cuttle",
 "type": "ingredient",
 "effects": [
 {
@@ -1821,7 +1821,7 @@
 },
 {
 "id": "crab_meat",
-"name": "crab meat",
+"name": "Crab Meat",
 "type": "ingredient",
 "effects": [
 {
@@ -1843,7 +1843,7 @@
 },
 {
 "id": "rat_tail",
-"name": "rat tail",
+"name": "Rat Meat",
 "type": "ingredient",
 "effects": [
 {
@@ -1865,7 +1865,7 @@
 },
 {
 "id": "wisp_dust",
-"name": "wisp dust",
+"name": "Ectoplasm",
 "type": "ingredient",
 "effects": [
 {
@@ -1886,7 +1886,7 @@
 },
 {
 "id": "grave_dust",
-"name": "grave dust",
+"name": "Gravedust",
 "type": "ingredient",
 "effects": [
 {
@@ -1907,7 +1907,7 @@
 },
 {
 "id": "bone_meal",
-"name": "bone meal",
+"name": "Bonemeal",
 "type": "ingredient",
 "effects": [
 {
@@ -1930,7 +1930,7 @@
 },
 {
 "id": "brass_filings",
-"name": "brass filings",
+"name": "Scrap Metal",
 "type": "ingredient",
 "effects": [
 {
@@ -1951,7 +1951,7 @@
 },
 {
 "id": "hollow_heart",
-"name": "hollow heart",
+"name": "Daedra's Heart",
 "type": "ingredient",
 "effects": [
 {
@@ -1973,7 +1973,7 @@
 },
 {
 "id": "eel_oil",
-"name": "eel oil",
+"name": "Muck",
 "type": "ingredient",
 "effects": [
 {
@@ -1995,7 +1995,7 @@
 },
 {
 "id": "hound_fang",
-"name": "marsh hound fang",
+"name": "Hound Meat",
 "type": "ingredient",
 "effects": [
 {
@@ -2018,7 +2018,7 @@
 },
 {
 "id": "bread",
-"name": "loaf of bread",
+"name": "Bread",
 "type": "ingredient",
 "effects": [
 {
@@ -2040,7 +2040,7 @@
 },
 {
 "id": "lockpick_crude",
-"name": "crude lockpick",
+"name": "Apprentice's Lockpick",
 "type": "tool",
 "tool": "lockpick",
 "quality": 1.0,
@@ -2050,7 +2050,7 @@
 },
 {
 "id": "lockpick_fine",
-"name": "fine lockpick",
+"name": "Journeyman's Lockpick",
 "type": "tool",
 "tool": "lockpick",
 "quality": 1.3,
@@ -2060,7 +2060,7 @@
 },
 {
 "id": "lockpick_master",
-"name": "master's lockpick",
+"name": "Master's Lockpick",
 "type": "tool",
 "tool": "lockpick",
 "quality": 1.6,
@@ -2070,7 +2070,7 @@
 },
 {
 "id": "probe_crude",
-"name": "crude probe",
+"name": "Apprentice's Probe",
 "type": "tool",
 "tool": "probe",
 "quality": 1.0,
@@ -2080,7 +2080,7 @@
 },
 {
 "id": "probe_fine",
-"name": "fine probe",
+"name": "Journeyman's Probe",
 "type": "tool",
 "tool": "probe",
 "quality": 1.3,
@@ -2090,7 +2090,7 @@
 },
 {
 "id": "hammer_apprentice",
-"name": "tinker's hammer",
+"name": "Apprentice's Armorer's Hammer",
 "type": "tool",
 "tool": "hammer",
 "quality": 0.5,
@@ -2100,7 +2100,7 @@
 },
 {
 "id": "hammer_journeyman",
-"name": "smith's hammer",
+"name": "Journeyman's Armorer's Hammer",
 "type": "tool",
 "tool": "hammer",
 "quality": 1.0,
@@ -2110,7 +2110,7 @@
 },
 {
 "id": "hammer_master",
-"name": "master's tongs",
+"name": "Master's Armorer's Hammer",
 "type": "tool",
 "tool": "hammer",
 "quality": 1.5,
@@ -2120,7 +2120,7 @@
 },
 {
 "id": "mortar_apprentice",
-"name": "clay mortar",
+"name": "Apprentice's Mortar and Pestle",
 "type": "apparatus",
 "quality": 0.5,
 "value": 20,
@@ -2128,7 +2128,7 @@
 },
 {
 "id": "mortar_journeyman",
-"name": "stone mortar",
+"name": "Journeyman's Mortar and Pestle",
 "type": "apparatus",
 "quality": 1.0,
 "value": 120,
@@ -2136,7 +2136,7 @@
 },
 {
 "id": "mortar_master",
-"name": "brass mortar",
+"name": "Master's Mortar and Pestle",
 "type": "apparatus",
 "quality": 1.5,
 "value": 600,
@@ -2144,7 +2144,7 @@
 },
 {
 "id": "soulgem_petty",
-"name": "petty soul shard",
+"name": "Petty Soul Gem",
 "type": "soulgem",
 "capacity": 30,
 "value": 15,
@@ -2152,7 +2152,7 @@
 },
 {
 "id": "soulgem_lesser",
-"name": "lesser soul shard",
+"name": "Lesser Soul Gem",
 "type": "soulgem",
 "capacity": 60,
 "value": 45,
@@ -2160,7 +2160,7 @@
 },
 {
 "id": "soulgem_common",
-"name": "soul shard",
+"name": "Common Soul Gem",
 "type": "soulgem",
 "capacity": 120,
 "value": 120,
@@ -2168,7 +2168,7 @@
 },
 {
 "id": "soulgem_greater",
-"name": "greater soul shard",
+"name": "Greater Soul Gem",
 "type": "soulgem",
 "capacity": 180,
 "value": 400,
@@ -2176,7 +2176,7 @@
 },
 {
 "id": "torch",
-"name": "pitch torch",
+"name": "Torch",
 "type": "light",
 "radius": 4,
 "value": 2,
@@ -2184,7 +2184,7 @@
 },
 {
 "id": "lantern",
-"name": "storm lantern",
+"name": "Travel Lantern",
 "type": "light",
 "radius": 6,
 "value": 40,
@@ -2192,7 +2192,7 @@
 },
 {
 "id": "scroll_flame",
-"name": "scroll of the kiln",
+"name": "Scroll of Hellfire",
 "type": "scroll",
 "effects": [
 {
@@ -2209,7 +2209,7 @@
 },
 {
 "id": "scroll_knock",
-"name": "scroll of open ways",
+"name": "Scroll of Ondusi's Unhinging",
 "type": "scroll",
 "effects": [
 {
@@ -2224,7 +2224,7 @@
 },
 {
 "id": "scroll_return",
-"name": "scroll of homecoming",
+"name": "Wayfarer's Scroll of Recall",
 "type": "scroll",
 "effects": [
 {
@@ -2236,7 +2236,7 @@
 },
 {
 "id": "scroll_ward",
-"name": "scroll of the bulwark",
+"name": "Scroll of The Fifth Barrier",
 "type": "scroll",
 "effects": [
 {
@@ -2251,7 +2251,7 @@
 },
 {
 "id": "scroll_unseen",
-"name": "scroll of the unseen",
+"name": "Scroll of Invisibility",
 "type": "scroll",
 "effects": [
 {
@@ -2264,7 +2264,7 @@
 },
 {
 "id": "scroll_purge",
-"name": "scroll of clean blood",
+"name": "Temple Scroll of Cleansing",
 "type": "scroll",
 "effects": [
 {
@@ -2279,7 +2279,7 @@
 },
 {
 "id": "book_long_blade",
-"name": "\"The Level Edge\"",
+"name": "Words and Philosophy",
 "type": "book",
 "skill": "long_blade",
 "value": 150,
@@ -2287,7 +2287,7 @@
 },
 {
 "id": "book_axe",
-"name": "\"Notes on the Felling Stroke\"",
+"name": "\"The Axe Man\"",
 "type": "book",
 "skill": "axe",
 "value": 150,
@@ -2295,7 +2295,7 @@
 },
 {
 "id": "book_blunt",
-"name": "\"The Honest Mace\"",
+"name": "\"The Importance of Where\"",
 "type": "book",
 "skill": "blunt",
 "value": 150,
@@ -2303,7 +2303,7 @@
 },
 {
 "id": "book_spear",
-"name": "\"Nine Paces of Reach\"",
+"name": "\"36 Lessons of Vivec, Sermon 14\"",
 "type": "book",
 "skill": "spear",
 "value": 150,
@@ -2311,7 +2311,7 @@
 },
 {
 "id": "book_block",
-"name": "\"Behind the Rim\"",
+"name": "\"The Mirror\"",
 "type": "book",
 "skill": "block",
 "value": 150,
@@ -2319,7 +2319,7 @@
 },
 {
 "id": "book_armorer",
-"name": "\"The Tinker's Year\"",
+"name": "\"The Armorer's Challenge\"",
 "type": "book",
 "skill": "armorer",
 "value": 150,
@@ -2327,7 +2327,7 @@
 },
 {
 "id": "book_heavy_armor",
-"name": "\"Walking in Iron\"",
+"name": "\"Hallgerd's Tale\"",
 "type": "book",
 "skill": "heavy_armor",
 "value": 150,
@@ -2335,7 +2335,7 @@
 },
 {
 "id": "book_medium_armor",
-"name": "\"Rings and Scales\"",
+"name": "Bone, Part One",
 "type": "book",
 "skill": "medium_armor",
 "value": 150,
@@ -2343,7 +2343,7 @@
 },
 {
 "id": "book_light_armor",
-"name": "\"Hide and Wax\"",
+"name": "\"The Rear Guard\"",
 "type": "book",
 "skill": "light_armor",
 "value": 150,
@@ -2351,7 +2351,7 @@
 },
 {
 "id": "book_athletics",
-"name": "\"The Long Road Run\"",
+"name": "\"The Ransom of Zarek\"",
 "type": "book",
 "skill": "athletics",
 "value": 150,
@@ -2359,7 +2359,7 @@
 },
 {
 "id": "book_destruction",
-"name": "\"Kiln Catechism\"",
+"name": "\"The Art of War Magic\"",
 "type": "book",
 "skill": "destruction",
 "value": 150,
@@ -2367,7 +2367,7 @@
 },
 {
 "id": "book_alteration",
-"name": "\"On Weight and Ward\"",
+"name": "\"Breathing Water\"",
 "type": "book",
 "skill": "alteration",
 "value": 150,
@@ -2375,7 +2375,7 @@
 },
 {
 "id": "book_illusion",
-"name": "\"What the Eye Agrees To\"",
+"name": "Palla, Book I",
 "type": "book",
 "skill": "illusion",
 "value": 150,
@@ -2383,7 +2383,7 @@
 },
 {
 "id": "book_conjuration",
-"name": "\"Company of Bones\"",
+"name": "Feyfolken II",
 "type": "book",
 "skill": "conjuration",
 "value": 150,
@@ -2391,7 +2391,7 @@
 },
 {
 "id": "book_mysticism",
-"name": "\"The Anchor and the Thread\"",
+"name": "\"The Firsthold Revolt\"",
 "type": "book",
 "skill": "mysticism",
 "value": 150,
@@ -2399,7 +2399,7 @@
 },
 {
 "id": "book_restoration",
-"name": "\"A Wayfarer's Poultices\"",
+"name": "Withershins",
 "type": "book",
 "skill": "restoration",
 "value": 150,
@@ -2407,7 +2407,7 @@
 },
 {
 "id": "book_enchant",
-"name": "\"Shard and Setting\"",
+"name": "Feyfolken I",
 "type": "book",
 "skill": "enchant",
 "value": 150,
@@ -2415,7 +2415,7 @@
 },
 {
 "id": "book_alchemy",
-"name": "\"Bog Kitchen\"",
+"name": "\"The Cake and the Diamond\"",
 "type": "book",
 "skill": "alchemy",
 "value": 150,
@@ -2423,7 +2423,7 @@
 },
 {
 "id": "book_unarmored",
-"name": "\"The Open Hand Sutra\"",
+"name": "\"The Wraith's Wedding Dowry\"",
 "type": "book",
 "skill": "unarmored",
 "value": 150,
@@ -2431,7 +2431,7 @@
 },
 {
 "id": "book_security",
-"name": "\"Seven Pins\"",
+"name": "\"The Locked Room\"",
 "type": "book",
 "skill": "security",
 "value": 150,
@@ -2439,7 +2439,7 @@
 },
 {
 "id": "book_sneak",
-"name": "\"Soft Soles\"",
+"name": "Azura and the Box",
 "type": "book",
 "skill": "sneak",
 "value": 150,
@@ -2447,7 +2447,7 @@
 },
 {
 "id": "book_short_blade",
-"name": "\"The Brief Argument\"",
+"name": "2920, Sun's Dusk",
 "type": "book",
 "skill": "short_blade",
 "value": 150,
@@ -2455,7 +2455,7 @@
 },
 {
 "id": "book_marksman",
-"name": "\"Windage\"",
+"name": "\"The Marksmanship Lesson\"",
 "type": "book",
 "skill": "marksman",
 "value": 150,
@@ -2463,7 +2463,7 @@
 },
 {
 "id": "book_mercantile",
-"name": "\"Ledger of a Lean Year\"",
+"name": "\"A Dance in Fire, Chapter 6\"",
 "type": "book",
 "skill": "mercantile",
 "value": 150,
@@ -2471,7 +2471,7 @@
 },
 {
 "id": "book_speechcraft",
-"name": "\"Fair Words\"",
+"name": "\"36 Lessons of Vivec, Sermon 27\"",
 "type": "book",
 "skill": "speechcraft",
 "value": 150,
@@ -2479,7 +2479,7 @@
 },
 {
 "id": "book_hand_to_hand",
-"name": "\"Knuckle Almanac\"",
+"name": "Master Zoaraym's Tale",
 "type": "book",
 "skill": "hand_to_hand",
 "value": 150,
@@ -2487,21 +2487,21 @@
 },
 {
 "id": "gold_trinket",
-"name": "gilt trinket",
+"name": "Dwemer Coin",
 "type": "misc",
 "value": 25,
 "weight": 0.2
 },
 {
 "id": "silver_cup",
-"name": "silver cup",
+"name": "Silverware Cup",
 "type": "misc",
 "value": 40,
 "weight": 0.5
 },
 {
 "id": "pearl",
-"name": "marsh pearl",
+"name": "Pearl",
 "type": "misc",
 "value": 100,
 "weight": 0.1,
@@ -2509,7 +2509,7 @@
 },
 {
 "id": "amber",
-"name": "amber lump",
+"name": "Raw Glass",
 "type": "misc",
 "value": 60,
 "weight": 0.2,
@@ -2517,7 +2517,7 @@
 },
 {
 "id": "brass_cog",
-"name": "brass cog",
+"name": "Rusty Dwemer Cog",
 "type": "misc",
 "value": 20,
 "weight": 0.5,
@@ -2525,7 +2525,7 @@
 },
 {
 "id": "brass_core",
-"name": "humming brass core",
+"name": "Dwemer Tube",
 "type": "misc",
 "value": 220,
 "weight": 2,
@@ -2533,7 +2533,7 @@
 },
 {
 "id": "smuggled_silk",
-"name": "bolt of smuggled silk",
+"name": "Raw Ebony",
 "type": "misc",
 "value": 150,
 "weight": 2,
@@ -2541,7 +2541,7 @@
 },
 {
 "id": "barrow_seal",
-"name": "barrow-king's seal",
+"name": "Andrano Ancestral Seal",
 "type": "misc",
 "value": 300,
 "weight": 0.5,
@@ -2550,7 +2550,7 @@
 },
 {
 "id": "tax_ledger",
-"name": "stolen tax ledger",
+"name": "Census and Excise Ledger",
 "type": "misc",
 "value": 50,
 "weight": 1,
@@ -2558,7 +2558,7 @@
 },
 {
 "id": "sealed_letter",
-"name": "sealed letter",
+"name": "Sealed Orders",
 "type": "misc",
 "value": 5,
 "weight": 0.1,
@@ -2566,7 +2566,7 @@
 },
 {
 "id": "hollow_idol",
-"name": "idol of the Hollow King",
+"name": "Daedric Idol",
 "type": "misc",
 "value": 800,
 "weight": 3,
@@ -2575,7 +2575,7 @@
 },
 {
 "id": "resonator",
-"name": "Kesh resonator",
+"name": "Dwemer puzzle box",
 "type": "misc",
 "value": 500,
 "weight": 2,
@@ -2584,14 +2584,14 @@
 },
 {
 "id": "writ_of_release",
-"name": "writ of release",
+"name": "Release Identification",
 "type": "misc",
 "value": 1,
 "weight": 0.1
 },
 {
 "id": "gold",
-"name": "gold coin",
+"name": "Gold",
 "type": "gold",
 "weight": 0,
 "value": 1,

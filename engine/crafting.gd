@@ -178,7 +178,7 @@ static func enchant(g: Game, it: Item, gem: Item, mode: String, effects: Array, 
 		g.msg("That item is already enchanted.")
 		return false
 	if gem == null or gem.soul <= 0:
-		g.msg("You need a filled soul shard.")
+		g.msg("You need a filled soul gem.")
 		return false
 	var constant: bool = mode == "constant"
 	if constant and gem.soul < int(Rules.c("iSoulAmountForConstantEffect")):
@@ -248,7 +248,7 @@ static func capture_soul(g: Game, victim: Actor) -> void:
 			if best == null or float(it.d["capacity"]) < float(best.d["capacity"]):
 				best = it
 	if best == null:
-		g.msg("You have no shard able to hold the soul of %s." % g.the(victim))
+		g.msg("You have no soul gem able to hold the soul of %s." % g.the(victim))
 		return
 	var gem: Item = best
 	if best.count > 1:

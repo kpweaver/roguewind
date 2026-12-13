@@ -1,12 +1,15 @@
 # Emberwake
 
-A traditional ASCII roguelike built with Godot 4 and typed GDScript, set in an
-original region called the Saltreach.
+A traditional ASCII Morrowind fan roguelike built with Godot 4 and typed
+GDScript. It compresses Vvardenfell's Bitter Coast, Ascadian Isles, and nearby
+Ashlands into the existing seeded overworld.
 
 - Eight attributes and 27 skills that improve through use; no experience for kills.
+- Ten playable races, thirteen birthsigns, and 21 preset classes plus custom character builds.
 - Integer-tick time: weapon speed, movement and spell durations all run on one clock.
 - Melee, archery, spellcasting, alchemy, enchanting, spellmaking, stealth, barter and persuasion.
-- A seeded overworld with settlements, factions, quests and procedural dungeons.
+- A seeded Vvardenfell with Seyda Neen, Pelagiad, Balmora, canonical factions,
+  quests, and procedural caves, ancestral tombs, Dwemer ruins, and Daedric shrines.
 - Permadeath, with save and resume.
 
 ## Running
@@ -27,8 +30,10 @@ godot --headless --path . --script tests/run_tests.gd
 
 - `rules/` — tunable constants and skill definitions.
 - `engine/` — the simulation, with no UI dependencies.
-- `content/saltreach/` — the content pack (JSON). See `PACK_FORMAT.md`.
+- `content/saltreach/` — the Morrowind content pack (the path is retained for
+  save/build compatibility). See `PACK_FORMAT.md`.
 - `ui/` — the character-cell interface.
 - `tests/` — headless tests.
 
 `ADAPTATIONS.md` lists the simplifications made for a turn-based grid.
+`MORROWIND_CONVERSION.md` records the content mappings and verification status.

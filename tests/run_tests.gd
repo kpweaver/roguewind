@@ -16,7 +16,7 @@ func near(a: float, b: float, what: String, eps: float = 0.01) -> void:
 
 func _init() -> void:
 	DB.load_pack()
-	for t: String in ["formulas", "scheduler", "progression", "chargen", "combat_stats", "magic", "world", "playthrough",
+	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "playthrough",
 			"economy", "crafting", "save_load", "determinism"]:
 		print("== ", t)
 		call("test_" + t)
@@ -138,6 +138,7 @@ func test_progression() -> void:
 	check(p.level == lvl and p.pending_levels == 0, "kills grant no experience")
 
 func test_chargen() -> void:
+	check(DB.class_ids.size() == 21, "all 21 playable preset classes are available")
 	for rid: String in DB.race_ids:
 		for cid: String in DB.class_ids:
 			var g: Game = Game.new_game(3, {"name": "T", "race": rid, "omen": DB.omen_ids[0], "cls": cid})
@@ -145,6 +146,14 @@ func test_chargen() -> void:
 			check(p.hp > 0 and p.max_fp() > 0 and p.skills.size() == 27, "build %s/%s valid" % [rid, cid])
 			if rid != DB.race_ids[0]:
 				break
+			var cls: Dictionary = DB.classes[cid]
+			check(p.majors.size() == 5 and p.minors.size() == 5 and p.fav_attrs.size() == 2, "%s has a full skill profile" % cid)
+			for gear: String in cls["gear"]:
+				check(p.find_item(gear.get_slice(":", 0)) != null, "%s receives %s" % [cid, gear])
+	var archer: Actor = Game.new_game(3, build("archer")).player
+	check(archer.weapon_skill() == "marksman" and archer.count_item("arrow_iron") >= 30, "Archer starts with a usable bow")
+	var monk: Actor = Game.new_game(3, build("monk")).player
+	check(monk.weapon() == null and monk.skill_kind("hand_to_hand") == "major", "Monk starts ready for unarmed combat")
 	var g2: Game = Game.new_game(3, {"name": "T", "race": "varnic", "omen": "lantern", "cls": "kilnmage"})
 	near(g2.player.max_mp(), g2.player.attr("int") * 2.0, "varnic + lantern = 2.0x Int magicka")
 	check(g2.player.spells.has("ember_touch") and g2.player.spells.has("cinder_dart"), "starting spells")
@@ -154,6 +163,93 @@ func test_chargen() -> void:
 		for at: String in Rules.ATTRS:
 			sum += int(DB.races[rid]["attrs"][at])
 		check(sum == 310, "race %s attributes total 310 (got %d)" % [rid, sum])
+
+func test_racial_powers() -> void:
+	var g: Game = Game.new_game(5, {"race": "breton", "omen": "gull", "cls": "kilnmage"})
+	var p: Actor = g.player
+	near(p.max_mp(), p.attr("int") * 1.5, "Breton receives +0.5× Intelligence Magicka")
+	near(p.resist("magicka"), 50, "Breton resists Magicka")
+	check(p.spells.has("pw_dragon_skin") and Magic.cast(g, p, "pw_dragon_skin", p.x, p.y), "Breton can use Dragon Skin")
+	near(p.eff("shield"), 35, "Dragon Skin grants Shield")
+	check(not Magic.cast(g, p, "pw_dragon_skin", p.x, p.y), "Dragon Skin is limited to once per day")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	var reloaded: Game = SaveGame.from_dict(saved)
+	check(reloaded.player.race == "breton" and reloaded.player.has_eff("shield")
+		and not Magic.cast(reloaded, reloaded.player, "pw_dragon_skin", p.x, p.y), "new race and power cooldown survive a v1 save")
+
+	g = Game.new_game(5, {"race": "orc", "omen": "gull", "cls": "reaver"})
+	p = g.player
+	var agility: float = p.attr("agi")
+	var fatigue: float = p.max_fp()
+	near(p.resist("magicka"), 25, "Orc resists Magicka")
+	check(p.spells.has("pw_berserk") and Magic.cast(g, p, "pw_berserk", p.x, p.y), "Orc can use Berserk")
+	near(p.attr("agi"), agility - 15, "Orc Magicka resistance softens the 20-point Berserk Agility penalty")
+	near(p.eff("fortify_attack"), 30, "Berserk increases Attack")
+	near(p.max_fp(), fatigue + 35, "Berserk adds 50 maximum Fatigue and loses 15 from lower Agility")
+	Magic.expire_all_timed(g, p)
+	near(p.attr("agi"), agility, "Berserk expires")
+
+func test_birthsigns() -> void:
+	var g: Game = Game.new_game(5, {"race": "dalesman", "omen": "atronach", "cls": "kilnmage"})
+	var p: Actor = g.player
+	near(p.max_mp(), 3.0 * p.attr("int"), "Atronach receives +2× Intelligence Magicka")
+	near(p.eff("spell_absorption"), 50, "Atronach spell absorption chance")
+	p.mp = 0
+	p.hp -= 10
+	var injured_hp: float = p.hp
+	check(g.act_rest(1, true) == 1 and p.hp > injured_hp and p.mp == 0, "Atronach rests and heals without restoring Magicka")
+	Magic.apply_effects(g, null, p, [{"eff": "restore_magicka", "mag": 5}], "potion")
+	near(p.mp, 5, "Stunted Magicka still allows Restore Magicka")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	g = SaveGame.from_dict(saved)
+	p = g.player
+	check(p.omen == "atronach" and p.has_eff("stunted_magicka") and p.eff("spell_absorption") == 50,
+		"Atronach abilities survive a v1 save")
+	var foe: Actor = g.spawn("npc:hedge_witch", g.map, p.x + 1, p.y)
+	foe.skills["destruction"] = 100
+	g.map.set_t(foe.x, foe.y, GameMap.T.ROAD)
+	var spell: Dictionary = DB.spells["cr_hex"]
+	var hp_before: float = p.hp
+	# Take the same seeded rolls as casting does to select one absorb and one miss.
+	for should_absorb: bool in [true, false]:
+		for rng_seed: int in range(1, 100):
+			var rolls: Rng = Rng.new(rng_seed)
+			rolls.unit() # cast success
+			if rolls.chance(0.5) == should_absorb:
+				g.rng = Rng.new(rng_seed)
+				break
+		foe.mp = float(spell["cost"])
+		p.mp = p.max_mp() - 2
+		check(Magic.cast(g, foe, "cr_hex", p.x, p.y), "incoming spell cast")
+		if should_absorb:
+			check(p.hp == hp_before and not p.has_eff("drain_attribute"), "absorption blocks both hostile effects")
+			near(p.mp, p.max_mp(), "absorbed Magicka is capped at the maximum")
+		else:
+			check(p.hp < hp_before and p.has_eff("drain_attribute"), "failed absorption delivers both hostile effects")
+			near(p.mp, p.max_mp() - 2, "failed absorption grants no Magicka")
+
+	g = Game.new_game(5, {"race": "dalesman", "omen": "lord", "cls": "reaver"})
+	p = g.player
+	near(p.resist("fire"), -50, "The Lord increases incoming Fire Damage")
+	p.skills["restoration"] = 100
+	p.hp -= 25
+	var mp_before: float = p.mp
+	injured_hp = p.hp
+	check(p.spells.has("blood_of_the_north") and Magic.cast(g, p, "blood_of_the_north", p.x, p.y),
+		"The Lord grants a regular healing spell")
+	Magic.tick_effects(g, p)
+	near(p.hp, injured_hp + 6, "Blood of the North heals over time")
+	near(p.mp, mp_before - 10, "Blood of the North costs Magicka")
+
+	g = Game.new_game(5, {"race": "dalesman", "omen": "serpent", "cls": "reaver"})
+	p = g.player
+	p.skills["destruction"] = 100
+	foe = g.spawn("mud_rat", g.map, p.x + 1, p.y)
+	hp_before = p.hp
+	injured_hp = foe.hp
+	check(p.spells.has("star_curse") and Magic.cast(g, p, "star_curse", foe.x, foe.y), "The Serpent grants a touch spell")
+	near(foe.hp, injured_hp - 3, "Star-Curse poisons the adjacent target")
+	near(p.hp, hp_before - 1, "Star-Curse damages the caster")
 
 func test_combat_stats() -> void:
 	var g: Game = Game.new_game(11, build())
@@ -428,6 +524,12 @@ func test_save_load() -> void:
 		g2.act_wait()
 		check(g2.now > g.now, "loaded game keeps running")
 	SaveGame.delete(path)
+	g = Game.new_game(77, build("nightblade"))
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	g2 = SaveGame.from_dict(saved)
+	check(int(saved["version"]) == 1 and g2.player.cls_name == "Nightblade", "new class round-trips on save format v1")
+	check(g2.player.majors == g.player.majors and g2.player.minors == g.player.minors and g2.player.fav_attrs == g.player.fav_attrs,
+		"saved Nightblade skill profile and favored attributes are preserved")
 
 func test_determinism() -> void:
 	var sig: Array = []

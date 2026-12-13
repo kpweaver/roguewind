@@ -78,6 +78,21 @@
 "kind": "mod"
 },
 {
+"id": "spell_absorption",
+"name": "Spell Absorption",
+"school": "mysticism",
+"cost": 3,
+"kind": "mod"
+},
+{
+"id": "stunted_magicka",
+"name": "Stunted Magicka",
+"school": "destruction",
+"cost": 1,
+"kind": "mod",
+"no_mag": true
+},
+{
 "id": "resist_fire",
 "name": "Resist Fire",
 "school": "restoration",
@@ -114,14 +129,14 @@
 },
 {
 "id": "resist_disease",
-"name": "Resist Disease",
+"name": "Resist Common Disease",
 "school": "restoration",
 "cost": 2,
 "kind": "mod"
 },
 {
 "id": "cure_disease",
-"name": "Cure Disease",
+"name": "Cure Common Disease",
 "school": "restoration",
 "cost": 300,
 "kind": "special",
@@ -405,7 +420,7 @@
 },
 {
 "id": "calm",
-"name": "Calm",
+"name": "Calm Humanoid",
 "school": "illusion",
 "cost": 1,
 "kind": "mod",
@@ -423,7 +438,7 @@
 },
 {
 "id": "demoralize",
-"name": "Demoralize",
+"name": "Demoralize Humanoid",
 "school": "illusion",
 "cost": 1,
 "kind": "mod",
@@ -466,7 +481,7 @@
 },
 {
 "id": "soul_bind",
-"name": "Soul Bind",
+"name": "Soultrap",
 "school": "mysticism",
 "cost": 2,
 "kind": "mod",
@@ -495,14 +510,14 @@
 },
 {
 "id": "detect_life",
-"name": "Detect Life",
+"name": "Detect Animal",
 "school": "mysticism",
 "cost": 0.75,
 "kind": "mod"
 },
 {
 "id": "anchor",
-"name": "Anchor",
+"name": "Mark",
 "school": "mysticism",
 "cost": 350,
 "kind": "special",
@@ -511,7 +526,7 @@
 },
 {
 "id": "return",
-"name": "Return",
+"name": "Recall",
 "school": "mysticism",
 "cost": 350,
 "kind": "special",

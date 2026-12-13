@@ -1,7 +1,7 @@
 [
 {
 "id": "wrecker",
-"name": "wrecker",
+"name": "smuggler",
 "race": "saltborn",
 "cls": "cutpurse",
 "level": 2,
@@ -19,7 +19,7 @@
 },
 {
 "id": "wrecker_bow",
-"name": "wrecker archer",
+"name": "smuggler archer",
 "race": "saltborn",
 "cls": "marshwarden",
 "level": 3,
@@ -39,7 +39,7 @@
 },
 {
 "id": "wrecker_bruiser",
-"name": "wrecker bruiser",
+"name": "smuggler enforcer",
 "race": "gravelborn",
 "cls": "reaver",
 "level": 5,
@@ -58,7 +58,7 @@
 },
 {
 "id": "hedge_witch",
-"name": "renegade hexer",
+"name": "rogue mage",
 "race": "varnic",
 "cls": "kilnmage",
 "level": 6,
@@ -81,7 +81,7 @@
 },
 {
 "id": "wrecker_chief",
-"name": "Mad Jorrik Tarhand",
+"name": "Addamasartus Smuggler Chief",
 "race": "gravelborn",
 "cls": "reaver",
 "level": 8,
@@ -102,7 +102,7 @@
 },
 {
 "id": "hollow_cultist",
-"name": "hollow cultist",
+"name": "Daedra worshipper",
 "race": "cindermarked",
 "cls": "gravespeaker",
 "level": 7,
@@ -125,7 +125,7 @@
 },
 {
 "id": "warden_hesk",
-"name": "Warden Hesk",
+"name": "Sellus Gravius",
 "race": "dalesman",
 "cls": "reaver",
 "level": 8,
@@ -144,16 +144,16 @@
 "quests",
 "join"
 ],
-"greet": "Papers. ...Fine. You're released into the Reach. Stay out of the Wreckers' way, or better, put them out of mine.",
+"greet": "Your papers are in order. Welcome to Vvardenfell. If you want Imperial work, the smugglers in Addamasartus are a good place to begin.",
 "topics": {
-"work": "The Wreckers in the grotto up the coast lure barges onto the flats. Their chief is a brute called Jorrik. The Wardens pay for his kind.",
-"Gull's Rest": "Mud, gulls, and a customs hut. Harrowmead is east along the road; Caldwick north-east past the barrows."
+"work": "Smugglers occupy Addamasartus, a cave north of Seyda Neen. The Legion will pay to see their leader removed.",
+"Seyda Neen": "Seyda Neen is an Imperial port on the Bitter Coast. Pelagiad lies east along the road, and Balmora farther north beyond the foyada."
 }
 },
 {
 "id": "trader_mirelle",
-"name": "Mirelle Oakum",
-"race": "saltborn",
+"name": "Arrille",
+"race": "varnic",
 "cls": "factor",
 "level": 5,
 "glyph": "@",
@@ -165,15 +165,15 @@
 "repair"
 ],
 "sells": "general",
-"greet": "Fresh off the barge? You'll want rope, bread and a blade. I sell two of the three.",
+"greet": "This is Arrille's Tradehouse. I have a little of everything an outlander needs, and beds upstairs.",
 "topics": {
-"rumors": "Old Sedge Barrow has been showing lights at night. The dead there were never restful."
+"rumors": "Travelers have seen ghost-light around Andrano Ancestral Tomb. Disturbing Dunmer dead is rarely wise."
 }
 },
 {
 "id": "fen_asha",
-"name": "Asha-of-the-Reeds",
-"race": "fenwalker",
+"name": "Tolvise Othralen",
+"race": "cindermarked",
 "cls": "wayfarer",
 "level": 6,
 "glyph": "@",
@@ -190,15 +190,15 @@
 "restoration",
 "unarmored"
 ],
-"greet": "The fen gives, if you know how to ask. Lily, sedge, saltcap. Bring a mortar.",
+"greet": "Marshmerrow, saltrice, mushrooms\u2014Vvardenfell provides a patient alchemist with everything she needs.",
 "topics": {
 "alchemy": "Grind two things that share a virtue and you have a draught. The more you know, the more virtues you can read in a single leaf."
 }
 },
 {
 "id": "old_brann",
-"name": "Old Brann",
-"race": "dalesman",
+"name": "Raflod the Braggart",
+"race": "gravelborn",
 "cls": "reaver",
 "level": 9,
 "glyph": "@",
@@ -213,27 +213,27 @@
 "block",
 "athletics"
 ],
-"greet": "Thirty years a caravan guard. I can teach you to keep your guts in, for coin."
+"greet": "You look soft, outlander. Pay attention and I may teach you how to stay alive on these roads."
 },
 {
 "id": "fisher_tull",
-"name": "Tull",
-"race": "saltborn",
+"name": "Fargoth",
+"race": "hollin",
 "cls": "marshwarden",
 "level": 2,
 "glyph": "@",
 "color": "a0b0c0",
 "disp": 40,
 "gold": 30,
-"greet": "Crabs bite, hoppers bite, striders bite worse. Welcome to the coast.",
+"greet": "Fresh off the ship? Keep an eye on your pockets around the tradehouse.",
 "topics": {
-"rumors": "Wreckers' Grotto is north along the beach. I don't fish near there."
+"rumors": "Addamasartus lies north of town. Everyone knows it is a smuggler den, but the guards do nothing."
 }
 },
 {
 "id": "smith_dorga",
-"name": "Dorga Ironhand",
-"race": "gravelborn",
+"name": "Meldor",
+"race": "hollin",
 "cls": "reaver",
 "level": 10,
 "glyph": "@",
@@ -252,12 +252,12 @@
 "heavy_armor",
 "axe"
 ],
-"greet": "If it has an edge or a rivet, I made it or I can mend it."
+"greet": "Meldor, armorer. I sell weapons and armor, and I repair what Vvardenfell does to them."
 },
 {
 "id": "covenant_marshal",
-"name": "Marshal Edda Vance",
-"race": "dalesman",
+"name": "Eydis Fire-Eye",
+"race": "gravelborn",
 "cls": "reaver",
 "level": 12,
 "glyph": "@",
@@ -279,15 +279,15 @@
 "steel_longsword",
 "scale_cuirass"
 ],
-"greet": "The Iron Covenant takes contracts and keeps them. We could use another sword-arm.",
+"greet": "The Fighters Guild takes contracts throughout Vvardenfell. If you can handle a weapon, speak with me about joining.",
 "topics": {
-"Iron Covenant": "Mercenaries with a charter. We guard roads, clear dens, and never break a contract."
+"Fighters Guild": "The Fighters Guild is chartered by the Empire. We take lawful contracts, guard caravans, and clear dangerous ruins."
 }
 },
 {
 "id": "innkeep_pol",
-"name": "Pol Harrow",
-"race": "dalesman",
+"name": "Drelasa Ramothran",
+"race": "cindermarked",
 "cls": "factor",
 "level": 4,
 "glyph": "@",
@@ -299,15 +299,15 @@
 "rest"
 ],
 "sells": "inn",
-"greet": "A bed is ten coin. The stew is free if you don't ask what's in it.",
+"greet": "Welcome to the Halfway Tavern. A bed is ten drakes, and the food is better than the road dust.",
 "topics": {
-"rumors": "They say a brass door stands open in the hills east of here. Undervault Kesh. Nothing that walks out of it is alive."
+"rumors": "Arkngthand stands in the hills south of Balmora. The Dwemer are gone, but their metal guardians still walk."
 }
 },
 {
 "id": "quiet_sela",
-"name": "Sela Threnn",
-"race": "hollin",
+"name": "Sugar-Lips Habasi",
+"race": "wyrdling",
 "cls": "cutpurse",
 "level": 9,
 "glyph": "@",
@@ -328,27 +328,27 @@
 "short_blade",
 "marksman"
 ],
-"greet": "You don't see me, I don't see you. Unless you have nimble fingers, in which case sit down.",
+"greet": "The Thieves Guild looks after its own. Show discretion, honor the rules, and there may be work for you.",
 "topics": {
-"Quiet Hand": "We're a fellowship of people who dislike locks. Dues are light. Rules are few: don't kill on a job, don't rob the Hand."
+"Thieves Guild": "The Thieves Guild has three rules: don't steal from the Guild, don't kill on a job, and protect fellow thieves."
 }
 },
 {
 "id": "farmer_wen",
-"name": "Goodwife Wen",
-"race": "dalesman",
+"name": "Drarayne Thelas",
+"race": "cindermarked",
 "cls": "wayfarer",
 "level": 2,
 "glyph": "@",
 "color": "a0c080",
 "disp": 40,
 "gold": 30,
-"greet": "The boars have been at the barley again. Ash boars, down from the burnt hills."
+"greet": "The creatures from Dry Reed Cave have been prowling too close to my house. No one in Pelagiad seems willing to deal with them."
 },
 {
 "id": "tide_priest",
-"name": "Sister Maruin",
-"race": "fenwalker",
+"name": "Mehra Milo",
+"race": "cindermarked",
 "cls": "wayfarer",
 "level": 8,
 "glyph": "@",
@@ -379,15 +379,15 @@
 "lightstep",
 "rebuke_dead"
 ],
-"greet": "The Tide Mother takes all and returns all. Are you hurt, child? Sickness and sorrow are washed away here.",
+"greet": "The Tribunal watches over Morrowind. Are you hurt, outlander? The Temple offers healing to those who make an offering.",
 "topics": {
-"Tide Shrine": "We tend the sick, bury the drowned and keep the barrow-dead where they belong."
+"Tribunal Temple": "The Tribunal Temple tends the sick, guides pilgrims, and honors the ancestors of the Dunmer."
 }
 },
 {
 "id": "lantern_magister",
-"name": "Magister Ilvane Sorrel",
-"race": "varnic",
+"name": "Ranis Athrys",
+"race": "cindermarked",
 "cls": "kilnmage",
 "level": 14,
 "glyph": "@",
@@ -449,14 +449,14 @@
 "storm_lash",
 "ironbark"
 ],
-"greet": "The Lanternwrights keep the old knowledge lit. Membership has dues, duties, and a library.",
+"greet": "The Mages Guild offers training, spells, and services to members in good standing. There is always more work than apprentices.",
 "topics": {
-"Lanternwrights": "A college of practical sorcery. We study the Kesh ruins and what was lost when the makers went under."
+"Mages Guild": "The Mages Guild studies every school of magic. Dwemer ruins such as Arkngthand are of particular interest."
 }
 },
 {
 "id": "enchanter_quill",
-"name": "Quill",
+"name": "Galbedir",
 "race": "hollin",
 "cls": "kilnmage",
 "level": 9,
@@ -469,12 +469,12 @@
 "enchanting"
 ],
 "sells": "mage",
-"greet": "Shards, scrolls, and settings. Mind the jars."
+"greet": "Soul gems, scrolls, and enchantments. Do be careful around the guild's specimens."
 },
 {
 "id": "armorer_vesk",
-"name": "Captain Vesk",
-"race": "cindermarked",
+"name": "Wayn",
+"race": "saltborn",
 "cls": "marshwarden",
 "level": 11,
 "glyph": "@",
@@ -492,12 +492,12 @@
 "light_armor",
 "medium_armor"
 ],
-"greet": "Garrison surplus. Don't ask which garrison."
+"greet": "Wayn, armorer for the Fighters Guild. I sell dependable equipment and keep it in fighting condition."
 },
 {
 "id": "steward_caul",
-"name": "Steward Arlen Caul",
-"race": "varnic",
+"name": "Nileno Dorvayn",
+"race": "cindermarked",
 "cls": "factor",
 "level": 10,
 "glyph": "@",
@@ -514,15 +514,15 @@
 "mercantile",
 "speechcraft"
 ],
-"greet": "House Morvane holds the charter of Caldwick. We reward usefulness and remember slights.",
+"greet": "House Hlaalu rewards enterprise, diplomacy, and useful friends. We also remember our enemies.",
 "topics": {
-"House Morvane": "The oldest merchant house in the Reach. The river tolls, the salt pans and half the council are ours."
+"House Hlaalu": "House Hlaalu embraces trade and Imperial law. In Balmora, our councilors and merchants shape nearly every bargain."
 }
 },
 {
 "id": "trader_bessa",
-"name": "Bessa Koll",
-"race": "dalesman",
+"name": "Ra'Virr",
+"race": "wyrdling",
 "cls": "factor",
 "level": 6,
 "glyph": "@",
@@ -533,12 +533,12 @@
 "barter"
 ],
 "sells": "general2",
-"greet": "Finest goods north of the fen. Second-finest prices."
+"greet": "Ra'Virr has fine wares at fair prices. Perhaps you seek something special, yes?"
 },
 {
 "id": "brawler_kott",
-"name": "Kott the Knuckle",
-"race": "gravelborn",
+"name": "Caius Cosades",
+"race": "dalesman",
 "cls": "reaver",
 "level": 8,
 "glyph": "@",
@@ -553,12 +553,12 @@
 "unarmored",
 "athletics"
 ],
-"greet": "Hit me. No? Then pay me and I'll show you how."
+"greet": "You look like you could use some exercise. I can teach you to fight without steel, for a fair price."
 },
 {
 "id": "town_guard",
-"name": "Reach warden",
-"race": "dalesman",
+"name": "Hlaalu Guard",
+"race": "cindermarked",
 "cls": "reaver",
 "level": 9,
 "glyph": "@",
@@ -573,12 +573,12 @@
 "iron_helm",
 "ring_shield"
 ],
-"greet": "Keep the peace and we'll have no quarrel."
+"greet": "Keep the peace in Hlaalu territory, outlander."
 },
 {
 "id": "townsfolk",
-"name": "townsperson",
-"race": "dalesman",
+"name": "commoner",
+"race": "cindermarked",
 "cls": "factor",
 "level": 1,
 "glyph": "@",
@@ -586,9 +586,9 @@
 "disp": 40,
 "gold": 30,
 "generic": true,
-"greet": "Fair weather to you.",
+"greet": "Wealth beyond measure, outlander.",
 "topics": {
-"rumors": "Roads are safer than the fen, and the fen is safer than the barrows."
+"rumors": "The roads near Balmora are safer than the Bitter Coast, but tombs, caves, and old ruins are best avoided."
 }
 }
 ]

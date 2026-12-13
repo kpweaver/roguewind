@@ -1,8 +1,8 @@
 [
 {
 "id": "reach_wardens",
-"name": "Reach Wardens",
-"desc": "The thin line of law on the coast.",
+"name": "Imperial Legion",
+"desc": "The Empire's soldiers and keepers of order on Vvardenfell.",
 "skills": [
 "long_blade",
 "block",
@@ -16,15 +16,22 @@
 "end"
 ],
 "ranks": [
-"Deputy",
-"Warden",
-"Reeve"
+"Recruit",
+"Spearman",
+"Trooper",
+"Agent",
+"Champion",
+"Knight Errant",
+"Knight Bachelor",
+"Knight Protector",
+"Knight of the Garland",
+"Knight of the Imperial Dragon"
 ]
 },
 {
 "id": "iron_covenant",
-"name": "Iron Covenant",
-"desc": "Chartered mercenaries.",
+"name": "Fighters Guild",
+"desc": "A chartered guild of warriors and mercenaries.",
 "skills": [
 "long_blade",
 "axe",
@@ -38,17 +45,22 @@
 "end"
 ],
 "ranks": [
-"Recruit",
-"Shieldhand",
-"Blade-Sworn",
-"Captain",
-"Marshal"
+"Associate",
+"Apprentice",
+"Journeyman",
+"Swordsman",
+"Protector",
+"Defender",
+"Warder",
+"Guardian",
+"Champion",
+"Master"
 ]
 },
 {
 "id": "quiet_hand",
-"name": "The Quiet Hand",
-"desc": "A fellowship of thieves.",
+"name": "Thieves Guild",
+"desc": "A loose fellowship of thieves bound by guild rules.",
 "skills": [
 "sneak",
 "security",
@@ -62,17 +74,22 @@
 "per"
 ],
 "ranks": [
-"Fingers",
+"Toad",
+"Wet Ear",
 "Footpad",
-"Shadow",
-"Keymaster",
-"Whisper"
+"Blackcap",
+"Operative",
+"Bandit",
+"Captain",
+"Ringleader",
+"Mastermind",
+"Master Thief"
 ]
 },
 {
 "id": "lanternwrights",
-"name": "Lanternwrights",
-"desc": "College of practical sorcery.",
+"name": "Mages Guild",
+"desc": "The Imperial guild of magical study and services.",
 "skills": [
 "destruction",
 "alteration",
@@ -86,17 +103,22 @@
 "wil"
 ],
 "ranks": [
-"Novice",
-"Kindler",
-"Wright",
-"Magister",
-"Arch-Lantern"
+"Associate",
+"Apprentice",
+"Journeyman",
+"Evoker",
+"Conjurer",
+"Magician",
+"Warlock",
+"Wizard",
+"Master Wizard",
+"Arch-Mage"
 ]
 },
 {
 "id": "tide_shrine",
-"name": "Shrine of the Tide Mother",
-"desc": "Healers and keepers of the dead.",
+"name": "Temple",
+"desc": "The priesthood devoted to Almalexia, Sotha Sil, and Vivec.",
 "skills": [
 "restoration",
 "speechcraft",
@@ -110,16 +132,22 @@
 "per"
 ],
 "ranks": [
-"Layfolk",
+"Layman",
+"Novice",
+"Initiate",
 "Acolyte",
-"Tidewalker",
-"Shrine-Keeper"
+"Adept",
+"Curate",
+"Disciple",
+"Diviner",
+"Master",
+"Patriarch"
 ]
 },
 {
 "id": "house_morvane",
-"name": "House Morvane",
-"desc": "Merchant princes of Caldwick.",
+"name": "Great House Hlaalu",
+"desc": "A Great House of merchants, diplomats, and ambitious outlanders.",
 "skills": [
 "mercantile",
 "speechcraft",
@@ -133,10 +161,16 @@
 "int"
 ],
 "ranks": [
+"Hireling",
 "Retainer",
-"Agent",
-"Factor",
-"Kinsworn"
+"Oathman",
+"Lawman",
+"Kinsman",
+"House Cousin",
+"House Brother",
+"House Father",
+"Councilman",
+"Grandmaster"
 ]
 }
 ]

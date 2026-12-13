@@ -1,4 +1,22 @@
-{"title":"Emberwake","region":"The Saltreach","intro":"The prison barge leaves you on the mudflats of Gull's Rest with a writ of release, a few coins and no name worth remembering. The Saltreach does not care who you were.",
- "start_town":"gulls_rest","start_gold":90,
- "starter_spells":{"destruction":"ember_touch","alteration":"stoneskin","illusion":"dusk_veil","conjuration":"call_marsh_wisp","mysticism":"soul_bind","restoration":"mend"},
- "start_items":["bread","bread","torch","lockpick_crude","potion_mending"]}
+{
+"title": "Emberwake: Morrowind",
+"region": "Vvardenfell",
+"intro": "A prison ship has carried you to Seyda Neen on Vvardenfell's Bitter Coast. With release identification, a few drakes, and no reputation, you step into the ash and marsh of Morrowind.",
+"start_town": "gulls_rest",
+"start_gold": 90,
+"starter_spells": {
+"destruction": "ember_touch",
+"alteration": "stoneskin",
+"illusion": "dusk_veil",
+"conjuration": "call_marsh_wisp",
+"mysticism": "soul_bind",
+"restoration": "mend"
+},
+"start_items": [
+"bread",
+"bread",
+"torch",
+"lockpick_crude",
+"potion_mending"
+]
+}

@@ -899,7 +899,7 @@
 },
 "diseases": {
 "swamp_ague": {
-"name": "Swamp Ague",
+"name": "Swamp Fever",
 "effects": [
 {
 "eff": "drain_attribute",
@@ -914,7 +914,7 @@
 ]
 },
 "marsh_mange": {
-"name": "Marsh Mange",
+"name": "Bitter Coast Mange",
 "effects": [
 {
 "eff": "drain_attribute",

@@ -32,6 +32,7 @@ static func make_player(g: Game, build: Dictionary) -> Actor:
 	a.glyph = "@"
 	a.color = "ffffff"
 	var race: Dictionary = DB.races[build["race"]]
+	var omen: Dictionary = DB.omens[build["omen"]]
 	var cls: Dictionary = class_def(build["cls"])
 	a.race = build["race"]
 	a.omen = build["omen"]
@@ -46,16 +47,16 @@ static func make_player(g: Game, build: Dictionary) -> Actor:
 	a.magicka_mult = Rules.c("fPCbaseMagickaMult")
 	for e: Dictionary in race["abilities"]:
 		a.add_constant(e, "ability")
-	for e: Dictionary in DB.omens[a.omen]["abilities"]:
+	for e: Dictionary in omen["abilities"]:
 		a.add_constant(e, "ability")
-	for p: String in race["powers"] + DB.omens[a.omen]["powers"]:
+	for p: String in race["powers"] + omen["powers"]:
 		a.spells.append(p)
 	for sch: String in Rules.SCHOOLS:
 		if a.majors.has(sch) or a.minors.has(sch):
 			var sid: String = DB.meta["starter_spells"][sch]
 			if not a.spells.has(sid):
 				a.spells.append(sid)
-	for sid: String in cls.get("spells", []):
+	for sid: String in cls.get("spells", []) + omen.get("spells", []):
 		if not a.spells.has(sid):
 			a.spells.append(sid)
 	a.base_hp = Rules.start_health(a.attr("str"), a.attr("end"))
