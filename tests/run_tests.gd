@@ -17,7 +17,7 @@ func near(a: float, b: float, what: String, eps: float = 0.01) -> void:
 func _init() -> void:
 	DB.load_pack()
 	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "playthrough",
-			"economy", "crafting", "save_load", "determinism"]:
+			"economy", "crafting", "dialogue", "save_load", "determinism"]:
 		print("== ", t)
 		call("test_" + t)
 	print("\n%d passed, %d failed" % [passed, failed])
@@ -506,6 +506,75 @@ func test_crafting() -> void:
 	for i: int in 5:
 		Crafting.repair(g, h, sw)
 	check(sw.condition > 100.0, "repair restores condition")
+
+func test_dialogue() -> void:
+	# Fixture data only: the engine is tested against made-up topics, not the pack's.
+	var saved_d: Dictionary = DB.dialogue
+	var saved_o: Array = DB.dialogue_order
+	var saved_j: Dictionary = DB.journal
+	var g: Game = Game.new_game(31, build())
+	var nid: String = ""
+	for id: String in DB.npcs:
+		if DB.npcs[id].has("faction") and not DB.npcs[id].get("hostile", false):
+			nid = id
+			break
+	var npc: Actor = g.spawn("npc:" + nid, g.map, g.player.x + 1, g.player.y)
+	var fid: String = DB.npcs[nid]["faction"]
+	var item_id: String = DB.items.keys()[0]
+	DB.journal = {"t_errand": {"id": "t_errand", "name": "Test Errand", "entries": [
+		{"index": 10, "text": "I agreed to run an errand."},
+		{"index": 100, "text": "The errand is done.", "finished": true}]}}
+	DB.set_dialogue([
+		{"id": "t_greet", "type": "greeting", "entries": [
+			{"npc": "nobody_at_all", "text": "Wrong speaker."},
+			{"if": [{"journal": "t_errand", "op": ">=", "v": 100}], "text": "Back again, %PCName?"},
+			{"faction": fid, "text": "Welcome. Ask me about the errand."}]},
+		{"id": "t_errand_topic", "name": "errand", "entries": [
+			{"if": [{"choice": 1}], "text": "Good. Take this.", "result": [["journal", "t_errand", 10], ["give", item_id, 2], ["set", "t_flag", 3]]},
+			{"if": [{"choice": 2}], "text": "Then we are done here.", "result": [["disp", -10], ["goodbye"]]},
+			{"if": [{"journal": "t_errand", "op": ">=", "v": 100}], "text": "Nothing more to do."},
+			{"if": [{"journal": "t_errand", "op": ">=", "v": 10}, {"item": item_id, "op": ">=", "v": 2}],
+				"text": "You brought it. Well done.", "result": [["take", item_id, 2], ["gold", 50], ["journal", "t_errand", 100], ["topic", "t_secret"]]},
+			{"if": [{"journal": "t_errand", "op": ">=", "v": 10}], "text": "Come back when you have it."},
+			{"text": "Will you run it?", "result": [["choice", [["Yes.", 1], ["No.", 2]]]]}]},
+		{"id": "t_secret", "name": "hidden matter", "entries": [{"text": "Now you may hear it."}]},
+		{"id": "t_members", "name": "members only", "always": true, "entries": [{"pc_faction": fid, "pc_rank": 0, "text": "For members."}]},
+	])
+	var opening: Dictionary = Dialogue.greeting(g, npc)
+	check(opening.get("text", "") == "Welcome. Ask me about the errand.", "greeting picks first matching entry")
+	check(g.topics.has("t_errand_topic"), "topic named in speech becomes known")
+	check(Dialogue.topics_for(g, npc) == ["t_errand_topic"], "only known, matching topics are offered")
+	var r: Dictionary = Dialogue.ask(g, npc, "t_errand_topic")
+	check((r["choices"] as Array).size() == 2 and r["text"] == "Will you run it?", "fallback entry offers choices")
+	var had: int = g.player.count_item(item_id)
+	r = Dialogue.ask(g, npc, "t_errand_topic", 1)
+	check(r["text"] == "Good. Take this." and int(g.journal.get("t_errand", 0)) == 10, "choice answer sets journal stage")
+	check(g.player.count_item(item_id) == had + 2 and int(g.globals.get("t_flag", 0)) == 3, "results give items and set globals")
+	check(g.journal_log.size() == 1, "journal entry logged once")
+	Dialogue.set_journal(g, "t_errand", 10)
+	check(g.journal_log.size() == 1, "repeated stage is not logged twice")
+	var gold0: int = g.player.gold
+	r = Dialogue.ask(g, npc, "t_errand_topic")
+	check(r["text"] == "You brought it. Well done." and g.player.gold == gold0 + 50, "conditions on journal and items")
+	check(g.player.count_item(item_id) == had and g.journal_done.has("t_errand"), "items taken and quest finished")
+	check(Dialogue.topics_for(g, npc).has("t_secret"), "result unlocks a topic")
+	Dialogue.set_journal(g, "t_errand", 10)
+	check(int(g.journal["t_errand"]) == 100, "journal stage never moves backwards")
+	check(Dialogue.ask(g, npc, "t_errand_topic")["text"] == "Nothing more to do.", "later stage changes the reply")
+	check(str(Dialogue.greeting(g, npc)["text"]) == "Back again, %s?" % g.player.name, "placeholders are filled in")
+	check(not Dialogue.topics_for(g, npc).has("t_members"), "faction-gated topic hidden from outsiders")
+	g.player.faction_ranks[fid] = 0
+	check(Dialogue.topics_for(g, npc).has("t_members"), "faction-gated topic shown to members")
+	var d0: int = Social.disposition(g, npc)
+	r = Dialogue.ask(g, npc, "t_errand_topic", 2)
+	check(r["goodbye"] and Social.disposition(g, npc) < d0, "goodbye and disposition results")
+	var lines: Array = Dialogue.journal_lines(g)
+	check(lines.size() == 2 and lines[1]["text"] == "The errand is done." and lines[0]["finished"], "journal lines in order")
+	var g2: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	check(int(g2.journal["t_errand"]) == 100 and g2.topics.has("t_secret") and g2.journal_log.size() == 2, "journal and topics survive save/load")
+	DB.dialogue = saved_d
+	DB.dialogue_order = saved_o
+	DB.journal = saved_j
 
 func test_save_load() -> void:
 	var g: Game = Game.new_game(77, build())

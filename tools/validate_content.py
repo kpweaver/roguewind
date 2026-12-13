@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate cross-file references in the shipped Emberwake content pack."""
+"""Validate cross-file references in the shipped Roguewind content pack."""
 from __future__ import annotations
 
 import json
@@ -135,6 +135,43 @@ def main() -> int:
         require(base(value), item_ids, "meta.start_items")
     for school, value in meta["starter_spells"].items():
         require(value, spell_ids, f"meta.starter_spells.{school}")
+
+    journal_ids: set[str] = set()
+    if (PACK / "journal.json").exists():
+        for row in read("journal.json"):
+            journal_ids.add(row["id"])
+    if (PACK / "dialogue.json").exists():
+        topics = read("dialogue.json")
+        topic_ids = {row["id"] for row in topics}
+        for value in meta.get("start_topics", []):
+            require(value, topic_ids, "meta.start_topics")
+        filters = {"npc": npc_ids, "race": ids("races.json"), "cls": ids("classes.json"),
+                   "faction": faction_ids, "pc_faction": faction_ids}
+        for row in topics:
+            for n, entry in enumerate(row.get("entries", [])):
+                where = f"dialogue {row['id']}[{n}]"
+                for key, valid in filters.items():
+                    if key in entry:
+                        require(entry[key], valid, f"{where}.{key}")
+                for cond in entry.get("if", []):
+                    if "journal" in cond:
+                        require(cond["journal"], journal_ids, f"{where}.if.journal")
+                    if "item" in cond:
+                        require(cond["item"], item_ids, f"{where}.if.item")
+                    if "dead" in cond:
+                        require(cond["dead"], creature_ids | npc_ids, f"{where}.if.dead")
+                for res in entry.get("result", []):
+                    verb = res[0]
+                    if verb == "journal":
+                        require(res[1], journal_ids, f"{where}.result.journal")
+                    elif verb in ("give", "take"):
+                        require(res[1], item_ids, f"{where}.result.{verb}")
+                    elif verb in ("join", "promote", "faction_rep"):
+                        require(res[1], faction_ids, f"{where}.result.{verb}")
+                    elif verb == "topic":
+                        require(res[1], topic_ids, f"{where}.result.topic")
+                    elif verb == "spell":
+                        require(res[1], spell_ids, f"{where}.result.spell")
 
     if errors:
         print("\n".join(errors), file=sys.stderr)

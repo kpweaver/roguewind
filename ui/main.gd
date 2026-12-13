@@ -1110,10 +1110,38 @@ func levelup_menu() -> void:
 # ================================================================= dialogue and services
 func talk_menu(npc: Actor) -> void:
 	var said: Array = [str(npc.d.get("greet", "..."))]
+	# conversation state: choices offered by the last reply, and the topic they belong to
+	var conv: Dictionary = {"choices": [], "topic": "", "bye": false}
+	var hear: Callable = func(res: Dictionary, topic_id: String) -> void:
+		if str(res.get("text", "")) != "":
+			said[0] = str(res["text"])
+		conv["choices"] = res.get("choices", [])
+		conv["topic"] = topic_id
+		if res.get("goodbye", false):
+			conv["bye"] = true
+	var opening: Dictionary = Dialogue.greeting(g, npc)
+	if not opening.is_empty():
+		hear.call(opening, "")
 	Social.restock(g, npc)
 	var rebuild: Callable = func() -> Dictionary:
 		var es: Array = []
 		var sv: Array = npc.d.get("services", [])
+		var head: String = "%s   -   disposition %d   -   your gold %d" % [npc.name, Social.disposition(g, npc), g.player.gold]
+		if conv["bye"]:
+			es.append({"t": "Goodbye", "f": func() -> void:
+				close_all_menus()
+				if npc.side == "hostile":
+					g.run()
+					after_action()})
+			return {"entries": es, "body": "\"%s\"" % said[0], "title": head}
+		if not (conv["choices"] as Array).is_empty():
+			for ch: Array in conv["choices"]:
+				es.append({"t": str(ch[0]), "c": "ffff80", "f": func() -> void:
+					hear.call(Dialogue.ask(g, npc, str(conv["topic"]), int(ch[1])), str(conv["topic"]))})
+			return {"entries": es, "body": "\"%s\"" % said[0], "title": head}
+		for tid: String in Dialogue.topics_for(g, npc):
+			es.append({"t": "Ask about " + str(DB.dialogue[tid].get("name", tid)), "f": func() -> void:
+				hear.call(Dialogue.ask(g, npc, tid), tid)})
 		for topic: String in npc.d.get("topics", {}):
 			es.append({"t": "Ask about " + topic, "f": func() -> void: said[0] = str(npc.d["topics"][topic])})
 		if sv.has("quests"):
@@ -1441,6 +1469,13 @@ func journal_menu() -> void:
 		var where: String = str(DB.dungeons[q["dungeon"]]["name"]) if q.has("dungeon") else ""
 		es.append({"t": "%s %s" % ["[done]" if done else "[open]", q["title"]], "c": "707070" if done else "ffff80",
 			"d": "%s  (%s; return to %s)" % [q["offer"], where, DB.npcs[q["giver"]]["name"]]})
+	var lines: Array = Dialogue.journal_lines(g)
+	if not lines.is_empty():
+		es.append({"t": "-- Entries --", "c": "606080"})
+		for i: int in range(lines.size() - 1, -1, -1):
+			var l: Dictionary = lines[i]
+			es.append({"t": "Day %d  %s%s" % [int(l["day"]) + 1, l["name"], "  [finished]" if l["finished"] else ""],
+				"c": "707070" if l["finished"] else "ffff80", "d": str(l["text"])})
 	if es.is_empty():
 		es.append({"t": "You have taken on no tasks. Ask NPCs about work."})
 	es.append({"t": "-- Standing --", "c": "606080"})

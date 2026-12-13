@@ -17,6 +17,12 @@ var log: Array = []               # [text, colour]
 var next_id: int = 1
 var quests: Dictionary = {}       # id -> "active" | "done"
 var kills: Dictionary = {}
+var journal: Dictionary = {}      # quest id -> highest stage reached
+var journal_log: Array = []       # [{q, i, day}] in the order written
+var journal_seen: Dictionary = {} # "quest:stage" -> true
+var journal_done: Dictionary = {} # quest id -> true once a finishing stage is logged
+var topics: Dictionary = {}       # topic id -> true once the player may ask about it
+var globals: Dictionary = {}      # named numbers set by dialogue results
 var anchor: Dictionary = {}
 var custom_n: int = 0
 var game_over: bool = false
@@ -40,6 +46,8 @@ static func new_game(seed_v: int, build: Dictionary) -> Game:
 	g.player.x = p.x
 	g.player.y = p.y
 	g.map.actors.append(g.player)
+	for tid: String in DB.meta.get("start_topics", []):
+		g.topics[tid] = true
 	g.msg(DB.meta["intro"], "c0c0ff")
 	g.update_fov()
 	return g

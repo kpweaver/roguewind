@@ -90,6 +90,7 @@ A single object.
 | `start_gold` | Starting gold. |
 | `start_items` | Item specs every character starts with. |
 | `starter_spells` | One spell id per magic school; given when that school is a major or minor skill. |
+| `start_topics` | Optional. Dialogue topic ids the player can ask about from the start. |
 
 The window title and app name are separate: `config/name` in `project.godot`.
 
@@ -270,6 +271,92 @@ a pack cannot yet supply a hand-drawn map.
 | `dungeon` | Dungeon id, shown in the journal as a pointer. |
 | `gold`, `rep` | Reward gold and faction standing. |
 | `items` | Optional reward item ids. |
+
+## dialogue.json (optional)
+
+Topic-based conversation. A list of topics, kept in file order. If the file is
+absent, NPCs use only their `greet` and `topics` fields from `npcs.json`.
+
+```json
+{"id": "t_ferry", "name": "the ferry", "entries": [
+  {"if": [{"journal": "q_ferry", "op": ">=", "v": 100}], "text": "She runs again, thanks to you."},
+  {"if": [{"choice": 1}], "text": "Bring me six planks.", "result": [["journal", "q_ferry", 10]]},
+  {"faction": "boatmen", "text": "Will you help mend her?",
+   "result": [["choice", [["I will.", 1], ["Not today.", 2]]]]},
+  {"text": "Ask one of the boatmen."}
+]}
+```
+
+| Topic field | Meaning |
+|---|---|
+| `id` | Identity. |
+| `name` | Text shown as "Ask about …". When this name appears in something an NPC says, the topic becomes known to the player. |
+| `type` | `topic` (default) or `greeting`. Greeting topics supply an NPC's opening line. |
+| `always` | Optional: the topic is offered without having been heard first. |
+| `entries` | Ordered list. **The first entry whose filters and conditions all pass is spoken.** Put specific entries above general ones. |
+
+A topic is offered by an NPC only if the player knows it and at least one entry matches.
+
+| Entry field | Meaning |
+|---|---|
+| `text` | What is said. Placeholders: `%PCName`, `%PCRace`, `%PCClass`, `%PCRank`, `%Name`, `%Faction`, `%Cell`. |
+| `npc`, `race`, `cls`, `faction` | Speaker must have this NPC id / race / class / faction. |
+| `cell` | Speaker must be in a map or labelled area whose name starts with this, or in the town with this id. |
+| `pc_faction`, `pc_rank` | Player must belong to the faction, at this rank index or higher. |
+| `disp` | Minimum disposition. |
+| `if` | List of conditions (below); all must pass. |
+| `result` | List of result commands (below), run after the text is spoken. |
+
+Conditions are objects with one subject key, plus `op` (`=`, `!=`, `>`, `>=`,
+`<`, `<=`; default `>=`) and `v` (default 1):
+
+| Condition | Tests |
+|---|---|
+| `{"journal": quest}` | The quest's current stage. |
+| `{"item": item id}` | How many the player carries. |
+| `{"dead": npc or creature id}` | How many the player has killed. |
+| `{"global": name}` | A named number set by `set` / `add`. |
+| `{"pc": key}` | `level`, `gold`, `bounty`, `reputation`, `diseased`, `health_pct`, an attribute id, a skill id, `rank:<faction>` (-1 if not a member) or `rep:<faction>`. |
+| `{"roll": op, "v": n}` | A d100 roll compared with `n`. |
+| `{"not": kind, "v": id}` | Speaker is *not* this `npc`, `race`, `cls`, `faction` or `cell`. |
+| `{"choice": n}` | The player just picked choice `n`. An answer to a choice is only ever taken from an entry with this condition. |
+
+Result commands are arrays:
+
+| Command | Effect |
+|---|---|
+| `["journal", quest, stage]` | Write a journal stage. |
+| `["give", item, n]`, `["take", item, n]` | Add or remove items. |
+| `["gold", n]` | Give (or, if negative, take) gold. |
+| `["disp", n]` | Change the speaker's disposition. |
+| `["reputation", n]`, `["faction_rep", faction, n]` | Change fame or faction standing. |
+| `["join", faction]`, `["promote", faction]` | Join a faction; raise rank by one. |
+| `["topic", id]` | Make a topic known. |
+| `["set", name, v]`, `["add", name, v]` | Set or adjust a global number. |
+| `["spell", id]`, `["skill", id, n]` | Teach a spell; raise a skill. |
+| `["msg", text]` | Show a message in the log. |
+| `["choice", [[label, n], ...]]` | Offer answers. Picking one asks the same topic again with that choice. |
+| `["goodbye"]` | End the conversation. |
+| `["hostile"]` | The speaker attacks. |
+
+## journal.json (optional)
+
+Quests tracked through dialogue. A list:
+
+```json
+{"id": "q_ferry", "name": "Mending the Ferry", "entries": [
+  {"index": 10, "text": "I agreed to bring six planks to the boatmen."},
+  {"index": 100, "text": "The ferry is repaired.", "finished": true}
+]}
+```
+
+| Field | Meaning |
+|---|---|
+| `id`, `name` | Identity and the heading shown in the journal. |
+| `entries` | Stages: `index` (integer), `text`, optional `finished` (marks the quest complete). |
+
+A quest's stage only moves forward, and each stage is written to the journal
+once. `quests.json` tasks (kill and fetch) still work alongside these.
 
 ## spells.json
 

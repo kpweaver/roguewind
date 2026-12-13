@@ -18,6 +18,9 @@ static var towns: Dictionary = {}
 static var dungeons: Dictionary = {}
 static var quests: Dictionary = {}
 static var tables: Dictionary = {}
+static var dialogue: Dictionary = {}     # topic id -> topic (optional pack file)
+static var dialogue_order: Array = []    # topic ids in pack order
+static var journal: Dictionary = {}      # quest id -> {name, entries} (optional pack file)
 static var race_ids: Array = []
 static var omen_ids: Array = []
 static var class_ids: Array = []
@@ -39,11 +42,26 @@ static func load_pack(dir: String = "res://content/saltreach") -> void:
 	dungeons = _index(dir + "/dungeons.json")
 	quests = _index(dir + "/quests.json")
 	tables = Rules.read_json(dir + "/tables.json")
+	dialogue = {}
+	dialogue_order = []
+	journal = {}
+	if FileAccess.file_exists(dir + "/dialogue.json"):
+		set_dialogue(Rules.read_json(dir + "/dialogue.json"))
+	if FileAccess.file_exists(dir + "/journal.json"):
+		journal = _index(dir + "/journal.json")
 	race_ids = _ids(dir + "/races.json")
 	omen_ids = _ids(dir + "/omens.json")
 	class_ids = _ids(dir + "/classes.json")
 	for id: String in spells:
 		finalize_spell(spells[id])
+
+## Installs a list of dialogue topics, keeping their order.
+static func set_dialogue(topics: Array) -> void:
+	dialogue = {}
+	dialogue_order = []
+	for t: Dictionary in topics:
+		dialogue[t["id"]] = t
+		dialogue_order.append(t["id"])
 
 static func _index(path: String) -> Dictionary:
 	var out: Dictionary = {}

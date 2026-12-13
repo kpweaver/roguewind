@@ -1,4 +1,4 @@
-# Emberwake
+# Roguewind
 
 A traditional ASCII Morrowind fan roguelike built with Godot 4 and typed
 GDScript. It compresses Vvardenfell's Bitter Coast, Ascadian Isles, and nearby
@@ -10,6 +10,7 @@ Ashlands into the existing seeded overworld.
 - Melee, archery, spellcasting, alchemy, enchanting, spellmaking, stealth, barter and persuasion.
 - A seeded Vvardenfell with Seyda Neen, Pelagiad, Balmora, canonical factions,
   quests, and procedural caves, ancestral tombs, Dwemer ruins, and Daedric shrines.
+- Topic-based dialogue with conditions and choices, and a staged quest journal, both driven by pack data.
 - Permadeath, with save and resume.
 
 ## Running
@@ -24,6 +25,7 @@ godot --path .
 
 ```bash
 godot --headless --path . --script tests/run_tests.gd
+python3 tools/validate_content.py
 ```
 
 ## Layout
