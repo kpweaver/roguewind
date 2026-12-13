@@ -1,6 +1,6 @@
 # Morrowind conversion
 
-Emberwake uses the Bitter Coast, Ascadian Isles, and West Gash in a compressed,
+Roguewind uses the Bitter Coast, Ascadian Isles, and West Gash in a compressed,
 procedural overworld. The TES3 master was read locally on December 10, 2026.
 Its version 1.2 header declares 48,295 records following the header, and the
 extractor indexed all 48,296 records across 42 record types.
@@ -19,8 +19,8 @@ The source is `Morrowind Data Files/Morrowind.esm` (SHA-256
 `5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647`).
 `.morrowind-reference/index.json` is the local source catalogue.
 `.morrowind-reference/mapping-audit.json` names the exact master record type,
-ID, and display name for each mapped Emberwake entry. The audit verified 397
-ESM-backed mappings and identified 39 original Emberwake entries. The
+ID, and display name for each mapped Roguewind entry. The audit verified 397
+ESM-backed mappings and identified 39 original Roguewind entries. The
 [checked-in mapping choices](tools/morrowind_mapping_choices.json) resolve
 duplicate names, record paired items, and explain original substitutions.
 The audit also checks NPC races, faction ranks, skill-book skills, and spell,
@@ -49,20 +49,20 @@ Acrobat, Monk, Pilgrim, Bard, Witchhunter, Spellsword, and Nightblade.
 Each new preset uses the catalogue's specialization, favored attributes,
 and five major and five minor skills.
 
-Starting gear is tailored to Emberwake. The Archer and Witchhunter begin
+Starting gear is tailored to Roguewind. The Archer and Witchhunter begin
 with bows and arrows, the Mage carries a dagger and alchemy supplies, and
 the Monk starts unarmed. Magic schools in a class's skill lists grant the
-usual Emberwake starter spells. Acrobatics remains on the source skill lists
+usual Roguewind starter spells. Acrobatics remains on the source skill lists
 for Barbarian, Assassin, Acrobat, Monk, and Bard and is inactive under
-Emberwake's rules. The class menu identifies that limitation.
+Roguewind's rules. The class menu identifies that limitation.
 
-The seven existing presets keep their Emberwake skill profiles and starting
+The seven existing presets keep their Roguewind skill profiles and starting
 loadouts. The additions use new IDs and the same version 1 save format,
 which stores the character's class name and selected skills and attributes.
 Custom class creation is still available on the class menu.
 
 The Breton and Orc use the `RACE` IDs `Breton` and `Orc`. Their skill
-bonuses follow the master. Emberwake uses one attribute spread per race.
+bonuses follow the master. Roguewind uses one attribute spread per race.
 These spreads average the two source variants, rounding the Orc's Willpower
 up and Personality down to keep the same 310-point total as the other races.
 
@@ -95,8 +95,8 @@ Great House Hlaalu's rank 8 is Councilman. Sellus Gravius and Sugar-Lips
 Habasi are `NPC_` records `chargen captain` and `habasi`. Wayn (`wayn`)
 is a Redguard. Ganciele Douar (`chargen door guard`) serves at Census and
 Excise. Mad Jorrik's slot now uses the original Addamasartus Smuggler Chief,
-whose encounter, equipment, and quest role come from Emberwake. Canonical
-named NPCs can occupy different buildings or retain Emberwake's service roles
+whose encounter, equipment, and quest role come from Roguewind. Canonical
+named NPCs can occupy different buildings or retain Roguewind's service roles
 on the compressed map.
 
 ## Creatures and locations
@@ -151,23 +151,23 @@ Ancestral Guardian Othrelas is an original tomb guardian. The Steam Guardian
   numbered effects 58, 43, and 64. The master labels those effects Soultrap,
   Night Eye, and Detect Animal.
 - **Swamp Fever** (`SPEL:swamp fever`) drains Strength and Endurance. Bitter
-  Coast Mange remains an original disease because Emberwake drains Personality
+  Coast Mange remains an original disease because Roguewind drains Personality
   and Agility. Gravebrand and Redguard Second Wind keep their existing effects
   under original names.
 - The ESM audit updates Wayn's race, which affects his derived NPC attributes.
   The earlier conversion also changed the Nord's resistance to Frost 50%,
   Ancestor Guardian to Sanctuary 50 for 60 seconds, and the Steed to Speed 25.
-  Item damage, prices, encounter levels, and quest rewards still use Emberwake's
-  values. Ingredient effects retain Emberwake's recipe balance. Race,
+  Item damage, prices, encounter levels, and quest rewards still use Roguewind's
+  values. Ingredient effects retain Roguewind's recipe balance. Race,
   birthsign, creature, and spell magnitudes are adaptations where needed.
   Internal save IDs, the scheduler, and Acrobatics behavior are preserved.
 
 ### Playable race and birthsign adaptations
 
-| Choice | Source ability or spell IDs | Emberwake rules |
+| Choice | Source ability or spell IDs | Roguewind rules |
 |---|---|---|
 | Breton | `magicka mult bonus_5`, `resist magicka_50`, `dragon skin` | +0.5 × Intelligence as Magicka and Resist Magicka 50%. Dragon Skin grants Shield 35 for 45 seconds once per day. |
-| Orc | `resist magicka_25`, `orc_beserk` | Resist Magicka 25%. Berserk lasts 30 seconds once per day, raising maximum Health by 20, maximum Fatigue by 50, and Attack by 30. Its nominal Agility penalty is 20, reduced to 15 by the Orc's resistance under Emberwake's magic rules. The temporary increases raise the caps. |
+| Orc | `resist magicka_25`, `orc_beserk` | Resist Magicka 25%. Berserk lasts 30 seconds once per day, raising maximum Health by 20, maximum Fatigue by 50, and Attack by 30. Its nominal Agility penalty is 20, reduced to 15 by the Orc's resistance under Roguewind's magic rules. The temporary increases raise the caps. |
 | The Atronach | `wombburn` | +2 × Intelligence as Magicka, Spell Absorption 50%, and Stunted Magicka. A hostile spell delivered by another caster rolls once per recipient for absorption. A successful roll cancels the hit and restores the spell's spent Magicka up to the recipient's cap. Powers cost zero to absorb. Potions and shrines still restore Magicka. Rest, including inn beds, restores Health and Fatigue. Absorption applies to cast spells. Traps, scrolls, and weapon enchantments use their existing resolution. |
 | The Lord | `blood of the north`, `trollkin ability` | Weakness to Fire 50%. Blood of the North is a repeatable Restoration spell. It costs 10 Magicka and heals 3 Health per second for 12 seconds. |
 | The Serpent | `star-curse` | Star-Curse is a repeatable spell costing 5 Magicka. It poisons an adjacent target for 3 damage per second and deals 1 point of Damage Health per second to the caster for 8 seconds, subject to the usual resistances. |
@@ -179,7 +179,7 @@ spell, effect, and power fields.
 
 ## Data for future implementation
 
-The catalogue includes records regardless of whether Emberwake uses them. For
+The catalogue includes records regardless of whether Roguewind uses them. For
 example, the other Great Houses, unimplemented creatures, and additional
 enchantments are available by ID. It includes all 10 races, 13
 birthsigns, 77 classes, 22 factions, 260 creatures, 2,675 NPCs, 2,538 cells, 990

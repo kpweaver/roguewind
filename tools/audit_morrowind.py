@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify Emberwake's mappings against a locally extracted TES3 index."""
+"""Verify Roguewind's mappings against a locally extracted TES3 index."""
 from __future__ import annotations
 
 import argparse
@@ -152,9 +152,9 @@ def audit(index: dict, choices: dict) -> tuple[list[dict], list[str]]:
         if "reason" in choice:
             result["reason"] = choice["reason"]
         if choice.get("legacy_profile", False):
-            result["reason"] = "Existing Emberwake class build with a verified playable source identity."
+            result["reason"] = "Existing Roguewind class build with a verified playable source identity."
         if category == "items" and row["type"] == "ingredient":
-            result["reason"] = "Source ingredient identity. Alchemy effects are tuned for Emberwake's recipes."
+            result["reason"] = "Source ingredient identity. Alchemy effects are tuned for Roguewind's recipes."
         results.append(result)
 
     errors.extend(f"{key}: mapping has no pack entry" for key in sorted(choices.keys() - visited))
@@ -181,7 +181,7 @@ def main() -> None:
                   stream, ensure_ascii=False, indent=2)
         stream.write("\n")
     originals = sum(result["mode"] == "original" for result in results)
-    print(f"verified {len(results) - originals} ESM-backed mappings and {originals} Emberwake originals")
+    print(f"verified {len(results) - originals} ESM-backed mappings and {originals} Roguewind originals")
 
 
 if __name__ == "__main__":
