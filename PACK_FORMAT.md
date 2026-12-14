@@ -102,6 +102,7 @@ Playable races; also used for NPCs.
 |---|---|
 | `id`, `name`, `desc` | Identity and chargen text. |
 | `attrs` | Base value for all eight attributes. Shipped races total 310. |
+| `attrs_male`, `attrs_female` | Optional. Base attributes used instead of `attrs` when the player picks that sex. |
 | `skills` | Skill id → starting bonus. |
 | `abilities` | Effect entries applied permanently (resistances, weaknesses). |
 | `powers` | Spell ids usable once per day (the spell must have `"power": true`). |

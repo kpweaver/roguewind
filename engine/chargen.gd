@@ -42,8 +42,10 @@ static func make_player(g: Game, build: Dictionary) -> Actor:
 	a.majors = (cls["major"] as Array).duplicate()
 	a.minors = (cls["minor"] as Array).duplicate()
 	a.fav_attrs = (cls["fav"] as Array).duplicate()
+	# a race may give different base attributes by sex ("attrs_female" etc.)
+	var base: Dictionary = race.get("attrs_" + a.sex, race["attrs"]) if a.sex != "" else race["attrs"]
 	for at: String in Rules.ATTRS:
-		a.attrs[at] = int(race["attrs"][at]) + (10 if a.fav_attrs.has(at) else 0)
+		a.attrs[at] = int(base[at]) + (10 if a.fav_attrs.has(at) else 0)
 	a.skills = base_skills(race, cls)
 	a.magicka_mult = Rules.c("fPCbaseMagickaMult")
 	for e: Dictionary in race["abilities"]:

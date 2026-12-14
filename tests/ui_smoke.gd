@@ -18,16 +18,28 @@ func _init() -> void:
 	await process_frame
 	await process_frame
 	dump(ui, "title")
-	ui.set("build", {"name": "Smoke", "race": "", "omen": "", "cls": ""})
-	ui.call("pick_race")
+	ui.call("new_character")
+	dump(ui, "character creation")
+	(ui.get("build") as Dictionary)["name"] = "Smoke"
+	ui.call("chargen_input", "Down")
+	ui.call("chargen_input", "Enter")
 	dump(ui, "race menu")
 	ui.call("menu_input", "j") # Orc is the tenth race.
-	dump(ui, "birthsign menu")
-	ui.call("menu_input", "k") # The Atronach is the eleventh birthsign.
+	ui.call("chargen_input", "Down")
+	ui.call("chargen_input", "Right")
+	ui.call("chargen_input", "Down")
+	ui.call("chargen_input", "Enter")
 	dump(ui, "class menu")
 	ui.call("menu_input", "PageDown")
 	dump(ui, "class menu page 2")
 	ui.call("menu_input", "d") # Nightblade is on the second page.
+	ui.call("chargen_input", "Down")
+	ui.call("chargen_input", "Enter")
+	dump(ui, "birthsign menu")
+	ui.call("menu_input", "k") # The Atronach is the eleventh birthsign.
+	dump(ui, "character creation filled")
+	ui.call("chargen_input", "Down")
+	ui.call("chargen_input", "Enter")
 	var g: Game = ui.get("g")
 	if g == null or g.player.race != "orc" or g.player.omen != "atronach" or g.player.cls_name != "Nightblade":
 		push_error("Could not create an Orc Nightblade born under The Atronach")

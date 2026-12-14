@@ -43,6 +43,9 @@ var fx_frames: Array = []
 var fx_time: float = 0.0
 var build: Dictionary = {}
 var haggle: int = 0
+var cg_open: bool = false           # the character creation sheet is underneath any menu
+var cg_field: int = 0
+var cg_preview: Actor
 
 func _ready() -> void:
 	DB.load_pack()
@@ -106,6 +109,8 @@ func _draw_to_term() -> void:
 			draw_menu()
 		"page":
 			page_draw.call()
+		"chargen":
+			draw_chargen()
 		"prompt":
 			draw_prompt()
 		"dead":
@@ -375,7 +380,9 @@ func close_menu() -> void:
 		(m["on_close"] as Callable).call()
 	if menus.is_empty():
 		screen = "play" if g != null else "menu"
-		if g == null:
+		if cg_open and g == null:
+			_cg_back()
+		elif g == null:
 			title_menu()
 		else:
 			after_action()
@@ -655,6 +662,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			screen = "play" if menus.is_empty() else "menu"
 			queue_redraw()
 		"prompt": prompt_input(key, ev as InputEventKey)
+		"chargen": chargen_input(key)
 		"dead":
 			if key == "Enter" or key == "Escape":
 				g = null
@@ -939,11 +947,197 @@ func continue_game() -> void:
 	after_action()
 
 func new_character() -> void:
-	build = {"name": "Nameless", "race": "", "omen": "", "cls": ""}
-	ask("What are you called?", "", func(s: String) -> void:
-		build["name"] = s if s != "" else "Nameless"
-		screen = "menu"
-		pick_race())
+	build = {"name": "Nameless", "sex": "male", "race": DB.race_ids[0], "omen": DB.omen_ids[0], "cls": DB.class_ids[0]}
+	cg_field = 0
+	_cg_back()
+
+# ---------------------------------------------------------------- character creation sheet
+const CG_FIELDS: Array[String] = ["name", "race", "sex", "cls", "omen", "begin"]
+const CG_SEXES: Array[String] = ["male", "female"]
+
+## Return to the sheet (from a picker or a prompt) and recompute the preview.
+func _cg_back() -> void:
+	menus.clear()
+	cg_open = true
+	screen = "chargen"
+	cg_preview = CharGen.make_player(Game.new(), build)
+	queue_redraw()
+
+func _cg_cycle(field: String, step: int) -> void:
+	match field:
+		"race": build["race"] = DB.race_ids[posmod(DB.race_ids.find(build["race"]) + step, DB.race_ids.size())]
+		"omen": build["omen"] = DB.omen_ids[posmod(DB.omen_ids.find(build["omen"]) + step, DB.omen_ids.size())]
+		"sex": build["sex"] = CG_SEXES[posmod(CG_SEXES.find(str(build["sex"])) + step, CG_SEXES.size())]
+		"cls":
+			var at: int = DB.class_ids.find(build["cls"]) if build["cls"] is String else (-1 if step > 0 else 0)
+			build["cls"] = DB.class_ids[posmod(at + step, DB.class_ids.size())]
+	_cg_back()
+
+func chargen_input(key: String) -> void:
+	var field: String = CG_FIELDS[cg_field]
+	match key:
+		"Escape":
+			cg_open = false
+			title_menu()
+			return
+		"Up", "KP 8", "k":
+			cg_field = posmod(cg_field - 1, CG_FIELDS.size())
+		"Down", "KP 2", "j", "Tab":
+			cg_field = posmod(cg_field + 1, CG_FIELDS.size())
+		"Left", "KP 4", "h":
+			_cg_cycle(field, -1)
+		"Right", "KP 6", "l":
+			_cg_cycle(field, 1)
+		"r":
+			build["race"] = DB.race_ids[randi() % DB.race_ids.size()]
+			build["omen"] = DB.omen_ids[randi() % DB.omen_ids.size()]
+			build["cls"] = DB.class_ids[randi() % DB.class_ids.size()]
+			build["sex"] = CG_SEXES[randi() % CG_SEXES.size()]
+			_cg_back()
+		"Enter", "Space":
+			match field:
+				"name":
+					ask("What are you called?", "" if build["name"] == "Nameless" else str(build["name"]), func(s: String) -> void:
+						build["name"] = s if s != "" else "Nameless"
+						_cg_back())
+				"race": pick_race()
+				"sex": _cg_cycle("sex", 1)
+				"cls": pick_class()
+				"omen": pick_omen()
+				"begin": start_game()
+	queue_redraw()
+
+func _cg_box(x0: int, y0: int, w: int, h: int, hex: String) -> void:
+	var c: Color = Term.col(hex)
+	for x: int in range(x0 + 1, x0 + w - 1):
+		term.put(x, y0, "─", c)
+		term.put(x, y0 + h - 1, "─", c)
+	for y: int in range(y0 + 1, y0 + h - 1):
+		term.put(x0, y, "│", c)
+		term.put(x0 + w - 1, y, "│", c)
+	term.put(x0, y0, "┌", c)
+	term.put(x0 + w - 1, y0, "┐", c)
+	term.put(x0, y0 + h - 1, "└", c)
+	term.put(x0 + w - 1, y0 + h - 1, "┘", c)
+
+## One screen for the whole build: choices in the box on top, everything they
+## produce (derived stats, skills, abilities, powers, spells) underneath.
+func draw_chargen() -> void:
+	var p: Actor = cg_preview
+	var race: Dictionary = DB.races[build["race"]]
+	var omen: Dictionary = DB.omens[build["omen"]]
+	var cls: Dictionary = CharGen.class_def(build["cls"])
+	var head: String = "e0c070"
+	var val: String = "d8d0b8"
+	var cx: Array = [3, 25, 47, 69, 91]
+	term.text(3, 1, "CHARACTER CREATION", "ffff80")
+	_cg_box(1, 2, COLS - 2, 10, "8a7a50")
+	var cur: String = CG_FIELDS[cg_field]
+	var field: Callable = func(id: String, x: int, y: int, label: String, value: String) -> void:
+		var on: bool = cur == id
+		term.text(x, y, label, "ffff80" if on else head)
+		if on:
+			term.fill(x - 1, y + 1, 20, 1, Term.col("26263a"))
+			_talk_text(x - 1, y + 1, "<", "ffff80", Term.col("26263a"))
+			_talk_text(x, y + 1, value.left(17), "ffffff", Term.col("26263a"))
+			_talk_text(x + 18, y + 1, ">", "ffff80", Term.col("26263a"))
+		else:
+			term.text(x, y + 1, value.left(19), val)
+	field.call("name", cx[0], 3, "Name", str(build["name"]))
+	field.call("race", cx[0], 6, "Race", str(race["name"]))
+	field.call("sex", cx[0], 9, "Sex", str(build["sex"]).capitalize())
+	field.call("cls", cx[1], 3, "Class", str(cls["name"]))
+	term.text(cx[1], 6, "Specialization", head)
+	term.text(cx[1], 7, str(cls["spec"]).capitalize(), val)
+	term.text(cx[1], 8, "Favored Attributes", head)
+	for i: int in (cls["fav"] as Array).size():
+		term.text(cx[1] + i * 10, 9, str(Rules.ATTR_NAMES[cls["fav"][i]]).left(9), val)
+	term.text(cx[2], 3, "Major Skills", head)
+	term.text(cx[3], 3, "Minor Skills", head)
+	for i: int in 5:
+		term.text(cx[2], 4 + i, str(Rules.SKILLS[cls["major"][i]]["name"]), val)
+		term.text(cx[3], 4 + i, str(Rules.SKILLS[cls["minor"][i]]["name"]), val)
+	field.call("omen", cx[4], 3, "Birthsign", str(omen["name"]))
+	var on_begin: bool = cur == "begin"
+	if on_begin:
+		term.fill(cx[4] - 1, 9, 20, 1, Term.col("26263a"))
+	_talk_text(cx[4], 9, "[ Begin the game ]", "ffff80" if on_begin else "a0a0a0", Term.col("26263a") if on_begin else Color.BLACK)
+	# derived statistics
+	var y: int = 13
+	term.bar(cx[0], y, 20, 1.0, "902020", "Health  %d/%d" % [int(p.max_hp()), int(p.max_hp())])
+	term.bar(cx[0], y + 1, 20, 1.0, "203890", "Magicka %d/%d" % [int(p.max_mp()), int(p.max_mp())])
+	term.bar(cx[0], y + 2, 20, 1.0, "206020", "Fatigue %d/%d" % [int(p.max_fp()), int(p.max_fp())])
+	for i: int in Rules.ATTRS.size():
+		var at: String = Rules.ATTRS[i]
+		term.text(cx[0], y + 4 + i, "%-13s" % Rules.ATTR_NAMES[at], "ffd080" if (cls["fav"] as Array).has(at) else val)
+		term.text(cx[0] + 16, y + 4 + i, "%4d" % int(p.attr(at)), "ffffff")
+	var skill_col: Callable = func(x: int, y0: int, title: String, ids: Array) -> void:
+		term.text(x, y0, title, head)
+		for i: int in ids.size():
+			var sd: Dictionary = Rules.SKILLS[ids[i]]
+			term.text(x, y0 + 1 + i, "%-14s" % sd["name"], {"combat": "ff9070", "magic": "80a0ff", "stealth": "90e090"}[sd["spec"]])
+			term.text(x + 15, y0 + 1 + i, "%3d" % int(p.skill(ids[i])), "ffffff")
+	skill_col.call(cx[1], y, "Major Skills", cls["major"])
+	skill_col.call(cx[1], y + 7, "Minor Skills", cls["minor"])
+	var misc: Array = []
+	for s: String in Rules.SKILL_IDS:
+		if not (cls["major"] as Array).has(s) and not (cls["minor"] as Array).has(s):
+			misc.append(s)
+	skill_col.call(cx[2], y, "Misc Skills", misc)
+	# abilities, powers, spells
+	var x: int = cx[3]
+	var wid: int = COLS - x - 2
+	var ry: int = y
+	term.text(x, ry, "Abilities", head)
+	ry += 1
+	var abil: Array = []
+	for e: Dictionary in (race["abilities"] as Array) + (omen["abilities"] as Array):
+		abil.append(DB.effect_label(e))
+	if abil.is_empty():
+		abil.append("None")
+	for a: String in abil:
+		term.text(x, ry, a, val, wid)
+		ry += 1
+	ry += 1
+	term.text(x, ry, "Powers", head)
+	ry += 1
+	var pows: Array = (race["powers"] as Array) + (omen["powers"] as Array)
+	if pows.is_empty():
+		term.text(x, ry, "None", val)
+		ry += 1
+	for pw: String in pows:
+		term.text(x, ry, str(DB.spells[pw]["name"]), "c0a0ff", wid)
+		ry += 1
+		for e: Dictionary in DB.spells[pw]["effects"]:
+			term.text(x + 2, ry, DB.effect_label(e), "9088a8", wid - 2)
+			ry += 1
+	ry += 1
+	term.text(x, ry, "Spells", head)
+	ry += 1
+	var any: bool = false
+	for sid: String in p.spells:
+		if pows.has(sid) or ry >= 32:
+			continue
+		term.text(x, ry, str(DB.spells[sid]["name"]), "80a0ff", wid)
+		ry += 1
+		any = true
+	if not any:
+		term.text(x, ry, "None", val)
+	# description of whatever the cursor is on
+	var about: String = {"name": "Your name. Press Enter to type one.", "race": str(race["desc"]),
+		"sex": "Affects how some people speak to you.", "cls": str(cls.get("desc", "A class of your own design.")),
+		"omen": str(omen["desc"]), "begin": "Start the game with this character."}[cur]
+	if cur == "race":
+		var sk: Array = []
+		for s: String in race["skills"]:
+			sk.append("%s +%d" % [Rules.SKILLS[s]["name"], int(race["skills"][s])])
+		about += "  Skill bonuses: " + ", ".join(sk) + "."
+	var ay: int = 33
+	for l: String in Term.wrap(about, COLS - 6):
+		if ay < 37:
+			term.text(3, ay, l, "a0a0c0")
+			ay += 1
+	term.text(3, ROWS - 2, "[Up/Down] field   [Left/Right] change   [Enter] list or edit   [r] random   [Esc] back", "707080")
 
 func pick_race() -> void:
 	var entries: Array = []
@@ -952,18 +1146,9 @@ func pick_race() -> void:
 		var bits: Array = []
 		for at: String in Rules.ATTRS:
 			bits.append("%s %d" % [at.to_upper(), int(r["attrs"][at])])
-		var sk: Array = []
-		for s: String in r["skills"]:
-			sk.append("%s +%d" % [Rules.SKILLS[s]["name"], int(r["skills"][s])])
-		var ab: Array = []
-		for e: Dictionary in r["abilities"]:
-			ab.append(DB.effect_label(e))
-		for pw: String in r["powers"]:
-			ab.append("Power: " + str(DB.spells[pw]["name"]))
 		entries.append({"t": "%s - %s" % [r["name"], r["desc"]], "d": " ".join(bits), "f": func() -> void:
 			build["race"] = rid
-			pick_omen()})
-		entries.append({"t": "      " + ", ".join(sk) + ".  " + ", ".join(ab), "c": "607080"})
+			_cg_back()})
 	open_menu("Choose your race", entries)
 
 func pick_omen() -> void:
@@ -972,7 +1157,7 @@ func pick_omen() -> void:
 		var o: Dictionary = DB.omens[oid]
 		entries.append({"t": o["name"], "d": o["desc"], "f": func() -> void:
 			build["omen"] = oid
-			pick_class()})
+			_cg_back()})
 	open_menu("Under which birthsign were you born?", entries)
 
 func pick_class() -> void:
@@ -984,7 +1169,7 @@ func pick_class() -> void:
 			maj.append(Rules.SKILLS[s]["name"])
 		entries.append({"t": "%s (%s) - %s" % [c["name"], c["spec"], c["desc"]], "d": "Major: " + ", ".join(maj), "f": func() -> void:
 			build["cls"] = cid
-			start_game()})
+			_cg_back()})
 	entries.append({"t": "Custom class...", "d": "Choose your own specialization, attributes and skills.", "f": func() -> void: custom_class()})
 	open_menu("Choose your class", entries)
 
@@ -1017,7 +1202,7 @@ func custom_class() -> void:
 								"blunt": ["iron_mace"], "spear": ["iron_spear"], "marksman": ["shortbow", "arrow_iron:30", "iron_dagger"]}
 							cls["gear"] = gear.get(best, ["iron_dagger"]) + ["leather_cuirass"]
 							build["cls"] = cls
-							start_game()))))})
+							_cg_back()))))})
 	open_menu("Custom class: specialization", entries)
 
 func pick_multi(title: String, ids: Array, names: Dictionary, count: int, done: Callable) -> void:
@@ -1038,6 +1223,7 @@ func pick_multi(title: String, ids: Array, names: Dictionary, count: int, done: 
 	open_menu(title, rebuild.call()["entries"], {"rebuild": rebuild})
 
 func start_game() -> void:
+	cg_open = false
 	var seed_v: int = int(Time.get_unix_time_from_system()) ^ (randi() << 8)
 	g = Game.new_game(seed_v, build)
 	g.msg("Press ? for help. Walk into NPCs to speak with them.", "808080")
