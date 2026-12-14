@@ -19,8 +19,8 @@ The source is `Morrowind Data Files/Morrowind.esm` (SHA-256
 `5c3c8c2cbd20e25901b59b3ece33d36b7ef0e3d60ad8d11828bcc61a5ead1647`).
 `.morrowind-reference/index.json` is the local source catalogue.
 `.morrowind-reference/mapping-audit.json` names the exact master record type,
-ID, and display name for each mapped Roguewind entry. The audit verified 397
-ESM-backed mappings and identified 39 original Roguewind entries. The
+ID, and display name for each mapped Roguewind entry. The audit verified 408
+ESM-backed mappings and identified 42 original Roguewind entries. The
 [checked-in mapping choices](tools/morrowind_mapping_choices.json) resolve
 duplicate names, record paired items, and explain original substitutions.
 The audit also checks NPC races, faction ranks, skill-book skills, and spell,
@@ -52,9 +52,9 @@ and five major and five minor skills.
 Starting gear is tailored to Roguewind. The Archer and Witchhunter begin
 with bows and arrows, the Mage carries a dagger and alchemy supplies, and
 the Monk starts unarmed. Magic schools in a class's skill lists grant the
-usual Roguewind starter spells. Acrobatics remains on the source skill lists
-for Barbarian, Assassin, Acrobat, Monk, and Bard and is inactive under
-Roguewind's rules. The class menu identifies that limitation.
+usual Roguewind starter spells. Acrobatics appears on the source skill lists
+for Barbarian, Assassin, Acrobat, Monk, and Bard. Roguewind trains it through
+its jump action.
 
 The seven existing presets keep their Roguewind skill profiles and starting
 loadouts. The additions use new IDs and the same version 1 save format,
@@ -137,6 +137,37 @@ Ancestral Guardian Othrelas is an original tomb guardian. The Steam Guardian
 | Thornmound | Samarys Ancestral Tomb | `Samarys Ancestral Tomb` |
 | Shrine of the Hollow King | Ashurnibibi | Exterior grid `-7,-4` and `Ashurnibibi, Shrine` |
 
+### Seyda Neen settlement
+
+The verified master names thirteen interiors in Seyda Neen. All thirteen
+have walk-in ground floors on the overworld, with original footprints,
+routes, and furnishings.
+
+- Civic and commercial buildings include the Census and Excise Office,
+  Census and Excise Warehouse, Arrille's Tradehouse, and the Lighthouse.
+- The homes are Draren Thiralas' House, Eldafire's House, Fargoth's House,
+  Terurise Girvayne's House, and Vodunius Nuccius' House.
+- The shacks are Erene Llenim's Shack, Fine-Mouth's Shack, Foryn Gilnith's
+  Shack, and Indrele Rathryon's Shack.
+
+New characters arrive at Customs Landing. Market Lane connects the landing
+to the homes, tradehouse, and inland routes. The adjacent mudflats, Reedbank,
+Saltwood Verge, North Causeway, and Strider Landing distinguish coast,
+marsh, and routes out of town. The departure board is a landmark for later
+transport work. A customs watch patrols near the landing.
+
+The tradehouse loft and lighthouse lantern floor share an upper map layer.
+Paired stairs connect each landing to its ground-floor coordinates. The
+tradehouse keeps trading, alchemy, and training downstairs and rents beds
+upstairs. Its existing NPC IDs and the fisher's errand keep their roles.
+The new homes, warehouse, and lighthouse are ready for quest placement.
+
+The outer habitats include mudcrabs and scribs, plus two original early
+enemies. The Reed Skitter is quick and sometimes poisons. The Saltback
+Beetle is slower, armored, and fire-resistant, and can drop a shell used
+in alchemy. New games generate the expanded settlement. Earlier saves
+continue using their serialized map.
+
 ## Items, spells, and rules
 
 - The Kesh resonator is the **Dwemer puzzle box** (`MISC:misc_dwrv_ark_cube00`).
@@ -194,13 +225,12 @@ layouts remain in the source files. The index covers the base master.
 
 - The master header count matched the extracted count. Every numeric magic
   effect has a source label.
-- The mapping audit verified all 21 playable source classes, and the content
-  cross-reference validator passed.
-- The Godot engine suite passed all 347 checks, including starting gear and
-  skill profiles for all 21 classes and version 1 save round-trips.
+- The mapping audit verified all 21 playable source classes and all 13
+  Seyda Neen buildings. The content cross-reference validator passed.
+- The Godot engine suite passed all 512 checks, including settlement
+  reachability across four seeds and restoring a save made upstairs.
 - A version 1 save written by the pre-conversion checkout loaded in the
   updated game. Its equipment, Health, gold, and cooldown were preserved,
   and the existing birthsign still recovered Magicka through rest.
 - The headless UI smoke test created an Orc Nightblade born under The
-  Atronach, selecting Nightblade from the second page of the class menu.
-  It also displayed the Stunted Magicka rest notice.
+  Atronach and climbed to the tradehouse loft and back through the game UI.

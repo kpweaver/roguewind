@@ -16,7 +16,7 @@ func near(a: float, b: float, what: String, eps: float = 0.01) -> void:
 
 func _init() -> void:
 	DB.load_pack()
-	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "playthrough",
+	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "seyda_neen", "playthrough",
 			"economy", "crafting", "dialogue", "scripting", "acrobatics", "routes", "save_load", "determinism"]:
 		print("== ", t)
 		call("test_" + t)
@@ -348,6 +348,45 @@ func test_world() -> void:
 			npcs += 1
 			check(m.walkable(a.x, a.y), "npc %s stands on walkable ground" % a.name)
 	check(npcs >= 20, "settlements are populated (%d)" % npcs)
+
+func test_seyda_neen() -> void:
+	var town: Dictionary = DB.towns["gulls_rest"]
+	var origin := Vector2i(int(town["x"]), int(town["y"]))
+	check(town["buildings"].size() == 13, "all 13 buildings listed in the catalogue are present")
+	for seed_v: int in [3, 21, 42, 101]:
+		var g: Game = Game.new_game(seed_v, build())
+		var m: GameMap = g.map
+		var distances: PackedInt32Array = m.distance_field(g.player.x, g.player.y, 9999)
+		check(m.area_name(g.player.x, g.player.y) == "Customs Landing", "seed %d begins at the landing" % seed_v)
+		for b: Dictionary in town["buildings"]:
+			var interior: Vector2i = origin + Vector2i(int(b["x"]) + 2, int(b["y"]) + 2)
+			check(m.area_name(interior.x, interior.y) == b["name"]
+				and distances[m.idx(interior.x, interior.y)] < 9999, "%s is walkable from the landing (seed %d)" % [b["name"], seed_v])
+		for entry: Array in town["encounters"]:
+			var at: Vector2i = origin + Vector2i(int(entry[0]), int(entry[1]))
+			var creature: Actor = m.actor_at(at.x, at.y)
+			check(creature != null and creature.def_id == entry[2] and creature.side == "hostile"
+				and distances[m.idx(at.x, at.y)] < 9999, "%s occupies a reachable coastal habitat" % entry[2])
+
+	var g: Game = Game.new_game(21, build())
+	var ground: GameMap = g.map
+	for b: Dictionary in town["buildings"]:
+		if not b.has("upper"):
+			continue
+		var story: Dictionary = b["upper"]
+		var stair: Vector2i = origin + Vector2i(int(b["x"]) + int(story["stairs"][0]), int(b["y"]) + int(story["stairs"][1]))
+		g.player.x = stair.x
+		g.player.y = stair.y
+		g.act_interact()
+		check(g.map.id == WorldGen.UPPER_MAP and g.map.kind == "overworld"
+			and g.map.area_name(g.player.x, g.player.y) == story["name"], "%s leads to its own upper floor" % b["name"])
+		var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+		g = SaveGame.from_dict(saved)
+		check(g.map.id == WorldGen.UPPER_MAP and g.map.feature_at(stair.x, stair.y).get("same_xy", false),
+			"%s stair survives saving upstairs" % b["name"])
+		g.act_interact()
+		check(g.map.id == ground.id and Vector2i(g.player.x, g.player.y) == stair,
+			"%s returns to the original ground-floor stair" % b["name"])
 
 ## A simple bot plays: walks to the first dungeon and fights through it.
 func test_playthrough() -> void:

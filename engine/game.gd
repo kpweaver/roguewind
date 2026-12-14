@@ -141,8 +141,11 @@ func give(a: Actor, it: Item) -> void:
 # ---------------------------------------------------------------- travel / fov
 func get_map(map_id: String) -> GameMap:
 	if not maps.has(map_id):
-		var parts: PackedStringArray = map_id.split(":")
-		maps[map_id] = WorldGen.make_dungeon(self, DB.dungeons[parts[0]], int(parts[1]))
+		if map_id == WorldGen.UPPER_MAP:
+			maps[map_id] = WorldGen.make_upper_overworld(self)
+		else:
+			var parts: PackedStringArray = map_id.split(":")
+			maps[map_id] = WorldGen.make_dungeon(self, DB.dungeons[parts[0]], int(parts[1]))
 		Scripting.on_map_created(self, maps[map_id])
 	return maps[map_id]
 
@@ -569,9 +572,18 @@ func act_interact() -> void:
 	match str(f["type"]):
 		"stairs":
 			var from_id: String = map.id
+			var dest_id: String = f["to"]
+			var landing := Vector2i(-1, -1)
+			if f.get("same_xy", false):
+				landing = get_map(dest_id).free_near(player.x, player.y, 1)
+				if landing.x < 0:
+					msg("The stair landing is blocked.")
+					return
 			spend(player, Rules.secs(1.0))
-			travel(str(f["to"]), from_id)
+			travel(dest_id, from_id, landing)
 			run()
+		"fixture":
+			msg("You see %s." % f["name"])
 		"chest":
 			if int(f.get("lock", 0)) > 0 or str(f.get("trap", "")) != "":
 				if not Thievery.open_secured(self, f, "chest"):

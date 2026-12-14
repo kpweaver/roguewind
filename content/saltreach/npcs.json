@@ -576,6 +576,42 @@
 "greet": "Keep the peace in Hlaalu territory, outlander."
 },
 {
+"id": "census_watch",
+"name": "Census Watch",
+"race": "dalesman",
+"cls": "reaver",
+"level": 6,
+"glyph": "@",
+"color": "80a0c0",
+"disp": 50,
+"gold": 30,
+"guard": true,
+"generic": true,
+"faction": "reach_wardens",
+"gear": [
+"iron_longsword",
+"ring_cuirass",
+"buckler"
+],
+"greet": "Market Lane runs inland. Keep to the boards by the landing, especially after dark."
+},
+{
+"id": "tradehouse_host",
+"name": "Tradehouse Host",
+"race": "cindermarked",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "dfba80",
+"disp": 50,
+"gold": 30,
+"generic": true,
+"services": [
+"rest"
+],
+"greet": "Ten gold buys you a dry bed for the night."
+},
+{
 "id": "townsfolk",
 "name": "commoner",
 "race": "cindermarked",

@@ -94,10 +94,15 @@ def main() -> int:
                 require(value, spell_ids, f"npc {row['id']}.{key}")
     for row in read("towns.json"):
         for building in row["buildings"]:
-            for value in building.get("npcs", []):
-                require(value, npc_ids, f"town {row['id']} building {building['name']}")
+            for floor in (building, building.get("upper", {})):
+                for value in floor.get("npcs", []):
+                    require(value, npc_ids, f"town {row['id']} building {floor['name']}")
         for value in row.get("outdoor", []):
             require(value, npc_ids, f"town {row['id']}.outdoor")
+        for _, _, value in row.get("residents", []):
+            require(value, npc_ids, f"town {row['id']}.residents")
+        for _, _, value in row.get("encounters", []):
+            require(value, creature_ids, f"town {row['id']}.encounters")
     for row in read("dungeons.json"):
         require(row["table"], set(tables["spawn"]), f"dungeon {row['id']}.table")
         require(row["relic"], item_ids, f"dungeon {row['id']}.relic")

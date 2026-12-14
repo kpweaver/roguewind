@@ -193,6 +193,9 @@ func draw_play() -> void:
 					"altar":
 						glyph = "_"
 						color = Term.col("80e0ff")
+					"fixture":
+						glyph = f["glyph"]
+						color = Term.col("c7a980")
 					"door":
 						color = Term.col("ff6040") if int(f.get("lock", 0)) > 0 else color
 			if vis:
@@ -378,11 +381,16 @@ func describe(x: int, y: int) -> String:
 		if int(f.get("lock", 0)) > 0:
 			fs += " (locked %d)" % int(f["lock"])
 		parts.append(fs)
+	var tile: int = m.get_t(x, y)
+	if tile in [T.DOOR, T.DOOR_OPEN]:
+		var area: String = m.area_name(x, y)
+		if area != m.name:
+			parts.append(area)
 	var names: Dictionary = {T.FLOOR: "floor", T.WALL: "wall", T.DOOR: "closed door", T.DOOR_OPEN: "open door", T.WATER: "shallows",
 		T.DEEP: "deep water", T.GRASS: "grass", T.TREE: "tree", T.SWAMP: "Bitter Coast swamp", T.ROAD: "road", T.SAND: "mudflat", T.ASH: "ashland",
 		T.ROCK: "rock", T.DOWN: "way down", T.UP: "way up", T.REEDS: "reeds", T.BRIDGE: "bridge", T.LAVA: "lava",
 		T.WOOD_WALL: "timber wall", T.PLANK: "plank floor"}
-	parts.append(str(names.get(m.get_t(x, y), "ground")))
+	parts.append(str(names.get(tile, "ground")))
 	return ", ".join(parts)
 
 # ================================================================= menus
@@ -2262,7 +2270,7 @@ func draw_world_map() -> void:
 		var dd: Dictionary = DB.dungeons[did]
 		if m.explored[m.idx(int(dd["x"]), int(dd["y"]))] == 1:
 			term.text(int(float(dd["x"]) / sx) + 2, int(float(dd["y"]) / sy) + 2, ">" + str(dd["name"]), "ff8060")
-	if g.map.id == "overworld":
+	if g.map.kind == "overworld":
 		term.put(int(g.player.x / sx) + 2, int(g.player.y / sy) + 2, "@", Color.WHITE, Term.col("804000"))
 	term.text(2, ROWS - 1, "[any key] back", "606070")
 

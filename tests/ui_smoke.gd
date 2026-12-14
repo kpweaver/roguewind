@@ -46,6 +46,29 @@ func _init() -> void:
 		quit(1)
 		return
 	dump(ui, "play")
+	var town: Dictionary = DB.towns["gulls_rest"]
+	var origin := Vector2i(int(town["x"]), int(town["y"]))
+	var tradehouse: Dictionary = town["buildings"][1]
+	var stair: Array = tradehouse["upper"]["stairs"]
+	var landing: Vector2i = origin + Vector2i(int(tradehouse["x"]) + int(stair[0]), int(tradehouse["y"]) + int(stair[1]))
+	var start := Vector2i(g.player.x, g.player.y)
+	g.player.x = landing.x
+	g.player.y = landing.y
+	g.update_fov()
+	ui.call("play_input", ">")
+	if g.map.id != WorldGen.UPPER_MAP or g.map.area_name(g.player.x, g.player.y) != "Tradehouse loft":
+		push_error("Tradehouse stair controls could not reach the loft")
+		quit(1)
+		return
+	dump(ui, "tradehouse loft")
+	ui.call("play_input", "<")
+	if g.map.id != "overworld" or Vector2i(g.player.x, g.player.y) != landing:
+		push_error("Tradehouse stair controls could not return to the ground floor")
+		quit(1)
+		return
+	g.player.x = start.x
+	g.player.y = start.y
+	g.update_fov()
 	for k: String in ["l", "l", "j", "D", "s", "'", ".", "Tab", "L"]:
 		ui.call("play_input", k)
 	ui.call("auto_finish")

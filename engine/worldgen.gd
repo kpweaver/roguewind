@@ -6,7 +6,12 @@ extends RefCounted
 const T := GameMap.T
 const OW_W: int = 144
 const OW_H: int = 90
+const UPPER_MAP: String = "overworld:upper"
 const NATURAL: Array = [T.GRASS, T.TREE, T.SWAMP, T.REEDS, T.ASH, T.ROCK, T.SAND]
+const TOWN_TERRAIN: Dictionary = {
+	"grass": T.GRASS, "road": T.ROAD, "sand": T.SAND, "swamp": T.SWAMP,
+	"reeds": T.REEDS, "water": T.WATER, "tree": T.TREE, "bridge": T.BRIDGE,
+}
 
 static func make_overworld(g: Game) -> GameMap:
 	var m := GameMap.new()
@@ -77,8 +82,16 @@ static func make_overworld(g: Game) -> GameMap:
 			if (a - p).length_squared() < (best - p).length_squared():
 				best = a
 		_road(m, p + Vector2i(0, 1), best)
+	for td: Dictionary in DB.towns.values():
+		var origin := Vector2i(int(td["x"]), int(td["y"]))
+		for entry: Array in td.get("encounters", []):
+			var at: Vector2i = origin + _point(entry)
+			g.spawn(str(entry[2]), m, at.x, at.y)
 	_populate_wild(g, m)
 	return m
+
+static func _point(coordinates: Array) -> Vector2i:
+	return Vector2i(int(coordinates[0]), int(coordinates[1]))
 
 static func _stamp_town(g: Game, m: GameMap, td: Dictionary) -> Vector2i:
 	var ox: int = int(td["x"])
@@ -90,35 +103,26 @@ static func _stamp_town(g: Game, m: GameMap, td: Dictionary) -> Vector2i:
 			var edge: bool = x == 0 or y == 0 or x == tw - 1 or y == th - 1
 			if td.get("walled", false) and edge:
 				m.set_t(ox + x, oy + y, T.WALL)
+			elif td.has("ground"):
+				m.set_t(ox + x, oy + y, TOWN_TERRAIN[td["ground"]])
 			else:
 				m.set_t(ox + x, oy + y, T.ROAD if ((x * 7 + y * 13) % 5 != 0) else T.GRASS)
 	m.labels.append({"x": ox, "y": oy, "w": tw, "h": th, "name": td["name"], "town": td["id"]})
+	var origin := Vector2i(ox, oy)
+	for patch: Dictionary in td.get("patches", []):
+		var at: Vector2i = origin + Vector2i(int(patch["x"]), int(patch["y"]))
+		var size := Vector2i(int(patch["w"]), int(patch["h"]))
+		for y: int in size.y:
+			for x: int in size.x:
+				m.set_t(at.x + x, at.y + y, TOWN_TERRAIN[patch["terrain"]])
+		if patch.has("name"):
+			m.labels.insert(0, {"x": at.x, "y": at.y, "w": size.x, "h": size.y, "name": patch["name"]})
 	for b: Dictionary in td["buildings"]:
-		var bx: int = ox + int(b["x"])
-		var by: int = oy + int(b["y"])
-		var bw: int = int(b["w"])
-		var bh: int = int(b["h"])
-		for y: int in bh:
-			for x: int in bw:
-				var edge: bool = x == 0 or y == 0 or x == bw - 1 or y == bh - 1
-				m.set_t(bx + x, by + y, T.WOOD_WALL if edge else T.PLANK)
-		var door := Vector2i(bx + bw / 2, by + bh - 1)
-		match str(b["door"]):
-			"n": door = Vector2i(bx + bw / 2, by)
-			"e": door = Vector2i(bx + bw - 1, by + bh / 2)
-			"w": door = Vector2i(bx, by + bh / 2)
-		m.set_t(door.x, door.y, T.DOOR)
-		m.labels.insert(0, {"x": bx, "y": by, "w": bw, "h": bh, "name": b["name"], "town": td["id"]})
-		if b.get("altar", false):
-			m.features[m.idx(bx + 2, by + 2)] = {"type": "altar", "name": "altar"}
-		var k: int = 0
-		for nid: String in b["npcs"]:
-			var pos := Vector2i(bx + 2 + (k * 3) % maxi(1, bw - 4), by + 2 + k % maxi(1, bh - 4))
-			if m.features.has(m.idx(pos.x, pos.y)):
-				pos.x += 1
-			var a: Actor = g.spawn("npc:" + nid, m, pos.x, pos.y)
-			a.home = pos
-			k += 1
+		_stamp_building(g, m, td, b, false)
+	_place_fixtures(m, origin, td.get("fixtures", []))
+	for entry: Array in td.get("residents", []):
+		var at: Vector2i = origin + _point(entry)
+		g.spawn("npc:" + str(entry[2]), m, at.x, at.y)
 	for nid: String in td.get("outdoor", []):
 		for attempt: int in 40:
 			var px: int = ox + g.rng.range_i(2, tw - 3)
@@ -127,7 +131,66 @@ static func _stamp_town(g: Game, m: GameMap, td: Dictionary) -> Vector2i:
 				var a2: Actor = g.spawn("npc:" + nid, m, px, py)
 				a2.home = Vector2i(px, py)
 				break
-	return Vector2i(ox + tw / 2, oy + th / 2 - (0 if th % 2 == 0 else 0))
+	return origin + _point(td.get("anchor", [tw / 2, th / 2]))
+
+## The upper story is a shared overworld stratum. Its stair tiles line up with
+## the ground floor, so multiple buildings can coexist without sharing exits.
+static func make_upper_overworld(g: Game) -> GameMap:
+	var m := GameMap.new()
+	m.id = UPPER_MAP
+	m.name = "Upper floors"
+	m.kind = "overworld"
+	m.setup(OW_W, OW_H, T.VOID)
+	for town: Dictionary in DB.towns.values():
+		for building: Dictionary in town["buildings"]:
+			if building.has("upper"):
+				_stamp_building(g, m, town, building, true)
+	return m
+
+static func _stamp_building(g: Game, m: GameMap, town: Dictionary, building: Dictionary, upstairs: bool) -> void:
+	var origin := Vector2i(int(town["x"]) + int(building["x"]), int(town["y"]) + int(building["y"]))
+	var w: int = int(building["w"])
+	var h: int = int(building["h"])
+	var floor_data: Dictionary = building["upper"] if upstairs else building
+	for y: int in h:
+		for x: int in w:
+			var edge: bool = x == 0 or y == 0 or x == w - 1 or y == h - 1
+			m.set_t(origin.x + x, origin.y + y, T.WOOD_WALL if edge else T.PLANK)
+	if not upstairs:
+		var door := Vector2i(w / 2, h - 1)
+		match str(building["door"]):
+			"n": door = Vector2i(w / 2, 0)
+			"e": door = Vector2i(w - 1, h / 2)
+			"w": door = Vector2i(0, h / 2)
+		m.set_t(origin.x + door.x, origin.y + door.y, T.DOOR)
+	m.labels.insert(0, {"x": origin.x, "y": origin.y, "w": w, "h": h, "name": floor_data["name"], "town": town["id"]})
+	if floor_data.get("altar", false):
+		m.features[m.idx(origin.x + 2, origin.y + 2)] = {"type": "altar", "name": "altar"}
+	if building.has("upper"):
+		var stair: Vector2i = origin + _point(building["upper"]["stairs"])
+		m.set_t(stair.x, stair.y, T.DOWN if upstairs else T.UP)
+		var name: String = "Stairs to " + str((building if upstairs else floor_data)["name"])
+		m.features[m.idx(stair.x, stair.y)] = {
+			"type": "stairs", "to": "overworld" if upstairs else UPPER_MAP, "name": name, "same_xy": true}
+	_place_fixtures(m, origin, floor_data.get("fixtures", []))
+	var k: int = 0
+	for nid: String in floor_data.get("npcs", []):
+		var at := Vector2i(2 + (k * 3) % maxi(1, w - 4), 2 + k % maxi(1, h - 4))
+		# Stay inside the room and keep stair landings and furnishings clear.
+		var span: int = w - 2
+		var index: int = (at.y - 1) * span + at.x - 1
+		for step: int in span * (h - 2):
+			var cell: int = (index + step) % (span * (h - 2))
+			var pos: Vector2i = origin + Vector2i(1 + cell % span, 1 + cell / span)
+			if m.actor_at(pos.x, pos.y) == null and m.feature_at(pos.x, pos.y).is_empty():
+				g.spawn("npc:" + nid, m, pos.x, pos.y)
+				break
+		k += 1
+
+static func _place_fixtures(m: GameMap, origin: Vector2i, fixtures: Array) -> void:
+	for entry: Array in fixtures:
+		var at: Vector2i = origin + _point(entry)
+		m.features[m.idx(at.x, at.y)] = {"type": "fixture", "glyph": entry[2], "name": entry[3]}
 
 static func _road(m: GameMap, a: Vector2i, b: Vector2i) -> void:
 	var x: int = a.x

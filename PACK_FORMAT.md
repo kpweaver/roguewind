@@ -235,16 +235,29 @@ Towns are stamped onto the generated overworld (144 × 90 tiles).
 | `w`, `h` | Size in tiles. |
 | `walled` | Optional: ring the town with a wall. |
 | `start` | Optional `[x, y]` inside the town where a new character appears. |
+| `anchor` | Optional `[x, y]` for routes connecting this town with the overworld. Defaults to its center. |
+| `ground` | Optional terrain for the town rectangle. The default is mixed road and grass. |
+| `patches` | Optional ordered terrain rectangles with town-relative `x`, `y`, `w`, `h`, `terrain`, and an optional area `name`. They are painted before buildings. |
 | `buildings` | List of buildings (below). |
 | `outdoor` | NPC ids placed at random in the streets. Repeat an id for several copies. |
+| `residents` | Optional town-relative `[x, y, npc_id]` placements. |
+| `encounters` | Optional town-relative `[x, y, creature_id]` placements for surrounding terrain. |
+| `fixtures` | Optional town-relative `[x, y, glyph, name]` markers that players can inspect. |
 
 Each building: `name`, `x`, `y` (relative to the town corner), `w`, `h`, `door`
 (`n`, `s`, `e` or `w`), `npcs` (NPC ids placed inside), optional `altar: true`.
 Buildings must fit inside the town and should not overlap. Roads between towns
 and to dungeons are drawn automatically.
 
-The overworld terrain itself is generated from the seed in `engine/worldgen.gd`;
-a pack cannot yet supply a hand-drawn map.
+Town terrain values are `grass`, `road`, `sand`, `swamp`, `reeds`,
+`water`, `tree`, and `bridge`. Build `fixtures` inside rooms with
+coordinates relative to the building. An optional building `upper` object
+has a `name`, an interior `stairs: [x, y]` offset, and optional `npcs`
+and `fixtures`. Its footprint sits directly above the ground floor. All
+upper stories share `overworld:upper`, and their paired stairs use the same
+world coordinates.
+
+Terrain outside the authored town rectangles is seeded in `engine/worldgen.gd`.
 
 ## dungeons.json
 

@@ -625,5 +625,48 @@
 }
 ],
 "boss": true
+},
+{
+"id": "reed_skitter",
+"name": "Reed Skitter",
+"glyph": "s",
+"color": "a4be76",
+"level": 1,
+"hp": 14,
+"combat": 24,
+"magic": 0,
+"stealth": 32,
+"dmg": [1, 4],
+"spd": 61,
+"ar": 0,
+"fp": 180,
+"mp": 0,
+"soul": 12,
+"atk_speed": 1.1,
+"sight": 5,
+"loot": "reed_skitter",
+"onhit": {"eff": "poison", "mag": 1, "dur": 3},
+"onhit_chance": 20
+},
+{
+"id": "saltback_beetle",
+"name": "Saltback Beetle",
+"glyph": "b",
+"color": "c09c5b",
+"level": 2,
+"hp": 27,
+"combat": 32,
+"magic": 0,
+"stealth": 7,
+"dmg": [2, 7],
+"spd": 29,
+"ar": 11,
+"fp": 220,
+"mp": 0,
+"soul": 20,
+"atk_speed": 0.85,
+"sight": 6,
+"loot": "saltback_beetle",
+"abilities": [{"eff": "resist_fire", "mag": 35}]
 }
 ]

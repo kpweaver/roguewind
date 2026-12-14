@@ -28,6 +28,8 @@ N("steward_caul","Nileno Dorvayn","cindermarked","factor",10,color="ffe080",disp
 N("trader_bessa","Ra'Virr","wyrdling","factor",6,color="e0c060",disp=45,gold=600,services=["barter"],sells="general2",greet="Ra'Virr has fine wares at fair prices. Perhaps you seek something special, yes?")
 N("brawler_kott","Caius Cosades","dalesman","reaver",8,color="c0c0c0",disp=40,gold=100,services=["training"],trains=["hand_to_hand","unarmored","athletics"],greet="You look like you could use some exercise. I can teach you to fight without steel, for a fair price.")
 N("town_guard","Hlaalu Guard","cindermarked","reaver",9,color="6080e0",disp=50,guard=True,generic=True,gear=["steel_longsword","scale_cuirass","iron_helm","ring_shield"],greet="Keep the peace in Hlaalu territory, outlander.")
+N("census_watch","Census Watch","dalesman","reaver",6,color="80a0c0",disp=50,guard=True,generic=True,faction="reach_wardens",gear=["iron_longsword","ring_cuirass","buckler"],greet="Market Lane runs inland. Keep to the boards by the landing, especially after dark.")
+N("tradehouse_host","Tradehouse Host","cindermarked","factor",3,color="dfba80",disp=50,generic=True,services=["rest"],greet="Ten gold buys you a dry bed for the night.")
 N("townsfolk","commoner","cindermarked","factor",1,generic=True,greet="Wealth beyond measure, outlander.",topics={"rumors":"The roads near Balmora are safer than the Bitter Coast, but tombs, caves, and old ruins are best avoided."})
 json.dump(n,open("npcs.json","w"),indent=0)
 factions=[
@@ -39,12 +41,36 @@ factions=[
 {"id":"house_morvane","name":"Great House Hlaalu","desc":"A Great House of merchants, diplomats, and ambitious outlanders.","skills":["mercantile","speechcraft","short_blade","light_armor","illusion","security"],"attrs":["per","int"],"ranks":["Hireling","Retainer","Oathman","Lawman","Kinsman","House Cousin","House Brother","House Father","Councilman","Grandmaster"]}]
 json.dump(factions,open("factions.json","w"),indent=0)
 towns=[
-{"id":"gulls_rest","name":"Seyda Neen","x":14,"y":62,"w":30,"h":18,"start":[14,10],"buildings":[
- {"name":"Census and Excise Office","x":10,"y":3,"w":9,"h":6,"door":"s","npcs":["warden_hesk"]},
- {"name":"Arrille's Tradehouse","x":21,"y":3,"w":8,"h":6,"door":"s","npcs":["trader_mirelle"]},
- {"name":"Seyda Neen Apothecary","x":2,"y":10,"w":7,"h":6,"door":"e","npcs":["fen_asha"]},
- {"name":"Seyda Neen Training Yard","x":21,"y":11,"w":8,"h":6,"door":"w","npcs":["old_brann"]}],
- "outdoor":["fisher_tull","townsfolk"]},
+{
+ "id":"gulls_rest",
+ "name":"Seyda Neen",
+ "x":9,
+ "y":57,
+ "w":40,
+ "h":27,
+ "ground":"grass",
+ "start":[12,24],
+ "anchor":[21,1],
+ "patches":[{"x":0,"y":0,"w":7,"h":7,"terrain":"swamp","name":"Reedbank"},{"x":0,"y":1,"w":2,"h":5,"terrain":"reeds"},{"x":4,"y":0,"w":2,"h":3,"terrain":"reeds"},{"x":0,"y":11,"w":2,"h":7,"terrain":"water"},{"x":0,"y":18,"w":9,"h":9,"terrain":"sand","name":"Lighthouse Mudflats"},{"x":0,"y":21,"w":1,"h":4,"terrain":"water"},{"x":8,"y":23,"w":7,"h":4,"terrain":"water"},{"x":11,"y":20,"w":3,"h":7,"terrain":"bridge","name":"Customs Landing"},{"x":37,"y":2,"w":3,"h":14,"terrain":"swamp","name":"Saltwood Verge"},{"x":39,"y":3,"w":1,"h":7,"terrain":"tree"},{"x":37,"y":2,"w":2,"h":2,"terrain":"tree"},{"x":7,"y":17,"w":33,"h":1,"terrain":"road","name":"Market Lane"},{"x":16,"y":9,"w":1,"h":8,"terrain":"road"},{"x":7,"y":9,"w":30,"h":1,"terrain":"road"},{"x":21,"y":0,"w":1,"h":9,"terrain":"road","name":"North Causeway"},{"x":24,"y":0,"w":1,"h":4,"terrain":"reeds"},{"x":11,"y":18,"w":3,"h":2,"terrain":"road"},{"x":8,"y":18,"w":1,"h":6,"terrain":"road"},{"x":9,"y":23,"w":2,"h":1,"terrain":"road"},{"x":33,"y":1,"w":4,"h":3,"terrain":"bridge","name":"Strider Landing"}],
+ "fixtures":[[11,23,"!","a landing sign pointing toward Customs and Market Lane"],[20,17,"!","a sign pointing north to Addamasartus and inland to Pelagiad"],[34,1,"!","a posted silt strider departure board"]],
+ "residents":[[13,20,"fisher_tull"],[15,17,"census_watch"]],
+ "encounters":[[3,4,"reed_skitter"],[38,7,"saltback_beetle"],[1,18,"shore_crab"],[34,25,"marsh_hopper"]],
+ "buildings":[
+  {"name":"Census and Excise Office","x":14,"y":19,"w":9,"h":6,"door":"n","npcs":["warden_hesk"],"fixtures":[[2,1,"_","a customs counter with sorted landing forms"],[6,3,"&","a shelf of shipping registers"]]},
+  {"name":"Arrille's Tradehouse","x":17,"y":10,"w":11,"h":6,"door":"s","npcs":["trader_mirelle","fen_asha","old_brann"],"fixtures":[[3,1,"_","a trade counter with a set of brass scales"],[2,3,"&","a rack of lamp oil and dried herbs"]],"upper":{"name":"Tradehouse loft","stairs":[8,3],"npcs":["tradehouse_host"],"fixtures":[[2,1,"=","a row of folded wool blankets"],[5,2,"&","a washstand with a chipped basin"]]}},
+  {"name":"Census and Excise Warehouse","x":24,"y":20,"w":8,"h":5,"door":"n","npcs":[],"fixtures":[[1,1,"&","a stack of sealed cargo crates"],[5,3,"&","a rack of empty shipping baskets"]]},
+  {"name":"Lighthouse","x":1,"y":20,"w":7,"h":6,"door":"e","npcs":[],"fixtures":[[2,3,"&","a rack of oil cans for the beacon"]],"upper":{"name":"Lighthouse lantern floor","stairs":[4,2],"fixtures":[[2,2,"*","the harbor beacon in its glass housing"],[2,3,"&","a bench of spare lamp fittings"]]}},
+  {"name":"Draren Thiralas' House","x":8,"y":4,"w":6,"h":5,"door":"s","npcs":["townsfolk"],"fixtures":[[1,1,"=","a low bed with a rush mat"],[4,2,"_","a table set for supper"]]},
+  {"name":"Terurise Girvayne's House","x":15,"y":4,"w":6,"h":5,"door":"s","npcs":[],"fixtures":[[1,1,"=","a neatly rolled bedroll"],[4,2,"&","a shelf of mismatched cooking pots"]]},
+  {"name":"Fargoth's House","x":23,"y":4,"w":6,"h":5,"door":"s","npcs":[],"fixtures":[[1,1,"=","a narrow bed with a patched quilt"],[4,2,"_","a worktable with cord and sailcloth"]]},
+  {"name":"Vodunius Nuccius' House","x":31,"y":4,"w":6,"h":5,"door":"s","npcs":["townsfolk"],"fixtures":[[1,1,"=","a bed beside a folded travel cloak"],[4,2,"&","a stack of empty travel cases"]]},
+  {"name":"Eldafire's House","x":2,"y":7,"w":6,"h":5,"door":"e","npcs":["townsfolk"],"fixtures":[[1,1,"=","a bed with a woven cover"],[3,2,"_","a table covered in dry herbs"]]},
+  {"name":"Erene Llenim's Shack","x":2,"y":13,"w":6,"h":5,"door":"e","npcs":[],"fixtures":[[1,1,"=","a reed sleeping mat"],[4,3,"&","a shelf of clay water jugs"]]},
+  {"name":"Fine-Mouth's Shack","x":9,"y":11,"w":6,"h":5,"door":"s","npcs":[],"fixtures":[[1,1,"=","a straw bed raised off the floor"],[4,2,"&","a basket of mended nets"]]},
+  {"name":"Foryn Gilnith's Shack","x":31,"y":10,"w":6,"h":5,"door":"s","npcs":[],"fixtures":[[1,1,"=","a hammock tied to the beams"],[4,2,"&","a rack of drying fish"]]},
+  {"name":"Indrele Rathryon's Shack","x":33,"y":19,"w":6,"h":5,"door":"n","npcs":["townsfolk"],"fixtures":[[1,1,"=","a bedroll on a wooden pallet"],[4,2,"_","a stool and a basket of reeds"]]}
+ ]
+},
 {"id":"harrowmead","name":"Pelagiad","x":58,"y":38,"w":34,"h":20,"buildings":[
  {"name":"Meldor: Armorer","x":2,"y":2,"w":9,"h":6,"door":"s","npcs":["smith_dorga"]},
  {"name":"Fighters Guild","x":13,"y":2,"w":10,"h":6,"door":"s","npcs":["covenant_marshal"]},
@@ -81,6 +107,7 @@ quests=[
 json.dump(quests,open("quests.json","w"),indent=0)
 tables={
 "loot":{
+ "reed_skitter":[["gullwort",45,1,1]],"saltback_beetle":[["saltback_shell",65,1,1]],
  "rat":[["rat_tail",60,1,1]],"crab":[["crab_meat",80,1,2],["pearl",3,1,1]],"hopper":[["gullwort",30,1,1]],
  "strider":[["bog_strider_gland",70,1,1]],"hound":[["hound_fang",70,1,2]],"boar":[["hound_fang",30,1,1]],
  "wisp":[["wisp_dust",80,1,1]],"bones":[["bone_meal",70,1,1],["iron_dagger",8,1,1]],
