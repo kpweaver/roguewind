@@ -208,6 +208,7 @@ NPC stats are calculated from race, class and level.
 | `teaches` | Spell ids sold (needs `spells`). |
 | `spells` | Spell ids the NPC casts in combat. |
 | `skills` | Optional skill id → exact value overrides. |
+| `home_radius` | Optional maximum idle distance in tiles from the NPC's placement. A value of `0` keeps the NPC at their post while idle. |
 | `greet` | Opening line of dialogue. |
 | `topics` | Topic → reply text. The topic string is shown as "Ask about …". |
 
@@ -242,7 +243,7 @@ Towns are stamped onto the generated overworld (144 × 90 tiles).
 | `outdoor` | NPC ids placed at random in the streets. Repeat an id for several copies. |
 | `residents` | Optional town-relative `[x, y, npc_id]` placements. |
 | `encounters` | Optional town-relative `[x, y, creature_id]` placements for surrounding terrain. |
-| `fixtures` | Optional town-relative `[x, y, glyph, name]` markers that players can inspect. |
+| `fixtures` | Optional town-relative `[x, y, glyph, name]` markers that players can inspect. Add an ID as a fifth value to target a marker in an `inspect` script. |
 
 Each building: `name`, `x`, `y` (relative to the town corner), `w`, `h`, `door`
 (`n`, `s`, `e` or `w`), `npcs` (NPC ids placed inside), optional `altar: true`.
@@ -426,6 +427,7 @@ Rules that react to events outside conversation. A list, checked in file order:
 | `enter` | The player enters a map, named area or town. | Start of the map id, map name or area name, or a town id. |
 | `journal` | A journal stage is written for the first time. | Quest id. |
 | `talk` | The player opens a conversation. | NPC id. |
+| `inspect` | The player presses Enter while standing on a fixture with an ID. | Fixture id. |
 | `attacked` | The player or an ally attacks an actor. | Creature or NPC id. |
 | `timer` | A named timer runs out. | Timer name. |
 | `tick` | Once per simulated second, while enabled. | - |

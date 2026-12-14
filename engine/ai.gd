@@ -182,7 +182,8 @@ static func _wander(g: Game, a: Actor) -> void:
 		var dv: Vector2i = g.rng.pick(GameMap.DIRS)
 		var nx: int = a.x + dv.x
 		var ny: int = a.y + dv.y
-		var leash: int = 2 if a.kind == "npc" and a.d.has("services") else 6
+		var default_leash: int = 2 if a.kind == "npc" and a.d.has("services") else 6
+		var leash: int = int(a.d.get("home_radius", default_leash))
 		if a.home.x >= 0 and maxi(absi(nx - a.home.x), absi(ny - a.home.y)) > leash:
 			g.spend(a, Rules.TPS * 2)
 			return

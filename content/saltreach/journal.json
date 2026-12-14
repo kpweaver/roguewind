@@ -1,3 +1,15 @@
 [
-{"id": "demo_errand", "name": "The Fisher's Message (demo)", "entries": [{"index": 10, "text": "A fisher by the docks asked me to carry a message to the trader at the tradehouse: the nets are late, hold the order a week."}, {"index": 20, "text": "The trader agreed to hold the order. I should tell the fisher."}, {"index": 100, "text": "The fisher paid me 25 gold for carrying the message.", "finished": true}]}
+{"id": "demo_errand", "name": "The Fisher's Message (demo)", "entries": [{"index": 10, "text": "A fisher by the docks asked me to carry a message to the trader at the tradehouse: the nets are late, hold the order a week."}, {"index": 20, "text": "The trader agreed to hold the order. I should tell the fisher."}, {"index": 100, "text": "The fisher paid me 25 gold for carrying the message.", "finished": true}]},
+{"id":"reedbank_account","name":"The Reedbank Account", "entries": [
+  {"index":10,"text":"I found Customs collector Maren Varro dead in Reedbank, northwest of town. A torn counterfoil was caught in his sleeve. I should report the death at the Census and Excise Office near Customs Landing."},
+  {"index":20,"text":"The Census and Excise Office identified Maren's counterfoil. I should speak to his widow, Neria Varro, upstairs at Arrille's Tradehouse."},
+  {"index":30,"text":"The second receipt ties Hadran Sorel to Maren's final round. Hadran tallies cargo at the Census and Excise Warehouse, beside the office. I can question him or report to Customs if he is beyond questioning."},
+  {"index":40,"text":"Hadran admitted striking Maren and leaving him in the reed cut. I can ask him to surrender or let him leave town."},
+  {"index":50,"text":"Hadran agreed to surrender. I should give my statement at the Census and Excise Office."},
+  {"index":60,"text":"Hadran died after confessing. I can still report what he told me at the Census and Excise Office."},
+  {"index":100,"text":"Customs took Hadran into custody and paid me for my statement. Both receipts will be examined at the hearing.","finished":true},
+  {"index":110,"text":"I let Hadran leave Seyda Neen. Customs has no confession or suspect in custody.","finished":true},
+  {"index":120,"text":"I reported the confrontation before getting a confession. Customs recorded the lead, but the murder case remains open.","finished":true},
+  {"index":130,"text":"Customs recorded Hadran's confession and death. The case was closed without a hearing.","finished":true}
+]}
 ]

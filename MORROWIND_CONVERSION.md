@@ -20,7 +20,7 @@ The source is `Morrowind Data Files/Morrowind.esm` (SHA-256
 `.morrowind-reference/index.json` is the local source catalogue.
 `.morrowind-reference/mapping-audit.json` names the exact master record type,
 ID, and display name for each mapped Roguewind entry. The audit verified 408
-ESM-backed mappings and identified 42 original Roguewind entries. The
+ESM-backed mappings and identified 46 original Roguewind entries. The
 [checked-in mapping choices](tools/morrowind_mapping_choices.json) resolve
 duplicate names, record paired items, and explain original substitutions.
 The audit also checks NPC races, faction ranks, skill-book skills, and spell,
@@ -160,13 +160,26 @@ The tradehouse loft and lighthouse lantern floor share an upper map layer.
 Paired stairs connect each landing to its ground-floor coordinates. The
 tradehouse keeps trading, alchemy, and training downstairs and rents beds
 upstairs. Its existing NPC IDs and the fisher's errand keep their roles.
-The new homes, warehouse, and lighthouse are ready for quest placement.
 
 The outer habitats include mudcrabs and scribs, plus two original early
 enemies. The Reed Skitter is quick and sometimes poisons. The Saltback
 Beetle is slower, armored, and fire-resistant, and can drop a shell used
 in alchemy. New games generate the expanded settlement. Earlier saves
 continue using their serialized map.
+
+### The Reedbank Account
+
+Examining the collector's body in Reedbank starts an investigation and
+records the first lead in the journal. The trail runs through the Census and
+Excise Office, the collector's widow in the tradehouse loft, and the
+warehouse. Roguewind uses original characters, evidence, and dialogue for
+the case. The player can arrange a surrender or let the suspect go. Customs
+can also file a report if a fight interrupts the investigation or the
+suspect dies. The clerk can supply an alternate lead if the widow has died.
+
+New games place the body and witnesses on the existing settlement map.
+Saves made during the investigation preserve evidence, journal entries, and
+the player's decisions.
 
 ## Items, spells, and rules
 
@@ -227,10 +240,12 @@ layouts remain in the source files. The index covers the base master.
   effect has a source label.
 - The mapping audit verified all 21 playable source classes and all 13
   Seyda Neen buildings. The content cross-reference validator passed.
-- The Godot engine suite passed all 512 checks, including settlement
-  reachability across four seeds and restoring a save made upstairs.
+- The Godot engine suite passed all 533 checks, including settlement
+  reachability across four seeds, saving during the investigation, and
+  resolving the case through surrender, mercy, or violence.
 - A version 1 save written by the pre-conversion checkout loaded in the
   updated game. Its equipment, Health, gold, and cooldown were preserved,
   and the existing birthsign still recovered Magicka through rest.
 - The headless UI smoke test created an Orc Nightblade born under The
-  Atronach and climbed to the tradehouse loft and back through the game UI.
+  Atronach, climbed to the tradehouse loft and back, and reported the
+  Reedbank death to Customs after examining the body and reading the journal.

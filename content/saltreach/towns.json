@@ -182,6 +182,13 @@
 1,
 "!",
 "a posted silt strider departure board"
+],
+[
+5,
+5,
+"%",
+"the body of a customs collector",
+"reedbank_body"
 ]
 ],
 "residents": [
@@ -227,7 +234,8 @@
 "h": 6,
 "door": "n",
 "npcs": [
-"warden_hesk"
+"warden_hesk",
+"reedbank_clerk"
 ],
 "fixtures": [
 [
@@ -277,7 +285,8 @@
 3
 ],
 "npcs": [
-"tradehouse_host"
+"tradehouse_host",
+"reedbank_partner"
 ],
 "fixtures": [
 [
@@ -302,7 +311,9 @@
 "w": 8,
 "h": 5,
 "door": "n",
-"npcs": [],
+"npcs": [
+"reedbank_suspect"
+],
 "fixtures": [
 [
 1,

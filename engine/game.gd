@@ -385,6 +385,9 @@ func _arrive(nx: int, ny: int) -> void:
 			"stairs": msg("There is a %s here (%s)." % ["passage", f.get("name", "")], "909090")
 			"chest": msg("There is a chest here.", "909090")
 			"altar": msg("There is an altar here.", "909090")
+			"fixture":
+				if f.has("id"):
+					msg("You see %s. Press Enter to examine it." % f["name"], "909090")
 
 ## How many tiles away the player can land a jump right now.
 func jump_range() -> int:
@@ -584,6 +587,8 @@ func act_interact() -> void:
 			run()
 		"fixture":
 			msg("You see %s." % f["name"])
+			if f.has("id"):
+				Scripting.fire(self, "inspect", str(f["id"]))
 		"chest":
 			if int(f.get("lock", 0)) > 0 or str(f.get("trap", "")) != "":
 				if not Thievery.open_secured(self, f, "chest"):

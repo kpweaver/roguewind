@@ -92,9 +92,21 @@ def main() -> int:
         for key in ("spells", "teaches"):
             for value in row.get(key, []):
                 require(value, spell_ids, f"npc {row['id']}.{key}")
+    fixture_ids: set[str] = set()
+
+    def check_fixtures(placements: list, where: str) -> None:
+        for fixture in placements:
+            if len(fixture) != 5:
+                continue
+            if fixture[4] in fixture_ids:
+                errors.append(f"{where}: duplicate fixture id {fixture[4]!r}")
+            fixture_ids.add(fixture[4])
+
     for row in read("towns.json"):
+        check_fixtures(row.get("fixtures", []), f"town {row['id']}")
         for building in row["buildings"]:
             for floor in (building, building.get("upper", {})):
+                check_fixtures(floor.get("fixtures", []), f"town {row['id']} building {building['name']}")
                 for value in floor.get("npcs", []):
                     require(value, npc_ids, f"town {row['id']} building {floor['name']}")
         for value in row.get("outdoor", []):
@@ -141,10 +153,9 @@ def main() -> int:
     for school, value in meta["starter_spells"].items():
         require(value, spell_ids, f"meta.starter_spells.{school}")
 
-    journal_ids: set[str] = set()
-    if (PACK / "journal.json").exists():
-        for row in read("journal.json"):
-            journal_ids.add(row["id"])
+    journal = read("journal.json") if (PACK / "journal.json").exists() else []
+    journal_stages = {row["id"]: {entry["index"] for entry in row["entries"]} for row in journal}
+    journal_ids = set(journal_stages)
     topics = read("dialogue.json") if (PACK / "dialogue.json").exists() else []
     topic_ids = {row["id"] for row in topics}
     scripts = read("scripts.json") if (PACK / "scripts.json").exists() else []
@@ -169,6 +180,8 @@ def main() -> int:
             verb = res[0]
             if verb == "journal":
                 require(res[1], journal_ids, f"{where}.result.journal")
+                if res[1] in journal_stages and res[2] not in journal_stages[res[1]]:
+                    errors.append(f"{where}: unknown journal stage {res[1]}:{res[2]}")
             elif verb in ("give", "take", "place"):
                 require(res[1], item_ids, f"{where}.result.{verb}")
             elif verb in ("join", "promote", "faction_rep", "expel"):
@@ -200,9 +213,9 @@ def main() -> int:
                     require(entry[key], valid, f"{where}.{key}")
             check_conds(entry.get("if", []), where)
             check_results(entry.get("result", []), where)
-    events = {"start", "kill", "pickup", "use", "enter", "journal", "talk", "attacked", "timer", "tick"}
+    events = {"start", "kill", "pickup", "use", "inspect", "enter", "journal", "talk", "attacked", "timer", "tick"}
     targets = {"kill": actor_ids, "talk": actor_ids, "attacked": actor_ids, "pickup": item_ids, "use": item_ids,
-               "journal": journal_ids}
+               "journal": journal_ids, "inspect": fixture_ids}
     for row in scripts:
         where = f"script {row['id']}"
         require(row.get("on", ""), events, f"{where}.on")

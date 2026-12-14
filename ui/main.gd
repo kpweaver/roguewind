@@ -2171,8 +2171,10 @@ func journal_menu() -> void:
 		es.append({"t": "-- Entries --", "c": "606080"})
 		for i: int in range(lines.size() - 1, -1, -1):
 			var l: Dictionary = lines[i]
-			es.append({"t": "Day %d  %s%s" % [int(l["day"]) + 1, l["name"], "  [finished]" if l["finished"] else ""],
-				"c": "707070" if l["finished"] else "ffff80", "d": str(l["text"])})
+			es.append({"t": "Day %d  %s%s" % [int(l["day"]), l["name"], "  [finished]" if l["finished"] else ""],
+				"c": "707070" if l["finished"] else "ffff80"})
+			for line: String in Term.wrap(str(l["text"]), COLS - 12):
+				es.append({"t": "  " + line, "c": "a0a0b0"})
 	if es.is_empty():
 		es.append({"t": "You have taken on no tasks. Ask NPCs about work."})
 	es.append({"t": "-- Standing --", "c": "606080"})

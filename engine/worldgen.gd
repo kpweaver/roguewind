@@ -190,7 +190,10 @@ static func _stamp_building(g: Game, m: GameMap, town: Dictionary, building: Dic
 static func _place_fixtures(m: GameMap, origin: Vector2i, fixtures: Array) -> void:
 	for entry: Array in fixtures:
 		var at: Vector2i = origin + _point(entry)
-		m.features[m.idx(at.x, at.y)] = {"type": "fixture", "glyph": entry[2], "name": entry[3]}
+		var fixture: Dictionary = {"type": "fixture", "glyph": entry[2], "name": entry[3]}
+		if entry.size() > 4:
+			fixture["id"] = entry[4]
+		m.features[m.idx(at.x, at.y)] = fixture
 
 static func _road(m: GameMap, a: Vector2i, b: Vector2i) -> void:
 	var x: int = a.x

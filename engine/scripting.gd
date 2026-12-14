@@ -8,7 +8,7 @@ extends RefCounted
 ## (`Dialogue.check`, `Dialogue.run`); the commands that change the world are
 ## implemented here.
 
-const EVENTS: Array[String] = ["start", "kill", "pickup", "use", "enter", "journal", "talk", "attacked", "timer", "tick"]
+const EVENTS: Array[String] = ["start", "kill", "pickup", "use", "inspect", "enter", "journal", "talk", "attacked", "timer", "tick"]
 const MAX_DEPTH: int = 8
 static var _depth: int = 0
 
