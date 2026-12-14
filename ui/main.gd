@@ -17,7 +17,7 @@ const DEFAULT_KEYS: Dictionary = {
 	".": "wait", "z": "wait", "KP 5": "wait", "g": "pickup", ",": "pickup", "i": "inventory", "c": "character",
 	"m": "magic", "f": "fire", "r": "run", "s": "sneak", "R": "rest", "Enter": "interact", ">": "interact",
 	"<": "interact", "C": "close", "x": "look", "p": "pickpocket", "Tab": "attack_mode", "J": "journal",
-	"a": "alchemy", "?": "help", "Q": "save_quit", "Z": "recast", "M": "map", "E": "effects"}
+	"a": "alchemy", "?": "help", "Q": "save_quit", "Z": "recast", "M": "map", "E": "effects", "v": "jump", "Space": "jump"}
 const DIRV: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "w": Vector2i(-1, 0), "e": Vector2i(1, 0),
 	"nw": Vector2i(-1, -1), "ne": Vector2i(1, -1), "sw": Vector2i(-1, 1), "se": Vector2i(1, 1)}
 
@@ -361,7 +361,8 @@ func describe(x: int, y: int) -> String:
 func open_menu(title: String, entries: Array, opts: Dictionary = {}) -> void:
 	var m: Dictionary = {"title": title, "entries": entries, "page": 0, "body": opts.get("body", ""),
 		"overlay": opts.get("overlay", false), "on_close": opts.get("on_close", Callable()),
-		"rebuild": opts.get("rebuild", Callable()), "footer": opts.get("footer", "")}
+		"rebuild": opts.get("rebuild", Callable()), "footer": opts.get("footer", ""),
+		"style": opts.get("style", ""), "sel": 0, "status": opts.get("status", ""), "asked": opts.get("asked", "")}
 	menus.append(m)
 	screen = "menu"
 	queue_redraw()
@@ -396,6 +397,8 @@ func refresh_menu() -> void:
 		m["entries"] = res.get("entries", m["entries"])
 		m["body"] = res.get("body", m["body"])
 		m["title"] = res.get("title", m["title"])
+		m["status"] = res.get("status", m["status"])
+		m["asked"] = res.get("asked", m["asked"])
 	queue_redraw()
 
 const MENU_KEYS: String = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -420,6 +423,9 @@ func draw_menu() -> void:
 	if menus.is_empty():
 		return
 	var m: Dictionary = menus[menus.size() - 1]
+	if m["style"] == "talk":
+		draw_talk(m)
+		return
 	var lay: Dictionary = _menu_layout(m)
 	var pages: Array = lay["pages"]
 	m["page"] = clampi(int(m["page"]), 0, pages.size() - 1)
@@ -459,11 +465,110 @@ func draw_menu() -> void:
 		foot = "Page %d/%d  [PgUp/PgDn]  " % [int(m["page"]) + 1, pages.size()] + foot
 	term.text(x0, ROWS - 1, foot + "  [Esc] back", "606070", wd)
 
+# ---------------------------------------------------------------- conversation window
+const TALK_KEYS: String = "123456789abcdefghijklmnopqrstuvwxyz"
+const TALK_W: int = 78
+
+## A framed conversation box over the map: speaker in the top border, what was
+## said in the body with known topics picked out, numbered replies below.
+func draw_talk(m: Dictionary) -> void:
+	var inner: int = TALK_W - 4
+	var body: PackedStringArray = Term.wrap(str(m["body"]), inner)
+	var asked: String = str(m["asked"])
+	var picks: Array = []
+	for e: Dictionary in m["entries"]:
+		if e.has("f"):
+			picks.append(e)
+	var head: int = body.size() + (2 if asked != "" else 0)
+	var per_page: int = clampi(ROWS - 8 - head, 3, TALK_KEYS.length())
+	var page_n: int = maxi(1, ceili(float(picks.size()) / per_page))
+	m["page"] = clampi(int(m["page"]), 0, page_n - 1)
+	var from: int = int(m["page"]) * per_page
+	var count: int = mini(per_page, picks.size() - from)
+	m["sel"] = clampi(int(m["sel"]), 0, maxi(0, count - 1))
+	var hgt: int = head + count + 5
+	var x0: int = (COLS - TALK_W) / 2
+	var y0: int = maxi(0, (ROWS - hgt) / 2)
+	var back: Color = Term.col("0c0c14")
+	var edge: Color = Term.col("8a7a50")
+	term.fill(x0, y0, TALK_W, hgt, back)
+	for x: int in range(x0 + 1, x0 + TALK_W - 1):
+		term.put(x, y0, "─", edge, back)
+		term.put(x, y0 + hgt - 1, "─", edge, back)
+	for y: int in range(y0 + 1, y0 + hgt - 1):
+		term.put(x0, y, "│", edge, back)
+		term.put(x0 + TALK_W - 1, y, "│", edge, back)
+	term.put(x0, y0, "┌", edge, back)
+	term.put(x0 + TALK_W - 1, y0, "┐", edge, back)
+	term.put(x0, y0 + hgt - 1, "└", edge, back)
+	term.put(x0 + TALK_W - 1, y0 + hgt - 1, "┘", edge, back)
+	_talk_text(x0 + 2, y0, "[ %s ]" % str(m["title"]), "ffff80", back)
+	var status: String = str(m["status"])
+	if status != "":
+		_talk_text(x0 + 2, y0 + hgt - 1, " %s " % status, "a09870", back)
+	var foot: String = " [Esc] leave "
+	if page_n > 1:
+		foot = " Page %d/%d [PgUp/PgDn] " % [int(m["page"]) + 1, page_n] + foot
+	_talk_text(x0 + TALK_W - 2 - foot.length(), y0 + hgt - 1, foot, "707080", back)
+	var y: int = y0 + 2
+	if asked != "":
+		_talk_text(x0 + 2, y, ("> " + asked).left(inner), "707890", back)
+		y += 2
+	var known: Array = []
+	if g != null:
+		for tid: String in DB.dialogue_order:
+			if g.topics.has(tid) and DB.dialogue[tid].get("type", "topic") == "topic":
+				known.append(str(DB.dialogue[tid].get("name", tid)).to_lower())
+	for l: String in body:
+		_talk_text(x0 + 2, y, l, "d8d8e8", back)
+		var low: String = l.to_lower()
+		for nm: String in known:
+			var at: int = low.find(nm)
+			while at >= 0:
+				_talk_text(x0 + 2 + at, y, l.substr(at, nm.length()), "60d0e0", back)
+				at = low.find(nm, at + nm.length())
+		y += 1
+	y += 1
+	m["keymap"] = {}
+	var shown: Array = []
+	for i: int in count:
+		var e: Dictionary = picks[from + i]
+		var key: String = TALK_KEYS[i]
+		(m["keymap"] as Dictionary)[key] = e
+		shown.append(key)
+		var row_back: Color = Term.col("26263a") if i == int(m["sel"]) else back
+		if i == int(m["sel"]):
+			term.fill(x0 + 1, y, TALK_W - 2, 1, row_back)
+			_talk_text(x0 + 1, y, ">", "ffff80", row_back)
+		_talk_text(x0 + 2, y, "[%s]" % key, "e0c040", row_back)
+		_talk_text(x0 + 6, y, str(e.get("t", "")).left(inner - 4), str(e.get("c", "d0d0d0")), row_back)
+		y += 1
+	m["shown"] = shown
+
+func _talk_text(x: int, y: int, s: String, hex: String, back: Color) -> void:
+	var c: Color = Term.col(hex)
+	for i: int in s.length():
+		term.put(x + i, y, s[i], c, back)
+
 func menu_input(key: String) -> void:
 	var m: Dictionary = menus[menus.size() - 1]
 	if key == "Escape":
 		close_menu()
 		return
+	if m["style"] == "talk":
+		var shown: Array = m.get("shown", [])
+		if (key == "Up" or key == "KP 8") and not shown.is_empty():
+			m["sel"] = posmod(int(m["sel"]) - 1, shown.size())
+			queue_redraw()
+			return
+		if (key == "Down" or key == "KP 2") and not shown.is_empty():
+			m["sel"] = posmod(int(m["sel"]) + 1, shown.size())
+			queue_redraw()
+			return
+		if key == "Enter" and int(m["sel"]) < shown.size():
+			key = str(shown[int(m["sel"])])
+		if (m.get("keymap", {}) as Dictionary).has(key):
+			m["sel"] = 0
 	if key == "PageDown" or key == "Right" or key == "Space":
 		m["page"] = int(m["page"]) + 1
 	elif key == "PageUp" or key == "Left":
@@ -598,6 +703,7 @@ func play_input(key: String) -> void:
 		"interact": g.act_interact()
 		"close": g.act_close_door()
 		"look": start_target("Look", Callable())
+		"jump": start_jump()
 		"pickpocket":
 			target_label = "Pick whose pocket?"
 			dir_cb = func(d: Vector2i) -> void:
@@ -748,6 +854,15 @@ func start_fire() -> void:
 		if Combat.shoot(g, g.player, x, y):
 			g.run())
 
+func start_jump() -> void:
+	var reach: int = g.jump_range()
+	if reach < 2:
+		g.msg("You cannot jump with this load.", "ff8060")
+		return
+	start_target("Jump to (reach %d)" % reach, func(x: int, y: int) -> void:
+		g.act_jump(x, y))
+	cursor = Vector2i(g.player.x, g.player.y)
+
 func begin_cast(sid: String) -> void:
 	last_spell = sid
 	var sp: Dictionary = DB.spells[sid]
@@ -871,7 +986,7 @@ func pick_class() -> void:
 			build["cls"] = cid
 			start_game()})
 	entries.append({"t": "Custom class...", "d": "Choose your own specialization, attributes and skills.", "f": func() -> void: custom_class()})
-	open_menu("Choose your class", entries, {"footer": "Acrobatics is listed on some classes and is inactive."})
+	open_menu("Choose your class", entries)
 
 func custom_class() -> void:
 	var cls: Dictionary = {"name": "Adventurer", "spec": "", "fav": [], "major": [], "minor": [], "gear": ["iron_dagger", "leather_cuirass"]}
@@ -1111,7 +1226,7 @@ func levelup_menu() -> void:
 func talk_menu(npc: Actor) -> void:
 	var said: Array = [str(npc.d.get("greet", "..."))]
 	# conversation state: choices offered by the last reply, and the topic they belong to
-	var conv: Dictionary = {"choices": [], "topic": "", "bye": false}
+	var conv: Dictionary = {"choices": [], "topic": "", "bye": false, "asked": ""}
 	var hear: Callable = func(res: Dictionary, topic_id: String) -> void:
 		if str(res.get("text", "")) != "":
 			said[0] = str(res["text"])
@@ -1126,24 +1241,48 @@ func talk_menu(npc: Actor) -> void:
 	var rebuild: Callable = func() -> Dictionary:
 		var es: Array = []
 		var sv: Array = npc.d.get("services", [])
-		var head: String = "%s   -   disposition %d   -   your gold %d" % [npc.name, Social.disposition(g, npc), g.player.gold]
+		var status: String = "Disposition %d - Gold %d" % [Social.disposition(g, npc), g.player.gold]
+		if conv.get("mark", false):
+			conv["mark"] = false
+			conv["for"] = str(said[0])
+		if str(conv.get("for", "")) != str(said[0]):
+			conv["asked"] = ""
+		var done: Callable = func() -> Dictionary:
+			return {"entries": es, "body": str(said[0]), "title": npc.name, "status": status, "asked": str(conv["asked"])}
+		var leave: Callable = func() -> void:
+			close_menu()
+		# a service is withheld when the pack has a matching "refusal" entry
+		var offer: Callable = func(service: String, open_it: Callable) -> void:
+			var no: Dictionary = Dialogue.response(g, npc, "refusal", service)
+			if str(no.get("text", "")) != "":
+				hear.call(no, "")
+			else:
+				open_it.call()
 		if conv["bye"]:
-			es.append({"t": "Goodbye", "f": func() -> void:
+			es.append({"t": "Goodbye.", "c": "9090a0", "f": func() -> void:
 				close_all_menus()
 				if npc.side == "hostile":
 					g.run()
 					after_action()})
-			return {"entries": es, "body": "\"%s\"" % said[0], "title": head}
+			return done.call()
 		if not (conv["choices"] as Array).is_empty():
 			for ch: Array in conv["choices"]:
 				es.append({"t": str(ch[0]), "c": "ffff80", "f": func() -> void:
+					conv["mark"] = true
+					conv["asked"] = str(ch[0])
 					hear.call(Dialogue.ask(g, npc, str(conv["topic"]), int(ch[1])), str(conv["topic"]))})
-			return {"entries": es, "body": "\"%s\"" % said[0], "title": head}
+			return done.call()
 		for tid: String in Dialogue.topics_for(g, npc):
-			es.append({"t": "Ask about " + str(DB.dialogue[tid].get("name", tid)), "f": func() -> void:
+			var tname: String = str(DB.dialogue[tid].get("name", tid))
+			es.append({"t": tname.left(1).to_upper() + tname.substr(1), "c": "60d0e0", "f": func() -> void:
+				conv["mark"] = true
+				conv["asked"] = tname.left(1).to_upper() + tname.substr(1)
 				hear.call(Dialogue.ask(g, npc, tid), tid)})
 		for topic: String in npc.d.get("topics", {}):
-			es.append({"t": "Ask about " + topic, "f": func() -> void: said[0] = str(npc.d["topics"][topic])})
+			es.append({"t": topic.left(1).to_upper() + topic.substr(1), "c": "60d0e0", "f": func() -> void:
+				conv["mark"] = true
+				conv["asked"] = topic.left(1).to_upper() + topic.substr(1)
+				said[0] = str(npc.d["topics"][topic])})
 		if sv.has("quests"):
 			es.append({"t": "Ask about work", "c": "ffff80", "f": func() -> void: said[0] = Social.quest_talk(g, npc)})
 		if sv.has("join"):
@@ -1153,18 +1292,18 @@ func talk_menu(npc: Actor) -> void:
 				Social.join_or_advance(g, fid)
 				said[0] = str(g.log[g.log.size() - 1][0])})
 		if sv.has("barter"):
-			es.append({"t": "Buy", "f": func() -> void: trade_menu(npc, true)})
-			es.append({"t": "Sell", "f": func() -> void: trade_menu(npc, false)})
+			es.append({"t": "Buy", "f": func() -> void: offer.call("barter", func() -> void: trade_menu(npc, true))})
+			es.append({"t": "Sell", "f": func() -> void: offer.call("barter", func() -> void: trade_menu(npc, false))})
 		if sv.has("training"):
-			es.append({"t": "Training", "f": func() -> void: train_menu(npc)})
+			es.append({"t": "Training", "f": func() -> void: offer.call("training", func() -> void: train_menu(npc))})
 		if sv.has("spells"):
-			es.append({"t": "Buy spells", "f": func() -> void: spells_menu(npc)})
+			es.append({"t": "Buy spells", "f": func() -> void: offer.call("spells", func() -> void: spells_menu(npc))})
 		if sv.has("spellmaking"):
-			es.append({"t": "Devise a new spell", "f": func() -> void: spellmaking_menu(npc)})
+			es.append({"t": "Devise a new spell", "f": func() -> void: offer.call("spellmaking", func() -> void: spellmaking_menu(npc))})
 		if sv.has("enchanting"):
-			es.append({"t": "Commission an enchantment", "f": func() -> void: enchant_menu(npc)})
+			es.append({"t": "Commission an enchantment", "f": func() -> void: offer.call("enchanting", func() -> void: enchant_menu(npc))})
 		if sv.has("repair"):
-			es.append({"t": "Repair equipment", "f": func() -> void: npc_repair_menu(npc)})
+			es.append({"t": "Repair equipment", "f": func() -> void: offer.call("repair", func() -> void: npc_repair_menu(npc))})
 		if sv.has("rest"):
 			es.append({"t": "Rent a bed (10 gold, 8 hours)", "f": func() -> void:
 				if g.player.gold < 10:
@@ -1189,20 +1328,28 @@ func talk_menu(npc: Actor) -> void:
 			es.append({"t": "Pay your bounty (%d gold)" % g.player.bounty, "c": "ff8060", "f": func() -> void:
 				Social.pay_bounty(g)
 				said[0] = str(g.log[g.log.size() - 1][0])})
-		es.append({"t": "-- Persuasion --", "c": "606080"})
-		for mode: Array in [["admire", "Admire"], ["intimidate", "Intimidate"], ["taunt", "Taunt"], ["bribe10", "Bribe 10 gold"],
-				["bribe100", "Bribe 100 gold"], ["bribe1000", "Bribe 1000 gold"]]:
-			es.append({"t": mode[1], "f": func() -> void:
-				Social.persuade(g, npc, mode[0])
-				said[0] = str(g.log[g.log.size() - 1][0])
-				if npc.side == "hostile":
-					close_all_menus()
-					g.run()
-					after_action()})
-		return {"entries": es, "body": "\"%s\"" % said[0],
-			"title": "%s   -   disposition %d   -   your gold %d" % [npc.name, Social.disposition(g, npc), g.player.gold]}
+		es.append({"t": "Persuade...", "f": func() -> void:
+			var ps: Array = []
+			for mode: Array in [["admire", "Admire"], ["intimidate", "Intimidate"], ["taunt", "Taunt"], ["bribe10", "Bribe 10 gold"],
+					["bribe100", "Bribe 100 gold"], ["bribe1000", "Bribe 1000 gold"]]:
+				ps.append({"t": mode[1], "f": func() -> void:
+					Social.persuade(g, npc, mode[0])
+					conv["mark"] = true
+					conv["asked"] = str(mode[1])
+					said[0] = str(g.log[g.log.size() - 1][0])
+					if npc.side == "hostile":
+						close_all_menus()
+						g.run()
+						after_action()
+					else:
+						close_menu()})
+			open_menu(npc.name, ps, {"style": "talk", "overlay": true, "body": "How do you approach them?",
+				"status": status})})
+		es.append({"t": "Farewell.", "c": "9090a0", "f": leave})
+		return done.call()
 	var res: Dictionary = rebuild.call()
-	open_menu(res["title"], res["entries"], {"rebuild": rebuild, "body": res["body"], "on_close": func() -> void:
+	open_menu(res["title"], res["entries"], {"rebuild": rebuild, "body": res["body"], "style": "talk", "overlay": true,
+			"status": res["status"], "on_close": func() -> void:
 		if g != null and not g.game_over:
 			g.spend(g.player, Rules.secs(1.0))
 			g.run()})
@@ -1584,6 +1731,7 @@ func draw_help() -> void:
 		["z or .", "wait one second.     R  rest (heals, restores Magicka, and is when you level up)."],
 		["Tab", "toggle full-power swings and quick jabs (minimum damage, half the time)."],
 		["f", "fire a bow at a target.     m  cast a spell.     Z  recast the last spell."],
+		["v or Space", "jump to a visible tile, over water, lava and foes. Acrobatics sets the reach."],
 		["g or ,", "pick up.     i  inventory (equip, drink, read, drop).     a  alchemy."],
 		["Enter > <", "use stairs, open chests, pray at altars.     C  close an adjacent door."],
 		["p", "pick a pocket (choose direction).     x  look around.     M  region map."],

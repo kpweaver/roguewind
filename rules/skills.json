@@ -19,7 +19,7 @@
  {"id":"unarmored","name":"Unarmored","attr":"spd","spec":"magic","uses":{"hit_taken":1.0}},
  {"id":"security","name":"Security","attr":"int","spec":"stealth","uses":{"disarm":3.0,"pick":2.0}},
  {"id":"sneak","name":"Sneak","attr":"agi","spec":"stealth","uses":{"avoid":0.25,"pickpocket":2.0}},
- {"id":"acrobatics","name":"Acrobatics","attr":"str","spec":"stealth","disabled":true,"uses":{"jump":0.15,"fall":3.0}},
+ {"id":"acrobatics","name":"Acrobatics","attr":"str","spec":"stealth","uses":{"jump":0.15,"fall":3.0}},
  {"id":"light_armor","name":"Light Armor","attr":"agi","spec":"stealth","uses":{"hit_taken":1.0}},
  {"id":"short_blade","name":"Short Blade","attr":"spd","spec":"stealth","uses":{"hit":1.0}},
  {"id":"marksman","name":"Marksman","attr":"agi","spec":"stealth","uses":{"hit":1.0}},

@@ -21,6 +21,8 @@ static var tables: Dictionary = {}
 static var dialogue: Dictionary = {}     # topic id -> topic (optional pack file)
 static var dialogue_order: Array = []    # topic ids in pack order
 static var journal: Dictionary = {}      # quest id -> {name, entries} (optional pack file)
+static var scripts: Dictionary = {}      # script id -> rule (optional pack file)
+static var scripts_order: Array = []     # script ids in pack order
 static var race_ids: Array = []
 static var omen_ids: Array = []
 static var class_ids: Array = []
@@ -49,6 +51,7 @@ static func load_pack(dir: String = "res://content/saltreach") -> void:
 		set_dialogue(Rules.read_json(dir + "/dialogue.json"))
 	if FileAccess.file_exists(dir + "/journal.json"):
 		journal = _index(dir + "/journal.json")
+	set_scripts(Rules.read_json(dir + "/scripts.json") if FileAccess.file_exists(dir + "/scripts.json") else [])
 	race_ids = _ids(dir + "/races.json")
 	omen_ids = _ids(dir + "/omens.json")
 	class_ids = _ids(dir + "/classes.json")
@@ -62,6 +65,13 @@ static func set_dialogue(topics: Array) -> void:
 	for t: Dictionary in topics:
 		dialogue[t["id"]] = t
 		dialogue_order.append(t["id"])
+
+static func set_scripts(rules: Array) -> void:
+	scripts = {}
+	scripts_order = []
+	for s: Dictionary in rules:
+		scripts[s["id"]] = s
+		scripts_order.append(s["id"])
 
 static func _index(path: String) -> Dictionary:
 	var out: Dictionary = {}

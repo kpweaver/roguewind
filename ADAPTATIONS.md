@@ -42,7 +42,12 @@ intentional deviations from the reference ruleset.
   restores Health and Fatigue.
 - NPC statistics are auto-calculated from race, class and level.
 - Faction rank requirements are generated (attributes 30+5r, one favoured skill 10+15r, two more 5+5r, standing 10r) rather than per-faction tables.
-- **Acrobatics** is present in the data model but disabled: no function and no natural advancement.
+- **Acrobatics** drives a jump action instead of jump height. The character leaps in a straight line to a visible, free tile
+  and passes over water, lava and creatures but not walls, trees or closed doors. Reach runs from `fJumpMinTiles` (2) at skill 0
+  to `fJumpMaxTiles` (5) at skill 100, reduced by up to `fJumpEncumbranceEffect` (half) at a full load; an overburdened character
+  cannot jump. Fatigue cost is the reference jump cost (`fFatigueJumpBase`, `fFatigueJumpMult`) per tile, the jump takes
+  `fJumpBaseSeconds` + `fJumpTileSeconds` per tile, and the skill gains its reference 0.15 per tile jumped rather than per jump.
+  There is no falling, so the fall use never fires. Creatures do not jump.
 - Athletics has no swimming use (deep water is impassable).
 
 ## Economy

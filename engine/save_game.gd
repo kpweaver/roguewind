@@ -16,7 +16,8 @@ static func to_dict(g: Game) -> Dictionary:
 		"next_id": g.next_id, "quests": g.quests, "kills": g.kills, "anchor": g.anchor, "custom_n": g.custom_n,
 		"map": g.map.id, "maps": ms, "player": g.player.to_dict(), "log": g.log.slice(maxi(0, g.log.size() - 40)),
 		"spells": customs, "journal": g.journal, "journal_log": g.journal_log, "journal_seen": g.journal_seen,
-		"journal_done": g.journal_done, "topics": g.topics, "globals": g.globals}
+		"journal_done": g.journal_done, "topics": g.topics, "globals": g.globals,
+		"timers": g.timers, "script_state": g.script_state, "disabled": g.disabled, "stash": g.stash, "area_key": g.area_key}
 
 static func from_dict(o: Dictionary) -> Game:
 	for sid: String in o.get("spells", {}):
@@ -38,6 +39,11 @@ static func from_dict(o: Dictionary) -> Game:
 	g.journal_done = o.get("journal_done", {})
 	g.topics = o.get("topics", {})
 	g.globals = o.get("globals", {})
+	g.timers = o.get("timers", {})
+	g.script_state = o.get("script_state", {})
+	g.disabled = o.get("disabled", {})
+	g.stash = o.get("stash", {})
+	g.area_key = o.get("area_key", "")
 	for mid: String in o["maps"]:
 		g.maps[mid] = GameMap.from_dict(o["maps"][mid])
 	g.map = g.maps[o["map"]]

@@ -78,7 +78,24 @@ static func attack_fatigue(enc_ratio: float, weapon_weight: float, charge: float
 static func block_fatigue(enc_ratio: float, weapon_weight: float) -> float:
 	return c("fFatigueBlockBase") + c("fFatigueBlockMult") * enc_ratio + c("fWeaponFatigueBlockMult") * weapon_weight
 
+## Fatigue spent on a jump that lands `tiles` away.
+static func jump_fatigue(enc_ratio: float, tiles: int) -> float:
+	return (c("fFatigueJumpBase") + c("fFatigueJumpMult") * enc_ratio) * tiles
+
 # ---------------------------------------------------------------- movement / time
+## How many tiles away a jump can land. Rises linearly with Acrobatics and
+## shrinks with the load carried; an overburdened character cannot jump.
+static func jump_range(acrobatics: float, enc_ratio: float) -> int:
+	if enc_ratio > 1.0:
+		return 0
+	var t: float = c("fJumpMinTiles") + clampf(acrobatics, 0.0, 100.0) * 0.01 * (c("fJumpMaxTiles") - c("fJumpMinTiles"))
+	t *= 1.0 - c("fJumpEncumbranceEffect") * clampf(enc_ratio, 0.0, 1.0)
+	return maxi(0, int(floorf(t + 0.0001)))
+
+## Ticks taken by a jump that lands `tiles` away.
+static func jump_ticks(tiles: int) -> int:
+	return secs(c("fJumpBaseSeconds") + c("fJumpTileSeconds") * tiles)
+
 static func walk_speed(speed: float, enc_ratio: float) -> float:
 	var s: float = c("fMinWalkSpeed") + 0.01 * speed * (c("fMaxWalkSpeed") - c("fMinWalkSpeed"))
 	s *= 1.0 - c("fEncumberedMoveEffect") * minf(enc_ratio, 1.0)

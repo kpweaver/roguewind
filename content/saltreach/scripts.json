@@ -1,0 +1,4 @@
+[
+{"id": "demo_errand_note", "on": "journal", "target": "demo_errand", "stage": 20, "result": [["msg", "(demo script) The trader's answer has been noted. Return to the fisher."]]},
+{"id": "demo_errand_shortcut", "on": "kill", "target": "trader_mirelle", "if": [{"journal": "demo_errand", "op": "<", "v": 100}, {"journal": "demo_errand", "op": ">=", "v": 10}], "result": [["msg", "(demo script) With the trader dead, the fisher's message can never be delivered."]]}
+]

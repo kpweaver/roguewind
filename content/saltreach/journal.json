@@ -1,0 +1,3 @@
+[
+{"id": "demo_errand", "name": "The Fisher's Message (demo)", "entries": [{"index": 10, "text": "A fisher by the docks asked me to carry a message to the trader at the tradehouse: the nets are late, hold the order a week."}, {"index": 20, "text": "The trader agreed to hold the order. I should tell the fisher."}, {"index": 100, "text": "The fisher paid me 25 gold for carrying the message.", "finished": true}]}
+]

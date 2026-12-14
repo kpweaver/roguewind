@@ -14,14 +14,27 @@ static func topic(id: String) -> Dictionary:
 	return DB.dialogue.get(id, {})
 
 ## The entry an NPC opens with, or {} when the pack defines none that match.
+## Starting a conversation fires the "talk" event and counts as having talked.
 static func greeting(g: Game, npc: Actor) -> Dictionary:
+	Scripting.fire(g, "talk", npc.def_id, npc)
+	var out: Dictionary = response(g, npc, "greeting")
+	npc.talked += 1
+	return out
+
+## Speaks the first matching entry among topics of a given type, or {}.
+## Types besides "topic" and "greeting": "refusal" (a service is withheld) and
+## the persuasion outcomes "admire_success", "admire_fail", "intimidate_success",
+## "intimidate_fail", "taunt_success", "taunt_fail", "bribe_success", "bribe_fail".
+static func response(g: Game, npc: Actor, type: String, service: String = "") -> Dictionary:
 	for tid: String in DB.dialogue_order:
 		var t: Dictionary = DB.dialogue[tid]
-		if t.get("type", "topic") != "greeting":
+		if t.get("type", "topic") != type:
 			continue
-		var e: Dictionary = _first_match(g, npc, t, -1)
-		if not e.is_empty():
-			return speak(g, npc, e)
+		for e: Dictionary in t.get("entries", []):
+			if e.has("service") and str(e["service"]) != service:
+				continue
+			if matches(g, npc, e, -1):
+				return speak(g, npc, e)
 	return {}
 
 ## Topic ids the player may raise with this NPC, in pack order.
@@ -66,6 +79,16 @@ static func matches(g: Game, npc: Actor, e: Dictionary, choice: int = -1) -> boo
 	if e.has("faction") and str(e["faction"]) != str(npc.d.get("faction", "")):
 		return false
 	if e.has("cell") and not _in_cell(g, npc, str(e["cell"])):
+		return false
+	if e.has("sex") and str(e["sex"]) != npc.sex:
+		return false
+	if e.has("rank") and int(npc.d.get("rank", 0)) < int(e["rank"]):
+		return false
+	if e.has("pc_race") and str(e["pc_race"]) != p.race:
+		return false
+	if e.has("pc_sex") and str(e["pc_sex"]) != p.sex:
+		return false
+	if e.has("pc_cls") and str(e["pc_cls"]).to_lower() != p.cls_name.to_lower():
 		return false
 	if e.has("pc_faction"):
 		var pf: String = e["pc_faction"]
@@ -124,6 +147,44 @@ static func check(g: Game, npc: Actor, c: Dictionary, choice: int = -1) -> bool:
 		return compare(float(g.globals.get(c["global"], 0)), op, v)
 	if c.has("roll"):
 		return compare(float(g.rng.roll100()), str(c["roll"]), v)
+	if c.has("timer"):
+		return compare(1.0 if g.timers.has(c["timer"]) else 0.0, op, v)
+	if c.has("script"):
+		return compare(1.0 if Scripting.enabled(g, str(c["script"])) else 0.0, op, v)
+	if c.has("alive"):
+		return compare(float(Scripting.find(g, str(c["alive"])).size()), op, v)
+	if c.has("distance"):
+		var best: float = 9999.0
+		for pair: Array in Scripting.find(g, str(c["distance"])):
+			if pair[0] == g.map:
+				best = minf(best, float(maxi(absi((pair[1] as Actor).x - p.x), absi((pair[1] as Actor).y - p.y))))
+		return compare(best, c.get("op", "<="), v)
+	if c.has("world"):
+		return compare(world_value(g, str(c["world"])), op, v)
+	if c.has("pc_cell"):
+		return compare(1.0 if _in_cell(g, p, str(c["pc_cell"])) else 0.0, op, v)
+	if c.has("local"):
+		var owner: Actor = npc
+		if c.has("of"):
+			var found: Array = Scripting.find(g, str(c["of"]))
+			owner = found[0][1] if not found.is_empty() else null
+		return compare(float(owner.locals.get(c["local"], 0)) if owner != null else 0.0, op, v)
+	if npc == null:
+		if c.has("pc"):
+			return compare(pc_value(g, str(c["pc"])), op, v)
+		return not (c.has("npc") or c.has("same") or c.has("talked") or c.has("not"))
+	if c.has("npc"):
+		return compare(npc_value(g, npc, str(c["npc"])), op, v)
+	if c.has("talked"):
+		return compare(float(npc.talked), op, float(c.get("v", c["talked"])))
+	if c.has("same"):
+		var same: bool = false
+		match str(c["same"]):
+			"race": same = npc.race == p.race
+			"sex": same = npc.sex != "" and npc.sex == p.sex
+			"faction": same = p.faction_ranks.has(str(npc.d.get("faction", "")))
+			"cls": same = npc.cls_name == p.cls_name
+		return compare(1.0 if same else 0.0, op, v)
 	if c.has("not"):
 		match str(c["not"]):
 			"npc": return npc.def_id != str(c["v"])
@@ -136,9 +197,48 @@ static func check(g: Game, npc: Actor, c: Dictionary, choice: int = -1) -> bool:
 		return compare(pc_value(g, str(c["pc"])), op, v)
 	return true
 
+## World facts a condition can test.
+static func world_value(g: Game, key: String) -> float:
+	match key:
+		"hour": return float(g.hour())
+		"day": return float(g.day())
+		"night": return 1.0 if g.is_night() else 0.0
+		"minutes": return float(g.game_minutes())
+	return 0.0
+
+## Facts about the speaker a condition can test.
+static func npc_value(g: Game, npc: Actor, key: String) -> float:
+	if key.begins_with("sex:"):
+		return 1.0 if npc.sex == key.substr(4) else 0.0
+	if Rules.ATTRS.has(key):
+		return npc.attr(key)
+	if Rules.SKILLS.has(key):
+		return npc.skill(key)
+	match key:
+		"level": return float(npc.level)
+		"rank": return float(npc.d.get("rank", 0))
+		"disp": return float(Social.disposition(g, npc))
+		"gold": return float(npc.gold)
+		"health_pct": return 100.0 * npc.hp / maxf(1.0, npc.max_hp())
+		"hostile": return 1.0 if npc.side == "hostile" else 0.0
+		"ally": return 1.0 if npc.side == "ally" else 0.0
+		"talked": return float(npc.talked)
+	return 0.0
+
 ## Player facts a condition can test.
 static func pc_value(g: Game, key: String) -> float:
 	var p: Actor = g.player
+	if key.begins_with("race:"):
+		return 1.0 if p.race == key.substr(5) else 0.0
+	if key.begins_with("sex:"):
+		return 1.0 if p.sex == key.substr(4) else 0.0
+	if key.begins_with("spell:"):
+		return 1.0 if p.spells.has(key.substr(6)) else 0.0
+	if key.begins_with("equipped:"):
+		for it: Item in p.equip.values():
+			if str(it.d.get("id", "")) == key.substr(9):
+				return 1.0
+		return 0.0
 	if key.begins_with("rank:"):
 		return float(p.faction_ranks.get(key.substr(5), -1))
 	if key.begins_with("rep:"):
@@ -154,6 +254,8 @@ static func pc_value(g: Game, key: String) -> float:
 		"reputation": return float(p.reputation)
 		"diseased": return 0.0 if p.diseases.is_empty() else 1.0
 		"health_pct": return 100.0 * p.hp / maxf(1.0, p.max_hp())
+		"sneaking": return 1.0 if p.sneaking else 0.0
+		"factions": return float(p.faction_ranks.size())
 	return 0.0
 
 # ---------------------------------------------------------------- speaking
@@ -169,13 +271,15 @@ static func expand(g: Game, npc: Actor, text: String) -> String:
 	if not text.contains("%"):
 		return text
 	var p: Actor = g.player
+	if npc == null:
+		npc = p
 	var fid: String = npc.d.get("faction", "")
 	var rank: String = ""
 	if fid != "" and p.faction_ranks.has(fid):
 		rank = str(DB.factions[fid]["ranks"][int(p.faction_ranks[fid])])
 	var subs: Dictionary = {
 		"%pcname": p.name, "%pcrace": str(DB.races.get(p.race, {}).get("name", "")), "%pcclass": p.cls_name,
-		"%pcrank": rank, "%name": npc.name, "%faction": str(DB.factions.get(fid, {}).get("name", "")),
+		"%pcrank": rank, "%name": npc.name, "%class": str(DB.classes.get(str(npc.d.get("cls", "")), {}).get("name", "")), "%faction": str(DB.factions.get(fid, {}).get("name", "")),
 		"%cell": g.map.area_name(npc.x, npc.y),
 	}
 	var keys: Array = subs.keys()
@@ -207,7 +311,7 @@ static func run(g: Game, npc: Actor, results: Array) -> Dictionary:
 	for r: Array in results:
 		if r.is_empty():
 			continue
-		var n: int = int(r[2]) if r.size() > 2 else 1
+		var n: int = int(r[2]) if r.size() > 2 and (r[2] is int or r[2] is float) else 1
 		match str(r[0]):
 			"journal":
 				set_journal(g, str(r[1]), n)
@@ -223,7 +327,8 @@ static func run(g: Game, npc: Actor, results: Array) -> Dictionary:
 				p.gold = maxi(0, p.gold + int(r[1]))
 				g.msg("%s %d gold." % ["You receive" if int(r[1]) >= 0 else "You pay", absi(int(r[1]))], "ffff60")
 			"disp":
-				npc.temp_disp += float(r[1])
+				if npc != null:
+					npc.temp_disp += float(r[1])
 			"reputation":
 				p.reputation += int(r[1])
 			"faction_rep":
@@ -259,10 +364,12 @@ static func run(g: Game, npc: Actor, results: Array) -> Dictionary:
 			"goodbye":
 				out["goodbye"] = true
 			"hostile":
-				g.provoke(npc, p)
+				if npc != null:
+					g.provoke(npc, p)
 				out["goodbye"] = true
 			_:
-				push_warning("Unknown dialogue result: " + str(r[0]))
+				if not Scripting.command(g, npc, r):
+					push_warning("Unknown result command: " + str(r[0]))
 	return out
 
 static func _count_name(item_id: String, n: int) -> String:
@@ -283,6 +390,8 @@ static func set_journal(g: Game, quest: String, index: int) -> bool:
 		g.journal[quest] = index
 	if journal_entry(quest, index).get("finished", false):
 		g.journal_done[quest] = true
+	if is_new:
+		Scripting.fire(g, "journal", quest, null, {"stage": index})
 	return is_new
 
 static func journal_entry(quest: String, index: int) -> Dictionary:

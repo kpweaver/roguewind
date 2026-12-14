@@ -29,6 +29,7 @@ static func make_player(g: Game, build: Dictionary) -> Actor:
 	a.is_player = true
 	a.side = "player"
 	a.name = build.get("name", "Nameless")
+	a.sex = build.get("sex", "")
 	a.glyph = "@"
 	a.color = "ffffff"
 	var race: Dictionary = DB.races[build["race"]]
@@ -88,6 +89,7 @@ static func make_npc(g: Game, d: Dictionary) -> Actor:
 	a.d = d
 	a.def_id = d["id"]
 	a.name = d["name"]
+	a.sex = d.get("sex", "")
 	a.glyph = d.get("glyph", "@")
 	a.color = d.get("color", "d0c0a0")
 	a.level = int(d["level"])

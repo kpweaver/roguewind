@@ -71,6 +71,11 @@ func walkable(x: int, y: int) -> bool:
 func transparent(x: int, y: int) -> bool:
 	return inb(x, y) and INFO[tiles[y * w + x]][3]
 
+## True when a jump can pass over the tile: open ground, water, lava. Walls,
+## trees and closed doors stop a jump.
+func jumpable(x: int, y: int) -> bool:
+	return inb(x, y) and (INFO[tiles[y * w + x]][2] or INFO[tiles[y * w + x]][3])
+
 func cost_mult(x: int, y: int) -> float:
 	return INFO[get_t(x, y)][4]
 

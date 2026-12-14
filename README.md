@@ -11,6 +11,8 @@ Ashlands into the existing seeded overworld.
 - A seeded Vvardenfell with Seyda Neen, Pelagiad, Balmora, canonical factions,
   quests, and procedural caves, ancestral tombs, Dwemer ruins, and Daedric shrines.
 - Topic-based dialogue with conditions and choices, and a staged quest journal, both driven by pack data.
+- Quest scripting from pack data: event triggers (kills, pickups, places, timers), world commands and local variables.
+- Acrobatics as a jump action that clears water, hazards and foes.
 - Permadeath, with save and resume.
 
 ## Running

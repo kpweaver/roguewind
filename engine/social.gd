@@ -149,6 +149,11 @@ static func persuade(g: Game, npc: Actor, mode: String) -> void:
 	else:
 		npc.temp_disp -= change if mode != "taunt" else 0
 		g.msg("%s is unimpressed (-%d)." % [g.The(npc), change], "ff8060")
+	# the pack may supply a spoken response for this outcome
+	var kind: String = ("bribe" if bribe > 0 else mode) + ("_success" if success else "_fail")
+	var said: Dictionary = Dialogue.response(g, npc, kind)
+	if str(said.get("text", "")) != "":
+		g.msg("%s: \"%s\"" % [npc.name, said["text"]], "c0c0e0")
 
 static func train_cost(g: Game, npc: Actor, s: String) -> int:
 	return price(g, npc, Rules.training_cost(float(g.player.skills.get(s, 5))), true)

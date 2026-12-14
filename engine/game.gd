@@ -23,6 +23,11 @@ var journal_seen: Dictionary = {} # "quest:stage" -> true
 var journal_done: Dictionary = {} # quest id -> true once a finishing stage is logged
 var topics: Dictionary = {}       # topic id -> true once the player may ask about it
 var globals: Dictionary = {}      # named numbers set by dialogue results
+var timers: Dictionary = {}       # timer name -> tick at which it fires
+var script_state: Dictionary = {} # script id -> {on, done, next}
+var disabled: Dictionary = {}     # actor def id -> true while taken out of the world
+var stash: Dictionary = {}        # actor def id -> [{map, a}] removed actors
+var area_key: String = ""         # last map and area the player was seen in
 var anchor: Dictionary = {}
 var custom_n: int = 0
 var game_over: bool = false
@@ -50,6 +55,8 @@ static func new_game(seed_v: int, build: Dictionary) -> Game:
 		g.topics[tid] = true
 	g.msg(DB.meta["intro"], "c0c0ff")
 	g.update_fov()
+	g.area_key = g.map.id + "|" + g.map.area_name(g.player.x, g.player.y)
+	Scripting.fire(g, "start")
 	return g
 
 func msg(text: String, color: String = "c8c8c8") -> void:
@@ -128,12 +135,15 @@ func give(a: Actor, it: Item) -> void:
 		a.gold += it.count
 	else:
 		a.add_item(it)
+	if a.is_player:
+		Scripting.fire(self, "pickup", str(it.d.get("id", "")))
 
 # ---------------------------------------------------------------- travel / fov
 func get_map(map_id: String) -> GameMap:
 	if not maps.has(map_id):
 		var parts: PackedStringArray = map_id.split(":")
 		maps[map_id] = WorldGen.make_dungeon(self, DB.dungeons[parts[0]], int(parts[1]))
+		Scripting.on_map_created(self, maps[map_id])
 	return maps[map_id]
 
 func travel(map_id: String, from_id: String, pos: Vector2i = Vector2i(-1, -1)) -> void:
@@ -167,6 +177,7 @@ func travel(map_id: String, from_id: String, pos: Vector2i = Vector2i(-1, -1)) -
 		map.actors.append(a)
 	msg("You enter %s." % map.name, "ffff80")
 	update_fov()
+	Scripting.check_area(self)
 
 func sight_radius() -> int:
 	var r: float
@@ -254,6 +265,7 @@ func _pulse() -> void:
 				it.charge = minf(float(it.ench["max_charge"]), it.charge + Rules.c("fMagicItemRechargePerSecond"))
 	if not player.dead:
 		_perception()
+		Scripting.pulse(self)
 
 func _perception() -> void:
 	var observers_near: bool = false
@@ -356,6 +368,9 @@ func _step_player(nx: int, ny: int) -> void:
 			player.running = false
 			msg("You are too exhausted to run.", "ff8060")
 	spend(player, ticks)
+	_arrive(nx, ny)
+
+func _arrive(nx: int, ny: int) -> void:
 	var here: Array = map.items_at(nx, ny)
 	if here.size() == 1:
 		msg("You see %s here." % (here[0] as Item).label(), "909090")
@@ -367,6 +382,54 @@ func _step_player(nx: int, ny: int) -> void:
 			"stairs": msg("There is a %s here (%s)." % ["passage", f.get("name", "")], "909090")
 			"chest": msg("There is a chest here.", "909090")
 			"altar": msg("There is an altar here.", "909090")
+
+## How many tiles away the player can land a jump right now.
+func jump_range() -> int:
+	return Rules.jump_range(player.skill("acrobatics"), player.enc_ratio())
+
+## Why the player cannot jump to a tile, or "" when the jump is possible.
+func jump_block(x: int, y: int) -> String:
+	if Rules.SKILLS["acrobatics"].get("disabled", false):
+		return "You cannot jump."
+	if player.enc_ratio() > 1.0:
+		return "You are overburdened and cannot jump."
+	var dist: int = maxi(absi(x - player.x), absi(y - player.y))
+	if dist < 2:
+		return "That is only a step away."
+	var reach: int = jump_range()
+	if dist > reach:
+		return "That is too far to jump (your reach is %d)." % reach
+	if not map.is_visible(x, y):
+		return "You cannot see where you would land."
+	if not map.walkable(x, y):
+		return "You cannot land there."
+	if map.actor_at(x, y) != null:
+		return "Someone is standing there."
+	var path: Array[Vector2i] = map.line(player.x, player.y, x, y)
+	for i: int in path.size() - 1:
+		if not map.jumpable(path[i].x, path[i].y):
+			return "Something is in the way."
+	if player.fp < Rules.jump_fatigue(player.enc_ratio(), dist):
+		return "You are too tired to jump that far."
+	return ""
+
+## Leap in a straight line to a visible tile, passing over anything low in between.
+func act_jump(x: int, y: int) -> bool:
+	var why: String = jump_block(x, y)
+	if why != "":
+		msg(why, "ff8060")
+		return false
+	var dist: int = maxi(absi(x - player.x), absi(y - player.y))
+	player.facing = Vector2i(signi(x - player.x), signi(y - player.y))
+	player.fp -= Rules.jump_fatigue(player.enc_ratio(), dist)
+	player.x = x
+	player.y = y
+	Progression.use_skill(self, player, "acrobatics", "jump", float(dist))
+	msg("You leap %d paces." % dist)
+	spend(player, Rules.jump_ticks(dist))
+	_arrive(x, y)
+	run()
+	return true
 
 func _open_door(x: int, y: int) -> void:
 	var f: Dictionary = map.feature_at(x, y)
@@ -451,6 +514,7 @@ func act_equip(it: Item) -> void:
 
 ## Use / consume an item. Returns a UI request type if a sub-screen is needed.
 func act_use(it: Item) -> void:
+	Scripting.fire(self, "use", str(it.d.get("id", "")))
 	match it.type():
 		"potion":
 			msg("You drink %s." % it.name(), "e0a0c0")
@@ -594,6 +658,7 @@ func provoke(target: Actor, attacker: Actor) -> void:
 	target.aware = true
 	target.mem["unseen"] = 0
 	if attacker.is_player or attacker.side == "ally":
+		Scripting.fire(self, "attacked", target.def_id, target)
 		if target.side == "neutral":
 			target.side = "hostile"
 			if target.kind == "npc":
@@ -613,6 +678,7 @@ func kill(a: Actor, killer: Actor, _verb: String = "") -> void:
 	pmsg(a, "%s %s." % [The(a), "is destroyed" if a.d.get("undead", false) or a.d.get("construct", false) else "dies"], "ffd060")
 	map.actors.erase(a)
 	kills[a.def_id] = int(kills.get(a.def_id, 0)) + 1
+	Scripting.fire(self, "kill", a.def_id, a)
 	if a.summon_until >= 0:
 		return
 	var by_player: bool = killer != null and (killer.is_player or killer.side == "ally")

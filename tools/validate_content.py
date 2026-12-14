@@ -140,38 +140,71 @@ def main() -> int:
     if (PACK / "journal.json").exists():
         for row in read("journal.json"):
             journal_ids.add(row["id"])
-    if (PACK / "dialogue.json").exists():
-        topics = read("dialogue.json")
-        topic_ids = {row["id"] for row in topics}
-        for value in meta.get("start_topics", []):
-            require(value, topic_ids, "meta.start_topics")
-        filters = {"npc": npc_ids, "race": ids("races.json"), "cls": ids("classes.json"),
-                   "faction": faction_ids, "pc_faction": faction_ids}
-        for row in topics:
-            for n, entry in enumerate(row.get("entries", [])):
-                where = f"dialogue {row['id']}[{n}]"
-                for key, valid in filters.items():
-                    if key in entry:
-                        require(entry[key], valid, f"{where}.{key}")
-                for cond in entry.get("if", []):
-                    if "journal" in cond:
-                        require(cond["journal"], journal_ids, f"{where}.if.journal")
-                    if "item" in cond:
-                        require(cond["item"], item_ids, f"{where}.if.item")
-                    if "dead" in cond:
-                        require(cond["dead"], creature_ids | npc_ids, f"{where}.if.dead")
-                for res in entry.get("result", []):
-                    verb = res[0]
-                    if verb == "journal":
-                        require(res[1], journal_ids, f"{where}.result.journal")
-                    elif verb in ("give", "take"):
-                        require(res[1], item_ids, f"{where}.result.{verb}")
-                    elif verb in ("join", "promote", "faction_rep"):
-                        require(res[1], faction_ids, f"{where}.result.{verb}")
-                    elif verb == "topic":
-                        require(res[1], topic_ids, f"{where}.result.topic")
-                    elif verb == "spell":
-                        require(res[1], spell_ids, f"{where}.result.spell")
+    topics = read("dialogue.json") if (PACK / "dialogue.json").exists() else []
+    topic_ids = {row["id"] for row in topics}
+    scripts = read("scripts.json") if (PACK / "scripts.json").exists() else []
+    script_ids = {row["id"] for row in scripts}
+    actor_ids = creature_ids | npc_ids
+    race_ids = ids("races.json")
+
+    def check_conds(conds: list, where: str) -> None:
+        for cond in conds:
+            if "journal" in cond:
+                require(cond["journal"], journal_ids, f"{where}.if.journal")
+            if "item" in cond:
+                require(cond["item"], item_ids, f"{where}.if.item")
+            for key in ("dead", "alive", "distance", "of"):
+                if key in cond:
+                    require(cond[key], actor_ids, f"{where}.if.{key}")
+            if "script" in cond:
+                require(cond["script"], script_ids, f"{where}.if.script")
+
+    def check_results(results: list, where: str) -> None:
+        for res in results:
+            verb = res[0]
+            if verb == "journal":
+                require(res[1], journal_ids, f"{where}.result.journal")
+            elif verb in ("give", "take", "place"):
+                require(res[1], item_ids, f"{where}.result.{verb}")
+            elif verb in ("join", "promote", "faction_rep", "expel"):
+                require(res[1], faction_ids, f"{where}.result.{verb}")
+            elif verb == "topic":
+                require(res[1], topic_ids, f"{where}.result.topic")
+            elif verb in ("spell", "forget_spell"):
+                require(res[1], spell_ids, f"{where}.result.{verb}")
+            elif verb in ("spawn", "disable", "enable", "move", "kill", "side", "greet", "damage", "heal"):
+                if len(res) > 1 and res[1] != "player":
+                    require(res[1][4:] if res[1].startswith("npc:") else res[1], actor_ids, f"{where}.result.{verb}")
+            elif verb in ("start", "stop"):
+                require(res[1], script_ids, f"{where}.result.{verb}")
+            elif verb == "if":
+                check_conds(res[1], where)
+                check_results(res[2], where)
+                if len(res) > 3:
+                    check_results(res[3], where)
+
+    for value in meta.get("start_topics", []):
+        require(value, topic_ids, "meta.start_topics")
+    filters = {"npc": npc_ids, "race": race_ids, "cls": ids("classes.json"),
+               "faction": faction_ids, "pc_faction": faction_ids, "pc_race": race_ids}
+    for row in topics:
+        for n, entry in enumerate(row.get("entries", [])):
+            where = f"dialogue {row['id']}[{n}]"
+            for key, valid in filters.items():
+                if key in entry:
+                    require(entry[key], valid, f"{where}.{key}")
+            check_conds(entry.get("if", []), where)
+            check_results(entry.get("result", []), where)
+    events = {"start", "kill", "pickup", "use", "enter", "journal", "talk", "attacked", "timer", "tick"}
+    targets = {"kill": actor_ids, "talk": actor_ids, "attacked": actor_ids, "pickup": item_ids, "use": item_ids,
+               "journal": journal_ids}
+    for row in scripts:
+        where = f"script {row['id']}"
+        require(row.get("on", ""), events, f"{where}.on")
+        if row.get("target") and row.get("on") in targets:
+            require(row["target"], targets[row["on"]], f"{where}.target")
+        check_conds(row.get("if", []), where)
+        check_results(row.get("result", []), where)
 
     if errors:
         print("\n".join(errors), file=sys.stderr)

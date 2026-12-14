@@ -66,6 +66,9 @@ var facing: Vector2i = Vector2i(0, 1)
 var boss: bool = false
 var quick_attack: bool = false
 var mem: Dictionary = {}          # transient AI memory (not saved)
+var sex: String = ""              # optional; used by dialogue filters
+var talked: int = 0               # conversations the player has opened with this actor
+var locals: Dictionary = {}       # named numbers set by scripts
 
 # ---------------------------------------------------------------- effects
 func eff(effect_id: String, arg: String = "") -> float:
@@ -285,7 +288,7 @@ func to_dict() -> Dictionary:
 		"lp": level_progress, "au": attr_ups, "pl": pending_levels, "fr": faction_ranks, "frep": faction_rep,
 		"rep": reputation, "bounty": bounty, "side": side, "aware": aware, "home": [home.x, home.y],
 		"nt": next_tick, "run": running, "sneak": sneaking, "su": summon_until, "td": temp_disp, "stock": st,
-		"sd": stock_day, "boss": boss, "qa": quick_attack}
+		"sd": stock_day, "boss": boss, "qa": quick_attack, "sex": sex, "talked": talked, "locals": locals}
 
 static func from_dict(o: Dictionary) -> Actor:
 	var a := Actor.new()
@@ -313,6 +316,7 @@ static func from_dict(o: Dictionary) -> Actor:
 	for so: Dictionary in o["stock"]:
 		a.stock.append(Item.from_dict(so))
 	a.stock_day = int(o["sd"]); a.boss = o["boss"]; a.quick_attack = o.get("qa", false)
+	a.sex = o.get("sex", ""); a.talked = int(o.get("talked", 0)); a.locals = o.get("locals", {})
 	return a
 
 func remove_effects_named(effect_id: String) -> void:

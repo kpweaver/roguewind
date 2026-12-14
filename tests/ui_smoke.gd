@@ -63,5 +63,8 @@ func _init() -> void:
 	ui.call("start_target", "Look", Callable())
 	dump(ui, "target")
 	ui.set("screen", "play")
+	ui.call("start_jump")
+	dump(ui, "jump target")
+	ui.set("screen", "play")
 	print("UI SMOKE OK")
 	quit(0)

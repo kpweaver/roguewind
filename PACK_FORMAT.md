@@ -299,9 +299,11 @@ A topic is offered by an NPC only if the player knows it and at least one entry 
 
 | Entry field | Meaning |
 |---|---|
-| `text` | What is said. Placeholders: `%PCName`, `%PCRace`, `%PCClass`, `%PCRank`, `%Name`, `%Faction`, `%Cell`. |
+| `text` | What is said. Placeholders: `%PCName`, `%PCRace`, `%PCClass`, `%PCRank`, `%Name`, `%Class`, `%Faction`, `%Cell`. |
 | `npc`, `race`, `cls`, `faction` | Speaker must have this NPC id / race / class / faction. |
 | `cell` | Speaker must be in a map or labelled area whose name starts with this, or in the town with this id. |
+| `sex`, `rank` | Speaker must have this `sex` (the NPC's optional `sex` field) / at least this `rank` (the NPC's optional `rank` field). |
+| `pc_race`, `pc_sex`, `pc_cls` | Player must be of this race id / sex / class name. |
 | `pc_faction`, `pc_rank` | Player must belong to the faction, at this rank index or higher. |
 | `disp` | Minimum disposition. |
 | `if` | List of conditions (below); all must pass. |
@@ -320,6 +322,18 @@ Conditions are objects with one subject key, plus `op` (`=`, `!=`, `>`, `>=`,
 | `{"roll": op, "v": n}` | A d100 roll compared with `n`. |
 | `{"not": kind, "v": id}` | Speaker is *not* this `npc`, `race`, `cls`, `faction` or `cell`. |
 | `{"choice": n}` | The player just picked choice `n`. An answer to a choice is only ever taken from an entry with this condition. |
+| `{"npc": key}` | A fact about the speaker: `level`, `rank`, `disp`, `gold`, `health_pct`, `hostile`, `ally`, `talked`, `sex:<value>`, an attribute id or a skill id. |
+| `{"talked": n}` | How many conversations the player has opened with the speaker before this one. |
+| `{"same": kind}` | 1 if the speaker and player share `race`, `sex`, `faction` or `cls`, else 0. |
+| `{"local": name}` | A local variable on the speaker, or on the actor named by `"of"`. |
+| `{"timer": name}` | 1 while the named timer is running. |
+| `{"script": id}` | 1 while the script is enabled. |
+| `{"alive": id}` | How many living actors with this id exist on visited maps. |
+| `{"distance": id}` | Tiles from the player to the nearest such actor on the current map (default `op` is `<=`). |
+| `{"world": key}` | `hour` (0-23), `day`, `night` (1 or 0) or `minutes`. |
+| `{"pc_cell": name}` | 1 if the player is in the map, area or town. |
+
+Extra `pc` keys: `race:<id>`, `sex:<value>`, `spell:<id>`, `equipped:<item id>`, `sneaking`, `factions`.
 
 Result commands are arrays:
 
@@ -338,6 +352,69 @@ Result commands are arrays:
 | `["choice", [[label, n], ...]]` | Offer answers. Picking one asks the same topic again with that choice. |
 | `["goodbye"]` | End the conversation. |
 | `["hostile"]` | The speaker attacks. |
+
+World commands, usable in dialogue results and in scripts. A *place* is `"player"`,
+`"here"` (the speaker or the actor the event concerns), `"actor:<id>"`, `"town:<id>"`
+or `[map id, x, y]`. Dungeon map ids are `<dungeon id>:<depth>`.
+
+| Command | Effect |
+|---|---|
+| `["spawn", id, place, n]` | Create creatures or NPCs near a place. |
+| `["disable", id]`, `["enable", id]` | Take every actor with this id out of the world, or put them back. |
+| `["move", id, place]` | Move actors to a place, on any map. |
+| `["kill", id]`, `["damage", id, n]`, `["heal", id, n]` | Kill, hurt or heal actors (`"player"` is allowed for the last two). |
+| `["side", id, side]` | Make actors `hostile`, `neutral` or `ally`. |
+| `["teleport", place]` or `["teleport", map, x, y]` | Move the player. |
+| `["place", item, n, place]` | Put items on the ground. |
+| `["lock", place, level]`, `["unlock", place]` | Lock or unlock the door or chest at a place. |
+| `["local", name, v]`, `["local_add", name, v]` | Set or adjust a local variable on the speaker, or on the actor given as a fourth argument. |
+| `["timer", name, hours]`, `["timer_stop", name]` | Start or cancel a named timer. |
+| `["start", script]`, `["stop", script]` | Enable or disable a script. Starting one lets it fire again. |
+| `["greet", id]` | The actor opens a conversation with the player. |
+| `["bounty", n]`, `["forget_spell", id]`, `["expel", faction]` | Adjust the bounty, remove a spell, remove faction membership. |
+| `["if", [conditions], [results], [else results]]` | Run one list of commands or the other. |
+
+Other topic types are spoken automatically rather than asked about:
+
+| `type` | Spoken when |
+|---|---|
+| `refusal` | The player asks for a service. If an entry matches, its text is spoken and the service is withheld. An entry's optional `service` (`barter`, `training`, `spells`, `spellmaking`, `enchanting`, `repair`) limits it to one service. |
+| `admire_success`, `admire_fail`, `intimidate_success`, `intimidate_fail`, `taunt_success`, `taunt_fail`, `bribe_success`, `bribe_fail` | A persuasion attempt ends that way. |
+
+## scripts.json (optional)
+
+Rules that react to events outside conversation. A list, checked in file order:
+
+```json
+{"id": "s_wolf_dead", "on": "kill", "target": "grey_wolf",
+ "if": [{"journal": "q_wolf", "op": "=", "v": 10}],
+ "result": [["journal", "q_wolf", 20]]}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Identity. |
+| `on` | The event (below). |
+| `target` | The id the event must concern. Omit to react to any. |
+| `stage` | For `journal`: the stage that must have been written. |
+| `if` | Conditions, as in dialogue. Speaker conditions test the actor the event concerns. |
+| `result` | Result commands, as in dialogue. |
+| `repeat` | `true` to fire every time. Default: once (`tick` scripts repeat by default). |
+| `every` | For `tick`: seconds between runs (default 1). |
+| `enabled` | `false` to stay dormant until a `start` command. |
+
+| Event | Fires when | `target` is |
+|---|---|---|
+| `start` | A new game begins. | - |
+| `kill` | An actor dies. | Creature or NPC id. |
+| `pickup` | The player picks up or loots an item. | Item id. |
+| `use` | The player uses an item. | Item id. |
+| `enter` | The player enters a map, named area or town. | Start of the map id, map name or area name, or a town id. |
+| `journal` | A journal stage is written for the first time. | Quest id. |
+| `talk` | The player opens a conversation. | NPC id. |
+| `attacked` | The player or an ally attacks an actor. | Creature or NPC id. |
+| `timer` | A named timer runs out. | Timer name. |
+| `tick` | Once per simulated second, while enabled. | - |
 
 ## journal.json (optional)
 

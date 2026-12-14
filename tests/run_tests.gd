@@ -17,7 +17,7 @@ func near(a: float, b: float, what: String, eps: float = 0.01) -> void:
 func _init() -> void:
 	DB.load_pack()
 	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "playthrough",
-			"economy", "crafting", "dialogue", "save_load", "determinism"]:
+			"economy", "crafting", "dialogue", "scripting", "acrobatics", "save_load", "determinism"]:
 		print("== ", t)
 		call("test_" + t)
 	print("\n%d passed, %d failed" % [passed, failed])
@@ -118,8 +118,6 @@ func test_progression() -> void:
 	var lp: int = p.level_progress
 	Progression.skill_up(g, p, "alchemy")
 	check(p.level_progress == lp and int(p.attr_ups["int"]) == 1, "misc increase counts for attribute only")
-	Progression.use_skill(g, p, "acrobatics", "jump", 1000.0)
-	check(int(p.skills["acrobatics"]) == 5 and float(p.progress.get("acrobatics", 0.0)) == 0.0, "acrobatics does not advance")
 	for i: int in 9:
 		Progression.skill_up(g, p, "long_blade")
 	check(p.pending_levels == 1 and p.level_progress == 0, "10 major/minor increases grant a level")
@@ -575,6 +573,200 @@ func test_dialogue() -> void:
 	DB.dialogue = saved_d
 	DB.dialogue_order = saved_o
 	DB.journal = saved_j
+
+func test_scripting() -> void:
+	# Fixture data only, as in test_dialogue.
+	var saved_d: Dictionary = DB.dialogue
+	var saved_o: Array = DB.dialogue_order
+	var saved_j: Dictionary = DB.journal
+	var cid: String = DB.creatures.keys()[0]
+	var cid2: String = DB.creatures.keys()[1]
+	var item_id: String = "pearl" if DB.items.has("pearl") else str(DB.items.keys()[0])
+	var nid: String = ""
+	for id: String in DB.npcs:
+		if not DB.npcs[id].get("hostile", false) and (DB.npcs[id].get("services", []) as Array).has("barter"):
+			nid = id
+			break
+	DB.journal = {"s_hunt": {"id": "s_hunt", "name": "Test Hunt", "entries": [
+		{"index": 10, "text": "Started."}, {"index": 20, "text": "Killed it."},
+		{"index": 30, "text": "Found it."}, {"index": 100, "text": "Done.", "finished": true}]}}
+	DB.set_scripts([
+		{"id": "s_start", "on": "start", "result": [["set", "began", 1], ["disable", cid2]]},
+		{"id": "s_kill", "on": "kill", "target": cid, "if": [{"journal": "s_hunt", "op": "=", "v": 10}],
+			"result": [["journal", "s_hunt", 20]]},
+		{"id": "s_pick", "on": "pickup", "target": item_id, "result": [["journal", "s_hunt", 30]]},
+		{"id": "s_stage", "on": "journal", "target": "s_hunt", "stage": 30, "result": [["add", "chained", 1], ["timer", "t_wait", 1]]},
+		{"id": "s_timer", "on": "timer", "target": "t_wait", "result": [["set", "rang", 1]]},
+		{"id": "s_tick", "on": "tick", "every": 2, "enabled": false, "result": [["add", "ticks", 1]]},
+		{"id": "s_talk", "on": "talk", "target": nid, "result": [["local", "met", 5]]},
+		{"id": "s_hit", "on": "attacked", "target": nid, "result": [["set", "struck", 1]]},
+		{"id": "s_enter", "on": "enter", "target": "jump_", "result": [["set", "entered", 1]]},
+		{"id": "s_branch", "on": "use", "result": [["if", [{"global": "began"}], [["set", "branch", 1]], [["set", "branch", 2]]]]},
+	])
+	DB.set_dialogue([
+		{"id": "s_greet", "type": "greeting", "entries": [
+			{"if": [{"talked": 1}], "text": "You again."},
+			{"text": "A stranger."}]},
+		{"id": "s_no", "type": "refusal", "entries": [
+			{"service": "barter", "if": [{"npc": "disp", "op": "<", "v": 200}], "text": "Not to you."}]},
+		{"id": "s_adm", "type": "admire_fail", "entries": [{"text": "Spare me."}]},
+		{"id": "s_adm2", "type": "admire_success", "entries": [{"text": "How kind."}]},
+		{"id": "s_filters", "name": "filters", "always": true, "entries": [
+			{"pc_race": "no_such_race", "text": "wrong race"},
+			{"sex": "f", "text": "speaker is f"},
+			{"if": [{"local": "met", "op": "=", "v": 5}, {"pc": "race:" + build()["race"]}, {"world": "hour", "op": ">=", "v": 0}],
+				"text": "locals and pc race work"},
+			{"text": "fallback"}]},
+	])
+	var g: Game = Game.new_game(77, build())
+	var p: Actor = g.player
+	check(float(g.globals.get("began", 0)) == 1.0, "start event runs")
+	check(Scripting.find(g, cid2).is_empty() and g.disabled.has(cid2), "disable removes actors from the world")
+	# kill trigger, gated on the journal
+	var c1: Actor = g.spawn(cid, g.map, p.x + 1, p.y)
+	g.kill(c1, p)
+	check(int(g.journal.get("s_hunt", 0)) == 0, "kill trigger waits for its condition")
+	Dialogue.set_journal(g, "s_hunt", 10)
+	var c2: Actor = g.spawn(cid, g.map, p.x + 1, p.y)
+	g.kill(c2, p)
+	check(int(g.journal.get("s_hunt", 0)) == 20, "kill trigger advances the journal")
+	var c3: Actor = g.spawn(cid, g.map, p.x + 1, p.y)
+	g.kill(c3, p)
+	check(g.journal_log.size() == 2, "a trigger fires once unless it repeats")
+	# pickup trigger chains into a journal trigger, which starts a timer
+	g.give(p, Item.make(item_id))
+	check(int(g.journal.get("s_hunt", 0)) == 30, "pickup trigger advances the journal")
+	check(float(g.globals.get("chained", 0)) == 1.0 and g.timers.has("t_wait"), "journal stage trigger runs and starts a timer")
+	check(Dialogue.check(g, null, {"timer": "t_wait"}), "timer condition sees a running timer")
+	g.now += Rules.secs(3600.0)
+	Scripting.pulse(g)
+	check(float(g.globals.get("rang", 0)) == 1.0 and not g.timers.has("t_wait"), "timer fires its script when it expires")
+	# tick scripts can be started and stopped
+	Scripting.pulse(g)
+	check(float(g.globals.get("ticks", 0)) == 0.0, "a disabled script does not run")
+	Dialogue.run(g, null, [["start", "s_tick"]])
+	Scripting.pulse(g)
+	Scripting.pulse(g)
+	check(float(g.globals.get("ticks", 0)) == 1.0, "tick script respects its interval")
+	g.now += Rules.secs(2.0)
+	Scripting.pulse(g)
+	check(float(g.globals.get("ticks", 0)) == 2.0, "tick script repeats")
+	Dialogue.run(g, null, [["stop", "s_tick"]])
+	g.now += Rules.secs(5.0)
+	Scripting.pulse(g)
+	check(float(g.globals.get("ticks", 0)) == 2.0 and Dialogue.check(g, null, {"script": "s_tick", "op": "=", "v": 0}), "stopped script stays stopped")
+	# talk event, talked-before filter, locals and the new filters
+	var npc: Actor = g.spawn("npc:" + nid, g.map, p.x + 1, p.y + 1)
+	check(Dialogue.greeting(g, npc)["text"] == "A stranger.", "first greeting")
+	check(Dialogue.greeting(g, npc)["text"] == "You again.", "talked-before condition")
+	check(float(npc.locals.get("met", 0)) == 5.0, "talk event sets a local variable")
+	check(Dialogue.ask(g, npc, "s_filters")["text"] == "locals and pc race work", "local, pc race and world conditions")
+	npc.sex = "f"
+	check(Dialogue.ask(g, npc, "s_filters")["text"] == "speaker is f", "speaker sex filter")
+	check(Dialogue.check(g, npc, {"same": "race", "op": "=", "v": 1 if npc.race == p.race else 0}), "same-race condition")
+	check(Dialogue.check(g, npc, {"distance": nid, "op": "<=", "v": 2}) and Dialogue.check(g, npc, {"alive": nid, "op": ">=", "v": 1}), "distance and alive conditions")
+	# refusal and persuasion responses
+	check(Dialogue.response(g, npc, "refusal", "barter")["text"] == "Not to you.", "service refusal")
+	check(Dialogue.response(g, npc, "refusal", "training").is_empty(), "refusal is per service")
+	Social.persuade(g, npc, "admire")
+	var last: String = str(g.log[g.log.size() - 1][0])
+	check(last.contains("Spare me.") or last.contains("How kind."), "persuasion outcome is spoken (%s)" % last)
+	# world commands
+	var had: int = Scripting.find(g, cid).size()
+	Dialogue.run(g, npc, [["spawn", cid, "here", 2], ["place", item_id, 1, "player"], ["side", nid, "ally"]])
+	check(Scripting.find(g, cid).size() == had + 2, "spawn command")
+	check(not g.map.items_at(p.x, p.y).is_empty() and npc.side == "ally", "place and side commands")
+	Dialogue.run(g, npc, [["kill", cid]])
+	check(Scripting.find(g, cid).is_empty(), "kill command")
+	Dialogue.run(g, null, [["enable", cid2]])
+	check(not g.disabled.has(cid2), "enable clears the disabled flag")
+	npc.side = "neutral"
+	g.provoke(npc, p)
+	check(float(g.globals.get("struck", 0)) == 1.0, "attacked event")
+	g.act_use(Item.make(item_id))
+	check(float(g.globals.get("branch", 0)) == 1.0, "if command takes the matching branch")
+	Dialogue.run(g, null, [["greet", nid]])
+	check(g.ui_request.get("type", "") == "talk", "greet command opens a conversation")
+	g.ui_request = {}
+	# enter event and cross-map move
+	var m := GameMap.new()
+	m.setup(8, 8, GameMap.T.FLOOR)
+	m.id = "jump_room"
+	m.name = "Jump Room"
+	g.maps[m.id] = m
+	Dialogue.run(g, null, [["move", nid, ["jump_room", 3, 3]]])
+	check(m.actors.has(npc) and not g.map.actors.has(npc), "move command carries an actor to another map")
+	Dialogue.run(g, null, [["teleport", "jump_room", 2, 2]])
+	check(g.map == m and float(g.globals.get("entered", 0)) == 1.0, "teleport moves the player and fires the enter event")
+	# state survives a save
+	npc.locals["kept"] = 3.0
+	g.timers["later"] = g.now + 500
+	var g2: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	var kept: bool = false
+	for a: Actor in g2.map.actors:
+		if a.def_id == nid and float(a.locals.get("kept", 0)) == 3.0 and a.talked == 2 and a.sex == "f":
+			kept = true
+	check(kept and g2.timers.has("later") and g2.script_state.has("s_kill") and g2.stash.size() == g.stash.size(), "scripting state survives save and load")
+	DB.dialogue = saved_d
+	DB.dialogue_order = saved_o
+	DB.journal = saved_j
+	DB.set_scripts([])
+
+func test_acrobatics() -> void:
+	check(Rules.jump_range(0, 0.0) == 2 and Rules.jump_range(100, 0.0) == 5, "jump reach runs from 2 to 5 tiles")
+	check(Rules.jump_range(50, 0.0) == 3, "jump reach at 50 Acrobatics is 3")
+	check(Rules.jump_range(100, 1.0) == 2, "a full load halves the reach")
+	check(Rules.jump_range(100, 1.1) == 0, "no jumping when overburdened")
+	near(Rules.jump_fatigue(0.5, 3), 15.0, "jump fatigue is per tile")
+	check(Rules.jump_ticks(3) == Rules.secs(1.25), "jump time grows with distance")
+	var g: Game = Game.new_game(11, build())
+	var p: Actor = g.player
+	var m := GameMap.new()
+	m.setup(12, 5, GameMap.T.FLOOR)
+	m.id = "jump_test"
+	m.actors = [p]
+	g.map = m
+	p.x = 1
+	p.y = 2
+	m.set_t(2, 2, GameMap.T.LAVA)
+	m.set_t(1, 0, GameMap.T.WALL)
+	m.set_t(3, 3, GameMap.T.WALL)
+	m.compute_fov(p.x, p.y, 20)
+	p.skills["acrobatics"] = 50
+	p.fp = p.max_fp()
+	p.progress["acrobatics"] = 0.0
+	check(g.jump_range() >= 2, "player has a jump reach (%d)" % g.jump_range())
+	check(g.jump_block(2, 2) != "", "cannot jump a single step")
+	check(g.jump_block(1, 2 + g.jump_range() + 1) != "", "cannot jump past the reach")
+	var reach: int = g.jump_range()
+	check(g.jump_block(1 + reach + 1, 2) != "", "cannot jump beyond reach along a row")
+	m.set_t(4, 2, GameMap.T.DEEP)
+	check(g.jump_block(4, 2) != "", "cannot land in deep water")
+	m.set_t(4, 2, GameMap.T.FLOOR)
+	var fp0: float = p.fp
+	var t0: int = g.now
+	check(g.act_jump(3, 2), "jump over lava succeeds")
+	check(p.x == 3 and p.y == 2, "player lands on the far side")
+	near(fp0 - p.fp, Rules.jump_fatigue(p.enc_ratio(), 2), "jump spends fatigue", 0.5 + Rules.fatigue_regen_per_sec(p.attr("end"), p.enc_ratio()) * 2.0)
+	check(g.now - t0 >= Rules.jump_ticks(2), "jump takes time (%d ticks)" % (g.now - t0))
+	near(float(p.progress["acrobatics"]), 0.15 * 2, "jump trains Acrobatics per tile")
+	m.set_t(4, 2, GameMap.T.WALL)
+	m.compute_fov(p.x, p.y, 20)
+	check(not g.act_jump(5, 2), "a wall blocks the jump")
+	check(p.x == 3, "blocked jump does not move the player")
+	m.set_t(4, 2, GameMap.T.FLOOR)
+	m.compute_fov(p.x, p.y, 20)
+	var foe: Actor = g.spawn("rat", m, 4, 2) if DB.creatures.has("rat") else null
+	if foe == null:
+		foe = g.spawn(str(DB.creatures.keys()[0]), m, 4, 2)
+	check(g.jump_block(5, 2) == "", "can jump over a creature (%s)" % g.jump_block(5, 2))
+	foe.x = 5
+	check(g.jump_block(5, 2) != "", "cannot land on a creature")
+	foe.dead = true
+	p.fp = 1.0
+	check(g.jump_block(5, 2) != "", "too tired to jump")
+	p.fp = p.max_fp()
+	check(Rules.jump_range(p.skill("acrobatics"), 1.01) == 0, "overburdened reach is zero")
 
 func test_save_load() -> void:
 	var g: Game = Game.new_game(77, build())
