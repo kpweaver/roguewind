@@ -17,7 +17,7 @@ func near(a: float, b: float, what: String, eps: float = 0.01) -> void:
 func _init() -> void:
 	DB.load_pack()
 	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "playthrough",
-			"economy", "crafting", "dialogue", "scripting", "acrobatics", "save_load", "determinism"]:
+			"economy", "crafting", "dialogue", "scripting", "acrobatics", "routes", "save_load", "determinism"]:
 		print("== ", t)
 		call("test_" + t)
 	print("\n%d passed, %d failed" % [passed, failed])
@@ -711,6 +711,36 @@ func test_scripting() -> void:
 	DB.dialogue_order = saved_o
 	DB.journal = saved_j
 	DB.set_scripts([])
+
+func test_routes() -> void:
+	var m := GameMap.new()
+	m.setup(9, 5, GameMap.T.FLOOR)
+	for y: int in 5:
+		m.set_t(4, y, GameMap.T.WALL)
+	m.set_t(4, 3, GameMap.T.DOOR)
+	m.explored.fill(1)
+	var route: Array[Vector2i] = m.find_path(1, 1, m.idx(7, 1))
+	check(not route.is_empty() and route[route.size() - 1] == Vector2i(7, 1), "a route reaches its goal")
+	check(route.has(Vector2i(4, 3)), "the route goes through the door")
+	var ok: bool = true
+	var at := Vector2i(1, 1)
+	for step: Vector2i in route:
+		ok = ok and maxi(absi(step.x - at.x), absi(step.y - at.y)) == 1
+		at = step
+	check(ok, "each step of a route is one tile")
+	m.features[m.idx(4, 3)] = {"type": "door", "lock": 40}
+	check(not m.passable(4, 3) and m.find_path(1, 1, m.idx(7, 1)).is_empty(), "a locked door blocks a route")
+	var to_door: Array[Vector2i] = m.find_path(1, 1, m.idx(4, 3))
+	check(not to_door.is_empty() and to_door[to_door.size() - 1] == Vector2i(4, 3), "a route can end at a locked door")
+	m.features.erase(m.idx(4, 3))
+	check(m.find_path(1, 1, GameMap.GOAL_FRONTIER).is_empty(), "nothing to explore on a fully known map")
+	m.explored[m.idx(8, 4)] = 0
+	var fr: Array[Vector2i] = m.find_path(1, 1, GameMap.GOAL_FRONTIER)
+	check(not fr.is_empty() and maxi(absi(fr[fr.size() - 1].x - 8), absi(fr[fr.size() - 1].y - 4)) == 1, "exploring heads for unseen ground")
+	check(m.find_path(1, 1, m.idx(8, 4)).is_empty(), "no route to a place never seen")
+	m.features[m.idx(7, 0)] = {"type": "stairs", "to": "x"}
+	var st: Array[Vector2i] = m.find_path(1, 1, GameMap.GOAL_STAIRS)
+	check(not st.is_empty() and st[st.size() - 1] == Vector2i(7, 0), "the nearest known stairs are found")
 
 func test_acrobatics() -> void:
 	check(Rules.jump_range(0, 0.0) == 2 and Rules.jump_range(100, 0.0) == 5, "jump reach runs from 2 to 5 tiles")

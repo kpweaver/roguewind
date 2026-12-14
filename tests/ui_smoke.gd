@@ -46,8 +46,24 @@ func _init() -> void:
 		quit(1)
 		return
 	dump(ui, "play")
-	for k: String in ["l", "l", "j", "r", "s", "Tab", "z"]:
+	for k: String in ["l", "l", "j", "D", "s", "'", ".", "Tab", "L"]:
 		ui.call("play_input", k)
+	ui.call("auto_finish")
+	ui.call("play_input", "0")
+	ui.call("auto_finish")
+	ui.call("click_map", Vector2i(g.player.x + 2, g.player.y))
+	ui.call("auto_finish")
+	for k: String in ["d", "w", "W", "T", "q", "r", "e", "a"]:
+		ui.call("play_input", k)
+		if (ui.get("screen") as String) == "menu":
+			dump(ui, "item command " + k)
+		ui.call("close_all_menus")
+	ui.call("play_input", "Escape")
+	dump(ui, "game menu")
+	ui.call("close_all_menus")
+	ui.call("show_page", Callable(ui, "draw_messages"))
+	dump(ui, "draw_messages")
+	ui.set("screen", "play")
 	for scr: String in ["inventory_menu", "magic_menu", "journal_menu", "alchemy_menu", "rest_menu", "levelup_menu"]:
 		ui.call(scr)
 		dump(ui, scr)

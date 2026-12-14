@@ -247,6 +247,73 @@ func distance_field(sx: int, sy: int, max_dist: int) -> PackedInt32Array:
 				queue.append(ni)
 	return dist
 
+# ---------------------------------------------------------------- routes over known ground
+const GOAL_FRONTIER: int = -1
+const GOAL_STAIRS: int = -2
+
+## True when a traveller can walk through the tile without picking a lock.
+func passable(x: int, y: int) -> bool:
+	if not inb(x, y):
+		return false
+	var i: int = y * w + x
+	if INFO[tiles[i]][2]:
+		return true
+	return tiles[i] == T.DOOR and int((features.get(i, {}) as Dictionary).get("lock", 0)) == 0
+
+func _frontier(x: int, y: int) -> bool:
+	for dv: Vector2i in DIRS:
+		if inb(x + dv.x, y + dv.y) and explored[(y + dv.y) * w + x + dv.x] == 0:
+			return true
+	return false
+
+## Shortest route over explored ground, as the tiles to step on in order (the
+## start is left out). goal is a tile index, GOAL_FRONTIER for the nearest tile
+## beside unexplored ground, or GOAL_STAIRS for the nearest known stairs.
+## A tile goal is reached even when it cannot be entered, so a route can end
+## at a door or at someone standing in the way. Empty when there is no route.
+func find_path(sx: int, sy: int, goal: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if not inb(sx, sy):
+		return out
+	var prev := PackedInt32Array()
+	prev.resize(w * h)
+	prev.fill(-1)
+	var start: int = idx(sx, sy)
+	prev[start] = start
+	var queue: Array[int] = [start]
+	var head: int = 0
+	var found: int = -1
+	while head < queue.size() and found < 0:
+		var cur: int = queue[head]
+		head += 1
+		var cx: int = cur % w
+		var cy: int = cur / w
+		for dv: Vector2i in DIRS:
+			var nx: int = cx + dv.x
+			var ny: int = cy + dv.y
+			if not inb(nx, ny):
+				continue
+			var ni: int = ny * w + nx
+			if prev[ni] != -1 or explored[ni] == 0:
+				continue
+			prev[ni] = cur
+			if ni == goal:
+				found = ni
+				break
+			if not passable(nx, ny):
+				continue
+			if goal == GOAL_FRONTIER and _frontier(nx, ny):
+				found = ni
+				break
+			if goal == GOAL_STAIRS and str((features.get(ni, {}) as Dictionary).get("type", "")) == "stairs":
+				found = ni
+				break
+			queue.append(ni)
+	while found >= 0 and found != start:
+		out.push_front(Vector2i(found % w, found / w))
+		found = prev[found]
+	return out
+
 # ---------------------------------------------------------------- persistence
 func to_dict() -> Dictionary:
 	var its: Dictionary = {}

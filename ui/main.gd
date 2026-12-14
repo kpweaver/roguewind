@@ -10,14 +10,31 @@ const SIDE_X: int = 79
 const LOG_Y: int = 32
 const T := GameMap.T
 
+## Key name -> action. Follows the usual roguelike layout; see draw_help for the
+## table shown to the player. keys.json in the user data folder overrides entries.
 const DEFAULT_KEYS: Dictionary = {
-	"Up": "n", "Down": "s", "Left": "w", "Right": "e", "k": "n", "j": "s", "h": "w", "l": "e",
-	"y": "nw", "u": "ne", "b": "sw", "n": "se", "KP 8": "n", "KP 2": "s", "KP 4": "w", "KP 6": "e",
-	"KP 7": "nw", "KP 9": "ne", "KP 1": "sw", "KP 3": "se", "Home": "nw", "PageUp": "ne", "End": "sw", "PageDown": "se",
-	".": "wait", "z": "wait", "KP 5": "wait", "g": "pickup", ",": "pickup", "i": "inventory", "c": "character",
-	"m": "magic", "f": "fire", "r": "run", "s": "sneak", "R": "rest", "Enter": "interact", ">": "interact",
-	"<": "interact", "C": "close", "x": "look", "p": "pickpocket", "Tab": "attack_mode", "J": "journal",
-	"a": "alchemy", "?": "help", "Q": "save_quit", "Z": "recast", "M": "map", "E": "effects", "v": "jump", "Space": "jump"}
+	# movement: numpad, arrows, vi keys
+	"KP 8": "n", "KP 2": "s", "KP 4": "w", "KP 6": "e", "KP 7": "nw", "KP 9": "ne", "KP 1": "sw", "KP 3": "se",
+	"Up": "n", "Down": "s", "Left": "w", "Right": "e", "Home": "nw", "PageUp": "ne", "End": "sw", "PageDown": "se",
+	"k": "n", "j": "s", "h": "w", "l": "e", "y": "nw", "u": "ne", "b": "sw", "n": "se",
+	# Shift + direction: keep going that way
+	"Shift+KP 8": "go_n", "Shift+KP 2": "go_s", "Shift+KP 4": "go_w", "Shift+KP 6": "go_e",
+	"Shift+KP 7": "go_nw", "Shift+KP 9": "go_ne", "Shift+KP 1": "go_sw", "Shift+KP 3": "go_se",
+	"Shift+Up": "go_n", "Shift+Down": "go_s", "Shift+Left": "go_w", "Shift+Right": "go_e",
+	"Shift+Home": "go_nw", "Shift+PageUp": "go_ne", "Shift+End": "go_sw", "Shift+PageDown": "go_se",
+	"K": "go_n", "J": "go_s", "H": "go_w", "L": "go_e", "Y": "go_nw", "U": "go_ne", "B": "go_sw", "N": "go_se",
+	"KP 5": "wait", "5": "wait", ".": "wait", "KP 0": "explore", "0": "explore", "G": "travel", "_": "travel",
+	"<": "stairs", ">": "stairs", "Enter": "interact", "o": "interact", "c": "close",
+	# items
+	"g": "pickup", ",": "pickup", "i": "inventory", "d": "drop", "w": "wield", "W": "wear", "T": "take_off",
+	"q": "quaff", "r": "read", "e": "eat", "a": "apply",
+	# fighting and magic
+	"Tab": "autofight", "f": "fire", "z": "magic", "m": "magic", "Z": "recast", "'": "attack_mode", "v": "jump",
+	# modes particular to these rules
+	"s": "sneak", "D": "run", "R": "rest", "p": "pickpocket", "A": "alchemy",
+	# information
+	"x": "look", "X": "map", "M": "map", "@": "character", "C": "character", "E": "effects", "Q": "journal",
+	"P": "messages", "Ctrl+p": "messages", "?": "help", "S": "save_quit", "Escape": "game_menu"}
 const DIRV: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "w": Vector2i(-1, 0), "e": Vector2i(1, 0),
 	"nw": Vector2i(-1, -1), "ne": Vector2i(1, -1), "sw": Vector2i(-1, 1), "se": Vector2i(1, 1)}
 
@@ -46,6 +63,8 @@ var haggle: int = 0
 var cg_open: bool = false           # the character creation sheet is underneath any menu
 var cg_field: int = 0
 var cg_preview: Actor
+var auto: Dictionary = {}           # a journey in progress: {mode: path | dir | explore, ...}
+var auto_time: float = 0.0
 
 func _ready() -> void:
 	DB.load_pack()
@@ -86,6 +105,11 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	if fx_frames.is_empty():
+		if not auto.is_empty():
+			auto_time += delta
+			if auto_time > 0.025:
+				auto_time = 0.0
+				_auto_step()
 		return
 	fx_time += delta
 	if fx_time > 0.035:
@@ -303,7 +327,7 @@ func draw_sidebar() -> void:
 		var lines: PackedStringArray = Term.wrap(describe(hover.x, hover.y), w)
 		for i: int in mini(lines.size(), 4):
 			term.text(x, 33 + i, lines[i], "909090", w)
-	term.text(x, ROWS - 1, "? help", "505050", w)
+	term.text(x, ROWS - 1, "? keys   Esc menu", "505050", w)
 
 func draw_log() -> void:
 	var lines: Array = []
@@ -326,7 +350,7 @@ func draw_log() -> void:
 		y += 1
 	if screen == "target":
 		term.fill(0, MAP_H, MAP_W, 1)
-		term.text(0, MAP_H, "%s  [move: dir keys, Tab: next, Enter: confirm, Esc: cancel]  %s" % [target_label, describe(cursor.x, cursor.y)], "ffff60", MAP_W)
+		term.text(0, MAP_H, "%s  [dir keys: move, Shift: far, Tab: next foe, Enter: confirm, Esc: cancel]  %s" % [target_label, describe(cursor.x, cursor.y)], "ffff60", MAP_W)
 	elif screen == "dir":
 		term.fill(0, MAP_H, MAP_W, 1)
 		term.text(0, MAP_H, target_label + "  [choose a direction, Esc: cancel]", "ffff60", MAP_W)
@@ -450,12 +474,17 @@ func draw_menu() -> void:
 	y = int(lay["top"])
 	var ki: int = 0
 	m["keymap"] = {}
+	m["rows"] = {}
+	m["span"] = Vector2i(x0, x0 + wd)
 	for e: Dictionary in pages[int(m["page"])]:
 		var selectable: bool = e.has("f")
 		var tx: int = x0
 		if selectable and ki < MENU_KEYS.length():
 			var key: String = MENU_KEYS[ki]
 			(m["keymap"] as Dictionary)[key] = e
+			(m["rows"] as Dictionary)[y] = key
+			if e.has("d"):
+				(m["rows"] as Dictionary)[y + 1] = key
 			term.text(x0, y, key + ")", "e0c040")
 			tx = x0 + 3
 			ki += 1
@@ -537,11 +566,14 @@ func draw_talk(m: Dictionary) -> void:
 		y += 1
 	y += 1
 	m["keymap"] = {}
+	m["rows"] = {}
+	m["span"] = Vector2i(x0, x0 + TALK_W)
 	var shown: Array = []
 	for i: int in count:
 		var e: Dictionary = picks[from + i]
 		var key: String = TALK_KEYS[i]
 		(m["keymap"] as Dictionary)[key] = e
+		(m["rows"] as Dictionary)[y] = key
 		shown.append(key)
 		var row_back: Color = Term.col("26263a") if i == int(m["sel"]) else back
 		if i == int(m["sel"]):
@@ -606,62 +638,74 @@ func show_page(draw_fn: Callable) -> void:
 	queue_redraw()
 
 # ================================================================= input
+const SHIFTABLE: Array[String] = ["Up", "Down", "Left", "Right", "PageUp", "PageDown", "Home", "End"]
+
 func key_name(ev: InputEventKey) -> String:
 	var kc: int = ev.keycode
+	var named: String = ""
 	match kc:
-		KEY_ESCAPE: return "Escape"
-		KEY_ENTER, KEY_KP_ENTER: return "Enter"
-		KEY_TAB: return "Tab"
-		KEY_UP: return "Up"
-		KEY_DOWN: return "Down"
-		KEY_LEFT: return "Left"
-		KEY_RIGHT: return "Right"
-		KEY_PAGEUP: return "PageUp"
-		KEY_PAGEDOWN: return "PageDown"
-		KEY_HOME: return "Home"
-		KEY_END: return "End"
-		KEY_BACKSPACE: return "Backspace"
-		KEY_SPACE: return "Space"
+		KEY_ESCAPE: named = "Escape"
+		KEY_ENTER, KEY_KP_ENTER: named = "Enter"
+		KEY_TAB: named = "Tab"
+		KEY_UP: named = "Up"
+		KEY_DOWN: named = "Down"
+		KEY_LEFT: named = "Left"
+		KEY_RIGHT: named = "Right"
+		KEY_PAGEUP: named = "PageUp"
+		KEY_PAGEDOWN: named = "PageDown"
+		KEY_HOME: named = "Home"
+		KEY_END: named = "End"
+		KEY_BACKSPACE: named = "Backspace"
+		KEY_SPACE: named = "Space"
+		KEY_KP_PERIOD: named = "."
 	if kc >= KEY_KP_0 and kc <= KEY_KP_9:
-		return "KP %d" % (kc - KEY_KP_0)
+		named = "KP %d" % (kc - KEY_KP_0)
+	if named != "":
+		if ev.shift_pressed and (named in SHIFTABLE or named.begins_with("KP ")):
+			return "Shift+" + named
+		return named
+	if ev.ctrl_pressed and kc >= KEY_A and kc <= KEY_Z:
+		return "Ctrl+" + char(kc + 32)
 	if ev.unicode >= 33 and ev.unicode < 127:
 		return char(ev.unicode)
 	return ""
 
+## Screen cell under a window position.
+func _cell_at(pos: Vector2) -> Vector2i:
+	var mp: Vector2 = (pos - origin) / cell
+	return Vector2i(int(floor(mp.x)), int(floor(mp.y)))
+
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseMotion and g != null and (screen == "play" or screen == "target"):
-		var mp: Vector2 = ((ev as InputEventMouseMotion).position - origin) / cell
-		var c: Vector2i = cam()
-		var h := Vector2i(int(mp.x) + c.x, int(mp.y) + c.y)
-		if mp.x < 0 or mp.y < 0 or mp.x >= MAP_W or mp.y >= MAP_H:
-			h = Vector2i(-1, -1)
-		if h != hover:
-			hover = h
-			if screen == "target" and h.x >= 0:
-				cursor = h
-			queue_redraw()
+	if ev is InputEventMouseMotion:
+		mouse_moved(_cell_at((ev as InputEventMouseMotion).position))
 		return
-	if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and g != null and hover.x >= 0:
-		if screen == "target":
-			cursor = hover
-			_target_confirm()
-		elif screen == "play":
-			var d := Vector2i(signi(hover.x - g.player.x), signi(hover.y - g.player.y))
-			if d != Vector2i.ZERO:
-				do_move(d)
+	if ev is InputEventMouseButton:
+		var mb := ev as InputEventMouseButton
+		if mb.pressed:
+			if not auto.is_empty():
+				stop_auto()
+				return
+			fx_frames.clear()
+			mouse_pressed(_cell_at(mb.position), mb.button_index)
 		return
 	if not (ev is InputEventKey) or not (ev as InputEventKey).pressed:
 		return
 	var key: String = key_name(ev as InputEventKey)
 	if key == "":
 		return
+	if not auto.is_empty():
+		stop_auto()
+		return
 	fx_frames.clear()
+	key_pressed(key)
+
+func key_pressed(key: String) -> void:
 	match screen:
 		"menu": menu_input(key)
 		"page":
 			screen = "play" if menus.is_empty() else "menu"
 			queue_redraw()
-		"prompt": prompt_input(key, ev as InputEventKey)
+		"prompt": prompt_input(key)
 		"chargen": chargen_input(key)
 		"dead":
 			if key == "Enter" or key == "Escape":
@@ -678,7 +722,96 @@ func _unhandled_input(ev: InputEvent) -> void:
 			queue_redraw()
 		"play": play_input(key)
 
-func prompt_input(key: String, _ev: InputEventKey) -> void:
+# ---------------------------------------------------------------- mouse
+func _map_cell(c: Vector2i) -> Vector2i:
+	if g == null or c.x < 0 or c.y < 0 or c.x >= MAP_W or c.y >= MAP_H:
+		return Vector2i(-1, -1)
+	var v: Vector2i = c + cam()
+	return v if g.map.inb(v.x, v.y) else Vector2i(-1, -1)
+
+func mouse_moved(c: Vector2i) -> void:
+	if screen == "menu" and not menus.is_empty():
+		var m: Dictionary = menus[menus.size() - 1]
+		var rows: Dictionary = m.get("rows", {})
+		if m["style"] == "talk" and rows.has(c.y) and (m.get("shown", []) as Array).has(rows[c.y]):
+			var at: int = (m["shown"] as Array).find(rows[c.y])
+			if at != int(m["sel"]):
+				m["sel"] = at
+				queue_redraw()
+		return
+	if g == null or (screen != "play" and screen != "target"):
+		return
+	var h: Vector2i = _map_cell(c)
+	if h != hover:
+		hover = h
+		if screen == "target" and h.x >= 0:
+			cursor = h
+		queue_redraw()
+
+## Left button acts, right button looks or backs out, the wheel turns pages.
+func mouse_pressed(c: Vector2i, button: int) -> void:
+	match screen:
+		"menu":
+			if menus.is_empty():
+				return
+			var m: Dictionary = menus[menus.size() - 1]
+			if button == MOUSE_BUTTON_WHEEL_DOWN:
+				menu_input("PageDown")
+			elif button == MOUSE_BUTTON_WHEEL_UP:
+				menu_input("PageUp")
+			elif button == MOUSE_BUTTON_RIGHT:
+				menu_input("Escape")
+			elif button == MOUSE_BUTTON_LEFT and (m.get("rows", {}) as Dictionary).has(c.y):
+				var span: Vector2i = m.get("span", Vector2i(0, COLS))
+				if c.x >= span.x and c.x < span.y:
+					menu_input(str(m["rows"][c.y]))
+		"page":
+			if button == MOUSE_BUTTON_LEFT or button == MOUSE_BUTTON_RIGHT:
+				key_pressed("Escape")
+		"dead":
+			if button == MOUSE_BUTTON_LEFT:
+				key_pressed("Enter")
+		"target":
+			if button == MOUSE_BUTTON_RIGHT:
+				target_input("Escape")
+			elif button == MOUSE_BUTTON_LEFT and _map_cell(c).x >= 0:
+				cursor = _map_cell(c)
+				_target_confirm()
+		"dir":
+			if button == MOUSE_BUTTON_RIGHT:
+				key_pressed("Escape")
+			elif button == MOUSE_BUTTON_LEFT and _map_cell(c).x >= 0:
+				var d: Vector2i = (_map_cell(c) - Vector2i(g.player.x, g.player.y)).sign()
+				if d != Vector2i.ZERO:
+					screen = "play"
+					dir_cb.call(d)
+					after_action()
+		"play":
+			var at: Vector2i = _map_cell(c)
+			if at.x < 0:
+				return
+			if button == MOUSE_BUTTON_RIGHT:
+				g.msg(describe(at.x, at.y), "a0a0c0")
+				queue_redraw()
+			elif button == MOUSE_BUTTON_LEFT:
+				click_map(at)
+
+## Clicking the map: your own tile uses what is there, any other known tile is
+## walked to. Clicking someone walks up and bumps them (attack or talk).
+func click_map(at: Vector2i) -> void:
+	var here := Vector2i(g.player.x, g.player.y)
+	if at == here:
+		if not g.map.feature_at(at.x, at.y).is_empty():
+			g.act_interact()
+		elif not g.map.items_at(at.x, at.y).is_empty():
+			pickup_menu()
+		else:
+			g.act_wait()
+		after_action()
+		return
+	travel_to(at)
+
+func prompt_input(key: String) -> void:
 	if key == "Enter":
 		var cb: Callable = prompt["cb"]
 		screen = prompt["prev"]
@@ -698,13 +831,58 @@ func play_input(key: String) -> void:
 	if DIRV.has(act):
 		do_move(DIRV[act])
 		return
+	if act.begins_with("go_") and DIRV.has(act.substr(3)):
+		start_auto({"mode": "dir", "dir": DIRV[act.substr(3)]})
+		return
 	match act:
 		"wait": g.act_wait()
+		"explore":
+			if danger():
+				g.msg("You cannot explore with enemies in view.", "ff8060")
+			else:
+				start_auto({"mode": "explore", "path": []})
+				return
+		"travel":
+			start_target("Travel to", func(x: int, y: int) -> void: travel_to(Vector2i(x, y)))
+			cursor = Vector2i(g.player.x, g.player.y)
+			return
+		"stairs":
+			if not g.map.feature_at(g.player.x, g.player.y).is_empty():
+				g.act_interact()
+			else:
+				var route: Array[Vector2i] = g.map.find_path(g.player.x, g.player.y, GameMap.GOAL_STAIRS)
+				if route.is_empty():
+					g.msg("You know of no way out of here.")
+				else:
+					start_auto({"mode": "path", "path": route})
+					return
 		"pickup": pickup_menu()
 		"inventory": inventory_menu()
+		"drop": item_pick("Drop what?", "You are carrying nothing.", func(_it: Item) -> bool: return true,
+			func(it: Item) -> void: g.act_drop(it))
+		"wield": item_pick("Wield what?", "You have nothing else to wield.", func(it: Item) -> bool:
+			return it.type() in ["weapon", "ammo"] and not g.player.is_equipped(it), func(it: Item) -> void: g.act_equip(it))
+		"wear": item_pick("Wear what?", "You have nothing else to wear.", func(it: Item) -> bool:
+			return it.slot() != "" and not it.type() in ["weapon", "ammo"] and not g.player.is_equipped(it),
+			func(it: Item) -> void: g.act_equip(it))
+		"take_off": item_pick("Take off what?", "You have nothing equipped.", func(it: Item) -> bool:
+			return g.player.is_equipped(it), func(it: Item) -> void: g.act_equip(it))
+		"quaff": item_pick("Drink what?", "You have nothing to drink.", func(it: Item) -> bool: return it.type() == "potion",
+			func(it: Item) -> void: g.act_use(it))
+		"read": item_pick("Read what?", "You have nothing to read.", func(it: Item) -> bool: return it.type() in ["scroll", "book"],
+			func(it: Item) -> void: g.act_use(it))
+		"eat": item_pick("Eat what?", "You have nothing to eat.", func(it: Item) -> bool: return it.type() == "ingredient",
+			func(it: Item) -> void: g.act_use(it))
+		"apply": item_pick("Use what?", "You have nothing to use.", func(it: Item) -> bool:
+			return it.type() in ["tool", "apparatus", "soulgem"] or _invokable(it), func(it: Item) -> void:
+				if _invokable(it):
+					cast_item(it)
+				else:
+					g.act_use(it))
 		"character": show_page(draw_character)
 		"magic": magic_menu()
 		"fire": start_fire()
+		"autofight": autofight()
 		"run": g.act_toggle_run()
 		"sneak": g.act_toggle_sneak()
 		"rest": rest_menu()
@@ -730,19 +908,189 @@ func play_input(key: String) -> void:
 		"help": show_page(draw_help)
 		"map": show_page(draw_world_map)
 		"effects": show_page(draw_effects)
+		"messages": show_page(draw_messages)
+		"game_menu":
+			game_menu()
+			return
 		"recast":
 			if last_spell != "" and g.player.spells.has(last_spell):
 				begin_cast(last_spell)
+			else:
+				g.msg("You have not cast anything yet.")
 		"save_quit":
-			SaveGame.save(g)
-			g = null
-			title_menu()
+			save_quit()
 			return
 	after_action()
+
+func save_quit() -> void:
+	SaveGame.save(g)
+	g = null
+	title_menu()
+
+func game_menu() -> void:
+	open_menu("Roguewind", [
+		{"t": "Return to the game", "f": func() -> void: close_menu()},
+		{"t": "Keys and help", "f": func() -> void: show_page(draw_help)},
+		{"t": "Message history", "f": func() -> void: show_page(draw_messages)},
+		{"t": "Save and quit", "f": func() -> void: save_quit()}], {"overlay": true})
 
 func do_move(d: Vector2i) -> void:
 	g.act_move(d.x, d.y)
 	after_action()
+
+func _invokable(it: Item) -> bool:
+	return not it.ench.is_empty() and str(it.ench.get("mode", "")) == "use" and g.player.is_equipped(it)
+
+## A one-step item command (drop, wield, quaff...): list what fits, act on the pick.
+func item_pick(title: String, none: String, fits: Callable, act: Callable) -> void:
+	var es: Array = []
+	for it: Item in g.player.inv:
+		if not fits.call(it):
+			continue
+		var e: Dictionary = item_line(it)
+		e["f"] = func() -> void:
+			close_all_menus()
+			act.call(it)
+			after_action()
+		es.append(e)
+	if es.is_empty():
+		g.msg(none)
+		return
+	open_menu(title, es, {"footer": "i opens the full inventory."})
+
+# ---------------------------------------------------------------- journeys
+func danger() -> bool:
+	return not visible_targets().is_empty()
+
+func start_auto(a: Dictionary) -> void:
+	auto = a
+	auto["steps"] = 0
+	auto["stuck"] = 0
+	auto["map"] = g.map.id
+	auto_time = 0.0
+	_auto_step()
+
+func stop_auto() -> void:
+	auto = {}
+	queue_redraw()
+
+## Walk to a known tile. With enemies in view this takes a single step.
+func travel_to(at: Vector2i) -> void:
+	if not g.map.inb(at.x, at.y) or g.map.explored[g.map.idx(at.x, at.y)] == 0:
+		g.msg("You have not seen that place.")
+		queue_redraw()
+		return
+	var route: Array[Vector2i] = g.map.find_path(g.player.x, g.player.y, g.map.idx(at.x, at.y))
+	if route.is_empty():
+		g.msg("You know of no way there.")
+		queue_redraw()
+		return
+	start_auto({"mode": "path", "path": route})
+
+## Tab: strike the nearest enemy in view, shoot it with a bow in hand, or close in.
+func autofight() -> void:
+	var ts: Array = visible_targets()
+	if ts.is_empty():
+		g.msg("No enemy is in view.")
+		return
+	var t: Actor = ts[0]
+	var p: Actor = g.player
+	var d := Vector2i(t.x - p.x, t.y - p.y)
+	if maxi(absi(d.x), absi(d.y)) <= 1:
+		g.act_move(d.x, d.y)
+	elif p.weapon() != null and p.weapon().d.get("ranged", false):
+		if Combat.shoot(g, p, t.x, t.y):
+			g.run()
+	else:
+		var route: Array[Vector2i] = g.map.find_path(p.x, p.y, g.map.idx(t.x, t.y))
+		if route.is_empty():
+			g.msg("You cannot reach the %s." % t.name)
+		else:
+			g.act_move(route[0].x - p.x, route[0].y - p.y)
+
+## Which of the two tiles beside the line of travel are open; a change means a
+## junction or a doorway, where a run should stop.
+func _side_sig(d: Vector2i) -> int:
+	if d.x != 0 and d.y != 0:
+		return 0
+	var px: int = g.player.x
+	var py: int = g.player.y
+	return (1 if g.map.walkable(px + d.y, py + d.x) else 0) + (2 if g.map.walkable(px - d.y, py - d.x) else 0)
+
+## One step of the journey in progress. Stops for enemies, harm, obstacles,
+## anything that opens a menu, and (when running in a line) things underfoot.
+func _auto_step() -> void:
+	if auto.is_empty():
+		return
+	if g == null or screen != "play" or g.map.id != str(auto["map"]) or int(auto["steps"]) > 400:
+		stop_auto()
+		return
+	var p: Actor = g.player
+	var mode: String = auto["mode"]
+	var first: bool = int(auto["steps"]) == 0
+	var d: Vector2i
+	if mode == "dir":
+		d = auto["dir"]
+		var nx: int = p.x + d.x
+		var ny: int = p.y + d.y
+		if not first and (not g.map.walkable(nx, ny) or g.map.actor_at(nx, ny) != null):
+			stop_auto()
+			return
+	else:
+		var route: Array = auto["path"]
+		if route.is_empty() and mode == "explore":
+			route = g.map.find_path(p.x, p.y, GameMap.GOAL_FRONTIER)
+			auto["path"] = route
+			if route.is_empty():
+				g.msg("There is nothing left to explore here.")
+				stop_auto()
+				return
+		if route.is_empty():
+			stop_auto()
+			return
+		var nxt: Vector2i = route[0]
+		d = nxt - Vector2i(p.x, p.y)
+		if maxi(absi(d.x), absi(d.y)) != 1:
+			stop_auto()
+			return
+		var other: Actor = g.map.actor_at(nxt.x, nxt.y)
+		if other != null and other.side != "ally" and not (mode == "path" and route.size() == 1):
+			if first:
+				g.msg("%s is in your way." % other.name)
+			stop_auto()
+			return
+	var before := Vector2i(p.x, p.y)
+	var hp: float = p.hp
+	g.act_move(d.x, d.y)
+	after_action()
+	if auto.is_empty():
+		return
+	auto["steps"] = int(auto["steps"]) + 1
+	if g == null or g.game_over or screen != "play" or g.map.id != str(auto["map"]) or p.hp < hp or danger():
+		stop_auto()
+		return
+	if Vector2i(p.x, p.y) == before:
+		auto["stuck"] = int(auto["stuck"]) + 1
+		if mode == "dir" or int(auto["stuck"]) >= 2:
+			stop_auto()
+		return
+	auto["stuck"] = 0
+	if mode == "dir":
+		var sig: int = _side_sig(d)
+		if not g.map.items_at(p.x, p.y).is_empty() or not g.map.feature_at(p.x, p.y).is_empty() \
+				or (auto.has("sig") and sig != int(auto["sig"])):
+			stop_auto()
+			return
+		auto["sig"] = sig
+	else:
+		(auto["path"] as Array).pop_front()
+		if (auto["path"] as Array).is_empty() and mode == "path":
+			stop_auto()
+
+## Finish the journey in progress at once (used by the headless tests).
+func auto_finish() -> void:
+	while not auto.is_empty():
+		_auto_step()
 
 ## Called after anything that may have advanced the simulation.
 func after_action() -> void:
@@ -836,12 +1184,20 @@ func target_input(key: String) -> void:
 				if (ts[i] as Actor).x == cursor.x and (ts[i] as Actor).y == cursor.y:
 					idx = (i + 1) % ts.size()
 			cursor = Vector2i((ts[idx] as Actor).x, (ts[idx] as Actor).y)
-	elif key == "Enter" or key == "f" or key == "Space":
+	elif key == "Enter" or key == "f" or key == "Space" or key == ".":
 		_target_confirm()
 		return
-	elif keys.has(key) and DIRV.has(keys[key]):
-		var c: Vector2i = cursor + (DIRV[keys[key]] as Vector2i)
-		if g.map.inb(c.x, c.y):
+	elif keys.has(key):
+		var act: String = keys[key]
+		var far: bool = act.begins_with("go_")
+		if far:
+			act = act.substr(3)
+		if DIRV.has(act):
+			var c: Vector2i = cursor
+			for i: int in (8 if far else 1):
+				var c2: Vector2i = c + (DIRV[act] as Vector2i)
+				if g.map.inb(c2.x, c2.y):
+					c = c2
 			cursor = c
 	queue_redraw()
 
@@ -1910,34 +2266,93 @@ func draw_world_map() -> void:
 		term.put(int(g.player.x / sx) + 2, int(g.player.y / sy) + 2, "@", Color.WHITE, Term.col("804000"))
 	term.text(2, ROWS - 1, "[any key] back", "606070")
 
-func draw_help() -> void:
-	var lines: Array = [
-		["MOVEMENT", "arrows, numpad, or h j k l y u b n. Walk into foes to attack, into NPCs to talk, into doors to open."],
-		["r / s", "toggle running / sneaking. Running drains Fatigue and trains Athletics. Sneak attacks on the unaware do 4x damage."],
-		["z or .", "wait one second.     R  rest (heals, restores Magicka, and is when you level up)."],
-		["Tab", "toggle full-power swings and quick jabs (minimum damage, half the time)."],
-		["f", "fire a bow at a target.     m  cast a spell.     Z  recast the last spell."],
-		["v or Space", "jump to a visible tile, over water, lava and foes. Acrobatics sets the reach."],
-		["g or ,", "pick up.     i  inventory (equip, drink, read, drop).     a  alchemy."],
-		["Enter > <", "use stairs, open chests, pray at altars.     C  close an adjacent door."],
-		["p", "pick a pocket (choose direction).     x  look around.     M  region map."],
-		["c", "character sheet.     E  active effects.     J  journal.     Q  save and quit."],
-		["", ""],
-		["HOW YOU GROW", "Skills rise only through use: landing blows, being struck in armour, casting, brewing, picking locks, haggling, persuading."],
-		["", "Ten increases among your major and minor skills earn a level; rest to claim it and raise three attributes."],
-		["", "Attribute multipliers depend on which skills you raised. Trainers and skill books also count."],
-		["FATIGUE", "Low Fatigue makes everything worse: hitting, dodging, casting, bartering, sneaking. At zero you collapse."],
-		["TIME", "Every action costs simulated time. Fast weapons and light loads act more often. Spell durations run in seconds."],
-		["MAGICKA", "Recover it by resting, drinking potions, or praying. The Atronach absorbs spells and gains no Magicka from rest."],
-		["LOCKS", "walk into a locked door or open a locked chest with a lockpick in your pack. Probes disarm traps."],
-		["BINDINGS", "override any key by writing {\"key\": \"action\"} pairs to keys.json in the game's user data folder."]]
-	term.text(2, 1, "HELP", "ffff80")
+func draw_messages() -> void:
+	term.text(2, 1, "MESSAGE HISTORY", "ffff80")
+	var lines: Array = []
+	var i: int = g.log.size() - 1
+	while i >= 0 and lines.size() < ROWS - 5:
+		var wrapped: PackedStringArray = Term.wrap(str(g.log[i][0]), COLS - 4)
+		for j: int in range(wrapped.size() - 1, -1, -1):
+			lines.push_front([wrapped[j], g.log[i][1]])
+		i -= 1
+	while lines.size() > ROWS - 5:
+		lines.pop_front()
 	var y: int = 3
 	for l: Array in lines:
-		term.text(2, y, str(l[0]), "e0c040")
-		for w: String in Term.wrap(str(l[1]), COLS - 20):
-			term.text(16, y, w, "c0c0c0")
+		term.text(2, y, str(l[0]), str(l[1]), COLS - 4)
+		y += 1
+	term.text(2, ROWS - 1, "[any key] back", "606070")
+
+const HELP_LEFT: Array = [
+	["MOVING", ""],
+	["numpad  arrows", "move; walk into foes to attack,"],
+	["h j k l y u b n", "people to talk, doors to open"],
+	["Shift + direction", "keep going until something turns up"],
+	["0", "explore unseen ground"],
+	["G  or  _", "travel to a place you pick"],
+	["<  >", "use stairs, or walk to the nearest"],
+	["5  or  .", "wait a moment"],
+	["o  or  Enter", "open or use what is underfoot"],
+	["c", "close a door beside you"],
+	["v", "jump (Acrobatics)"],
+	["s", "sneak on or off"],
+	["D", "run on or off (drains Fatigue)"],
+	["R", "rest, and claim a level"],
+	["", ""],
+	["MOUSE", ""],
+	["left click", "walk there; click a foe or person"],
+	["", "to go up and attack or talk"],
+	["click yourself", "use, pick up, or wait"],
+	["right click", "look at a tile; back out of menus"],
+	["wheel", "turn menu pages"]]
+const HELP_RIGHT: Array = [
+	["FIGHTING AND MAGIC", ""],
+	["Tab", "attack or approach the nearest foe"],
+	["f", "fire a bow"],
+	["z  or  m", "cast a spell or use a power"],
+	["Z", "cast the last spell again"],
+	["'", "full swings or quick jabs"],
+	["p", "pick a pocket"],
+	["", ""],
+	["ITEMS", ""],
+	["i", "inventory"],
+	["g  or  ,", "pick up"],
+	["d", "drop"],
+	["w  W  T", "wield, wear, take off"],
+	["q  r  e", "drink, read, eat"],
+	["a", "use a tool or an enchanted item"],
+	["A", "alchemy"],
+	["", ""],
+	["INFORMATION", ""],
+	["x", "look around"],
+	["X  or  M", "region map"],
+	["@  or  C", "character sheet"],
+	["E", "active effects"],
+	["Q", "journal"],
+	["P", "message history"],
+	["Esc", "game menu"],
+	["S", "save and quit"]]
+
+func draw_help() -> void:
+	term.text(2, 1, "KEYS", "ffff80")
+	var col: int = 0
+	for side: Array in [HELP_LEFT, HELP_RIGHT]:
+		var y: int = 3
+		for l: Array in side:
+			if str(l[1]) == "" and str(l[0]) != "":
+				term.text(2 + col, y, str(l[0]), "e0c040")
+			else:
+				term.text(2 + col, y, str(l[0]), "ffffff")
+				term.text(21 + col, y, str(l[1]), "c0c0c0", 35)
 			y += 1
-		if str(l[1]) == "":
-			y += 1
+		col += 56
+	var notes: Array = [
+		"Skills rise only through use. Ten rises among major and minor skills earn a level; rest to claim it.",
+		"Low Fatigue makes everything worse. Every action costs time; fast weapons and light loads act more often.",
+		"Any key can be changed by writing {\"key\": \"action\"} pairs to keys.json in the game's user data folder."]
+	var ny: int = ROWS - 7
+	for n: String in notes:
+		for wl: String in Term.wrap(n, COLS - 4):
+			term.text(2, ny, wl, "8080a0")
+			ny += 1
 	term.text(2, ROWS - 1, "[any key] back", "606070")

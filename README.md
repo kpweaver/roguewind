@@ -23,6 +23,29 @@ Requires Godot 4.6 or later.
 godot --path .
 ```
 
+## Controls
+
+Press `?` in game for the full table. Any key can be rebound through
+`keys.json` in the game's user data folder.
+
+| Keys | Action |
+| --- | --- |
+| numpad, arrows, `h j k l y u b n` | move, attack, talk, open doors |
+| Shift + direction | keep going that way |
+| `0` | explore |
+| `G` / `_` | travel to a chosen tile |
+| `<` `>` | use stairs, or walk to the nearest known |
+| `5` / `.` | wait |
+| `o` / Enter, `c` | use what is underfoot, close a door |
+| `Tab`, `f`, `z`, `Z` | attack nearest foe, fire, cast, recast |
+| `i`, `g`, `d`, `w`, `W`, `T`, `q`, `r`, `e`, `a` | inventory, pick up, drop, wield, wear, take off, drink, read, eat, use |
+| `s`, `D`, `v`, `'`, `p`, `R`, `A` | sneak, run, jump, attack style, pick a pocket, rest, alchemy |
+| `x`, `X`, `@`, `E`, `Q`, `P` | look, map, character, effects, journal, messages |
+| Esc, `S` | game menu, save and quit |
+
+The mouse is optional: left click walks to a tile (or up to a foe or person),
+right click looks, the wheel turns menu pages, and menu entries can be clicked.
+
 ## Tests
 
 ```bash
