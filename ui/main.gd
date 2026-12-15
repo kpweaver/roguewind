@@ -65,6 +65,8 @@ var cg_field: int = 0
 var cg_preview: Actor
 var auto: Dictionary = {}           # a journey in progress: {mode: path | dir | explore, ...}
 var auto_time: float = 0.0
+var seen_now: int = 0               # game time when the screen was last brought up to date
+var last_cost: int = 0              # ticks the player's last action took
 
 func _ready() -> void:
 	DB.load_pack()
@@ -289,6 +291,13 @@ func draw_sidebar() -> void:
 	term.text(x, y, g.map.area_name(p.x, p.y), "ffff80", w)
 	y += 1
 	term.text(x, y, g.clock() + ("  (night)" if g.is_night() else ""), "a0a0c0", w)
+	y += 1
+	# Time in turns (100 units each) and what the last action cost.
+	term.text(x, y, "Turn %.1f  (+%d)" % [Rules.turns(g.now), last_cost], "a0a0c0", w)
+	y += 1
+	var step: int = Rules.move_ticks(p.move_speed())
+	term.text(x, y, "Move %s  Swing %d  Cast %d" % [str(step) if step < 100 * Rules.TPS else "-",
+		Combat.swing_ticks(p, 0.0 if p.quick_attack else 1.0), Rules.act("aCastSeconds")], "808090", w)
 	y += 2
 	var shown: Dictionary = {}
 	for e: Dictionary in p.effects:
@@ -365,7 +374,8 @@ func describe(x: int, y: int) -> String:
 		if a != null:
 			var s: String = a.name
 			if not a.is_player:
-				s += " (lv %d, %s)" % [a.level, a.side]
+				s += " (lv %d, %s; move %d, swing %d-%d)" % [a.level, a.side, Rules.move_ticks(a.move_speed()),
+					Combat.swing_ticks(a, 0.0), Combat.swing_ticks(a, 1.0)]
 				var w: Item = a.weapon()
 				if w != null:
 					s += ", wielding " + w.name()
@@ -1096,6 +1106,11 @@ func auto_finish() -> void:
 func after_action() -> void:
 	if g == null:
 		return
+	if g.now < seen_now:
+		seen_now = g.now
+	elif g.now > seen_now:
+		last_cost = g.now - seen_now
+		seen_now = g.now
 	collect_fx()
 	if g.game_over:
 		show_death()
@@ -1299,6 +1314,8 @@ func continue_game() -> void:
 		return
 	SaveGame.delete()
 	g = loaded
+	seen_now = g.now
+	last_cost = 0
 	close_all_menus()
 	after_action()
 
@@ -1579,6 +1596,8 @@ func pick_multi(title: String, ids: Array, names: Dictionary, count: int, done: 
 	open_menu(title, rebuild.call()["entries"], {"rebuild": rebuild})
 
 func start_game() -> void:
+	seen_now = 0
+	last_cost = 0
 	cg_open = false
 	var seed_v: int = int(Time.get_unix_time_from_system()) ^ (randi() << 8)
 	g = Game.new_game(seed_v, build)
@@ -1592,7 +1611,7 @@ func item_line(it: Item) -> Dictionary:
 	var extra: String = ""
 	match it.type():
 		"weapon":
-			extra = "%s  spd %.2f" % [Rules.SKILLS[it.d["skill"]]["name"], float(it.d["speed"])]
+			extra = "%s  swing %d" % [Rules.SKILLS[it.d["skill"]]["name"], Rules.attack_ticks(float(it.d["speed"]), 1.0)]
 			var best: int = maxi(int(it.d["chop"][1]), maxi(int(it.d["slash"][1]), int(it.d["thrust"][1])))
 			extra += "  dmg to %d  %d%%" % [best, int(it.cond_ratio() * 100)]
 		"armor":
@@ -2348,7 +2367,8 @@ func draw_help() -> void:
 		col += 56
 	var notes: Array = [
 		"Skills rise only through use. Ten rises among major and minor skills earn a level; rest to claim it.",
-		"Low Fatigue makes everything worse. Every action costs time; fast weapons and light loads act more often.",
+		"Low Fatigue makes everything worse. A turn is 100 units of time; the sidebar shows what a step, a swing and a spell cost you.",
+		"Everyone acts when their own time comes up, so a 40-unit dagger strikes five times while a 100-unit warhammer strikes twice.",
 		"Any key can be changed by writing {\"key\": \"action\"} pairs to keys.json in the game's user data folder."]
 	var ny: int = ROWS - 7
 	for n: String in notes:

@@ -5,6 +5,7 @@ extends RefCounted
 ## touching logic.
 
 const TPS: int = 100  ## simulation ticks per second
+const TURN: int = TPS ## one turn: 100 units of time, the length of a plain action
 const ATTRS: Array[String] = ["str", "int", "wil", "agi", "spd", "end", "per", "luc"]
 const ATTR_NAMES: Dictionary = {"str": "Strength", "int": "Intelligence", "wil": "Willpower", "agi": "Agility",
 	"spd": "Speed", "end": "Endurance", "per": "Personality", "luc": "Luck"}
@@ -40,6 +41,18 @@ static func c(key: String) -> float:
 
 static func secs(seconds: float) -> int:
 	return maxi(1, roundi(seconds * TPS))
+
+## Ticks for a fixed-length action, named by its constant: act("aCastSeconds").
+static func act(key: String) -> int:
+	return secs(c(key))
+
+## A span of ticks measured in turns.
+static func turns(ticks: int) -> float:
+	return float(ticks) / TURN
+
+## Spread a cost evenly over +/- `spread` of itself; `unit` is a roll in 0..1.
+static func vary_ticks(ticks: int, unit: float, spread: float) -> int:
+	return maxi(1, roundi(ticks * (1.0 + spread * (2.0 * clampf(unit, 0.0, 1.0) - 1.0))))
 
 # ---------------------------------------------------------------- derived stats
 static func fatigue_term(fat: float, max_fat: float) -> float:

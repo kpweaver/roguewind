@@ -7,6 +7,9 @@ intentional deviations from the reference ruleset.
 - 100 integer ticks = 1 simulated second. Every action has a tick cost; the actor with the lowest next-action tick moves next (ties: lowest id).
 - A world "pulse" runs once per simulated second: effect durations and damage-over-time, fatigue regeneration, item recharge, perception. Spell durations therefore count seconds of simulated time, not player actions.
 - 1 tile = 128 world units (`aTileUnits`). Move cost = 128 / speed seconds, using the reference walk/run/sneak speed formulas, times a terrain multiplier (Bitter Coast swamp 1.5, shallows 2). Diagonal steps cost the same as orthogonal ones (roguelike convention).
+- A turn is 100 ticks (`Rules.TURN`). There is no per-round budget: each actor runs on its own clock, so a 40-tick dagger and a 100-tick warhammer interleave in time order. `TURN_SYSTEM.md` has the full model and cost tables.
+- Creatures and NPCs vary each step by plus or minus `fMoveTimeVariance` (10%); the player's costs are exact.
+- A creature that notices the player acts within `aReactionSeconds` (one turn) whatever idle pause it was in.
 - Game clock runs at the reference timescale (30 game seconds per simulated second). Resting advances whole hours.
 - Only the current map is simulated; other maps are frozen until you return.
 

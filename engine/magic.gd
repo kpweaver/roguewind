@@ -33,7 +33,7 @@ static func cast(g: Game, a: Actor, spell_id: String, tx: int, ty: int) -> bool:
 		if a.is_player:
 			g.msg("You do not have enough magicka to cast %s." % sp["name"], "8080ff")
 		return false
-	g.spend(a, Rules.secs(Rules.c("aCastSeconds")))
+	g.spend(a, Rules.act("aCastSeconds"))
 	if a.has_eff("invisibility"):
 		a.remove_effects_named("invisibility")
 	if is_power:

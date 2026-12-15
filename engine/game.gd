@@ -303,6 +303,8 @@ func _perception() -> void:
 		a.last_seen = Vector2i(player.x, player.y)
 		if not a.aware:
 			a.aware = true
+			# Whatever it was idling at, it reacts within the reaction time.
+			a.next_tick = mini(a.next_tick, now + Rules.act("aReactionSeconds"))
 			if a.side == "hostile" and map.is_visible(a.x, a.y):
 				msg("%s notices you!" % The(a), "ff8060")
 	player.detected = noticed

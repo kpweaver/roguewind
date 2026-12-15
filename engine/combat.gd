@@ -22,6 +22,10 @@ static func profile(a: Actor) -> Dictionary:
 		"speed": float(w.d["speed"]), "weight": w.weight(), "weapon": w, "hand": false,
 		"reach": float(w.d.get("reach", 1.0)), "ranged": w.d.get("ranged", false)}
 
+## Ticks one of the actor's swings (or shots) takes at the given charge.
+static func swing_ticks(a: Actor, charge: float) -> int:
+	return Rules.attack_ticks(profile(a)["speed"], charge)
+
 static func reach_tiles(a: Actor) -> int:
 	var w: Item = a.weapon()
 	if w != null and not w.d.get("ranged", false) and float(w.d.get("reach", 1.0)) >= 1.5:
@@ -174,7 +178,7 @@ static func _resolve(g: Game, att: Actor, def: Actor, p: Dictionary, charge: flo
 	if def.dead:
 		return true
 	if Rules.knockdown(pre_armor, def.attr("agi"), def.fterm(), g.rng.roll100()):
-		def.knocked_until = g.now + Rules.secs(1.5)
+		def.knocked_until = g.now + Rules.act("aKnockdownSeconds")
 		def.next_tick = maxi(def.next_tick, def.knocked_until)
 		g.pmsg(def, "%s %s knocked down!" % [g.The(def), "are" if def.is_player else "is"], "ffff60")
 	# on-strike enchantment / natural venom / disease

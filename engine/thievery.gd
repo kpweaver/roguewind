@@ -13,13 +13,13 @@ static func open_secured(g: Game, f: Dictionary, what: String) -> bool:
 			var sp: Dictionary = DB.spells[f["trap"]]
 			f["trap"] = ""
 			Magic.apply_effects(g, null, p, sp["effects"], sp["name"])
-			g.spend(p, Rules.secs(1.0))
+			g.spend(p, Rules.act("aTrapSprungSeconds"))
 			return false
 		var sp2: Dictionary = DB.spells[f["trap"]]
 		var x: float = Rules.disarm_chance(p.skill("security"), p.attr("agi"), p.attr("luc"), float(probe.d["quality"]),
 			p.fterm(), float(sp2["cost"]))
 		_use_tool(g, probe)
-		g.spend(p, Rules.secs(2.0))
+		g.spend(p, Rules.act("aDisarmSeconds"))
 		if g.rng.roll100() <= int(x):
 			f["trap"] = ""
 			g.msg("You disarm the trap on the %s." % what, "80ff80")
@@ -39,7 +39,7 @@ static func open_secured(g: Game, f: Dictionary, what: String) -> bool:
 			g.msg("This lock (level %d) is beyond your skill." % lock)
 			return false
 		_use_tool(g, pick)
-		g.spend(p, Rules.secs(2.0))
+		g.spend(p, Rules.act("aLockpickSeconds"))
 		if g.rng.roll100() <= int(x2):
 			f["lock"] = 0
 			g.msg("You pick the lock on the %s." % what, "80ff80")
@@ -58,7 +58,7 @@ static func _use_tool(g: Game, tool: Item) -> void:
 ## Attempt to lift one item (or some gold) from a neutral NPC.
 static func pickpocket(g: Game, victim: Actor) -> void:
 	var p: Actor = g.player
-	g.spend(p, Rules.secs(2.0))
+	g.spend(p, Rules.act("aPickpocketSeconds"))
 	var options: Array = []
 	for it: Item in victim.inv:
 		if not victim.is_equipped(it):

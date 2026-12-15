@@ -79,6 +79,7 @@ func test_formulas() -> void:
 	check(Rules.attack_ticks(1.0, 1.0) == 100 and Rules.attack_ticks(2.0, 1.0) == 50 and Rules.attack_ticks(1.0, 0.0) == 50, "attack ticks")
 
 func test_scheduler() -> void:
+	_time_checks()
 	var s := Scheduler.new()
 	s.add("fast", 0)
 	s.add("slow", 0)
@@ -832,3 +833,53 @@ func test_determinism() -> void:
 		var s: String = "%d|%d|%d|%d|%d" % [g.now, g.player.x, g.player.y, int(g.player.hp * 100), g.rng.roll100()]
 		sig.append(s)
 	check(sig[0] == sig[1], "same seed and inputs give identical results (%s vs %s)" % [sig[0], sig[1]])
+
+## Swings an actor lands on a helpless target in `span` ticks of game time.
+func _swings_in(g: Game, weapon_speed: float, span: int) -> int:
+	var p: Actor = g.player
+	var wid: String = ""
+	for id: String in DB.items:
+		var d: Dictionary = DB.items[id]
+		if str(d.get("type", "")) == "weapon" and not d.get("ranged", false) and is_equal_approx(float(d["speed"]), weapon_speed):
+			wid = id
+			break
+	if wid == "":
+		return -1
+	var w: Item = Item.make(wid)
+	p.add_item(w)
+	p.equip_item(w)
+	p.quick_attack = false
+	var m := GameMap.new()
+	m.setup(5, 3, GameMap.T.FLOOR)
+	m.id = "time_test"
+	g.map = m
+	p.x = 1
+	p.y = 1
+	p.next_tick = g.now
+	var dummy: Actor = g.spawn(str(DB.creatures.keys()[0]), m, 2, 1)
+	m.actors = [p, dummy]
+	dummy.side = "hostile"
+	var end: int = g.now + span
+	var n: int = 0
+	while g.now < end and not g.game_over:
+		dummy.hp = 100000.0
+		dummy.dead = false
+		dummy.knocked_until = end + 100000
+		p.fp = p.max_fp()
+		p.hp = p.max_hp()
+		g.act_move(1, 0)
+		n += 1
+	return n
+
+func _time_checks() -> void:
+	check(Rules.TURN == 100 and Rules.secs(1.0) == Rules.TURN, "a turn is 100 units, one simulated second")
+	near(Rules.turns(250), 2.5, "ticks convert to turns")
+	check(Rules.attack_ticks(2.5, 1.0) == 40 and Rules.attack_ticks(1.0, 1.0) == 100, "a speed 2.5 weapon swings in 40 units, speed 1.0 in 100")
+	check(Rules.attack_ticks(1.0, 0.0) == 50, "a quick jab takes half a full swing")
+	check(Rules.vary_ticks(100, 0.0, 0.1) == 90 and Rules.vary_ticks(100, 1.0, 0.1) == 110 and Rules.vary_ticks(100, 0.5, 0.1) == 100,
+		"cost spread stays within its bounds")
+	check(Rules.vary_ticks(1, 0.0, 0.5) >= 1, "a varied cost never reaches zero")
+	check(Rules.act("aCastSeconds") == Rules.secs(Rules.c("aCastSeconds")), "named action costs come from the constants")
+	var fast: int = _swings_in(Game.new_game(21, build()), 2.5, 1000)
+	var slow: int = _swings_in(Game.new_game(21, build()), 1.0, 1000)
+	check(fast == 25 and slow == 10, "in ten turns a 40-unit weapon swings 25 times and a 100-unit weapon 10 (%d, %d)" % [fast, slow])

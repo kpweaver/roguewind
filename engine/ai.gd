@@ -123,14 +123,16 @@ static func _move(g: Game, a: Actor, nx: int, ny: int) -> bool:
 		if int(f.get("lock", 0)) > 0:
 			return false
 		g.map.set_t(nx, ny, GameMap.T.DOOR_OPEN)
-		g.spend(a, Rules.secs(0.5))
+		g.spend(a, Rules.act("aDoorSeconds"))
 		return true
 	if not g.map.walkable(nx, ny) or g.map.actor_at(nx, ny) != null:
 		return false
 	a.facing = Vector2i(signi(nx - a.x), signi(ny - a.y))
 	a.x = nx
 	a.y = ny
-	g.spend(a, int(Rules.move_ticks(a.move_speed()) * g.map.cost_mult(nx, ny)))
+	# A little spread in each step keeps two movers from falling into a fixed rhythm.
+	g.spend(a, Rules.vary_ticks(int(Rules.move_ticks(a.move_speed()) * g.map.cost_mult(nx, ny)), g.rng.unit(),
+		Rules.c("fMoveTimeVariance")))
 	return true
 
 ## Follow the distance field toward the player (or their last known position).

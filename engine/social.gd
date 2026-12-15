@@ -126,7 +126,7 @@ static func persuade(g: Game, npc: Actor, mode: String) -> void:
 	var roll: int = g.rng.roll100()
 	var success: bool = roll <= int(target)
 	var change: int = Rules.persuasion_change(target, roll)
-	g.spend(p, Rules.secs(3.0))
+	g.spend(p, Rules.act("aPersuadeSeconds"))
 	if bribe > 0:
 		p.gold -= bribe
 		npc.gold += bribe
