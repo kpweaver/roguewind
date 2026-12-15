@@ -281,7 +281,7 @@ func draw_sidebar() -> void:
 	modes.append("Run" if p.running else "Walk")
 	if p.sneaking:
 		modes = ["Sneak:" + ("SEEN" if p.detected else "hidden")]
-	modes.append("Quick" if p.quick_attack else "Power")
+	modes.append(Rules.SWINGS[p.swing].capitalize())
 	if p.pending_levels > 0:
 		modes.append("LEVEL UP: rest")
 	term.text(x, y, " ".join(modes), "ffff60" if p.pending_levels > 0 else ("80c0ff" if p.sneaking else "a0a0a0"), w)
@@ -297,7 +297,7 @@ func draw_sidebar() -> void:
 	y += 1
 	var step: int = Rules.move_ticks(p.move_speed())
 	term.text(x, y, "Move %s  Swing %d  Cast %d" % [str(step) if step < 100 * Rules.TPS else "-",
-		Combat.swing_ticks(p, 0.0 if p.quick_attack else 1.0), Rules.act("aCastSeconds")], "808090", w)
+		Combat.swing_ticks(p, Rules.swing_charge(p.swing)), Rules.act("aCastSeconds")], "808090", w)
 	y += 2
 	var shown: Dictionary = {}
 	for e: Dictionary in p.effects:
@@ -911,8 +911,9 @@ func play_input(key: String) -> void:
 					g.run()
 			screen = "dir"
 		"attack_mode":
-			g.player.quick_attack = not g.player.quick_attack
-			g.msg("Attack style: %s." % ("quick jabs (minimum damage, half the time)" if g.player.quick_attack else "full power swings"))
+			g.player.swing = (g.player.swing + 2) % 3
+			g.msg("Attack style: %s (%d units a swing)." % [["quick jabs for the least damage", "normal swings for middling damage",
+				"full swings for the most damage"][g.player.swing], Combat.swing_ticks(g.player, Rules.swing_charge(g.player.swing))])
 		"journal": journal_menu()
 		"alchemy": alchemy_menu()
 		"help": show_page(draw_help)
@@ -1008,9 +1009,13 @@ func autofight() -> void:
 	var d := Vector2i(t.x - p.x, t.y - p.y)
 	if maxi(absi(d.x), absi(d.y)) <= 1:
 		g.act_move(d.x, d.y)
-	elif p.weapon() != null and p.weapon().d.get("ranged", false):
+	elif p.weapon() != null and p.weapon().d.get("ranged", false) and maxi(absi(d.x), absi(d.y)) <= Combat.shot_range(p):
 		if Combat.shoot(g, p, t.x, t.y):
 			g.run()
+	elif maxi(absi(d.x), absi(d.y)) <= Combat.reach_tiles(p):
+		p.facing = Vector2i(signi(d.x), signi(d.y))
+		Combat.melee(g, p, t)
+		g.run()
 	else:
 		var route: Array[Vector2i] = g.map.find_path(p.x, p.y, g.map.idx(t.x, t.y))
 		if route.is_empty():
@@ -1229,9 +1234,17 @@ func start_fire() -> void:
 	if w == null or not w.d.get("ranged", false):
 		g.msg("You have no bow in hand.")
 		return
-	start_target("Fire at", func(x: int, y: int) -> void:
-		if Combat.shoot(g, g.player, x, y):
+	var reach: int = Combat.shot_range(g.player)
+	start_target("Fire at (range %d)" % reach, func(x: int, y: int) -> void:
+		if _in_range(x, y, reach) and Combat.shoot(g, g.player, x, y):
 			g.run())
+
+## False, with a message, when a tile is farther than `reach` tiles away.
+func _in_range(x: int, y: int, reach: int) -> bool:
+	if maxi(absi(x - g.player.x), absi(y - g.player.y)) <= reach:
+		return true
+	g.msg("That is out of range (%d tiles)." % reach, "ff8060")
+	return false
 
 func start_jump() -> void:
 	var reach: int = g.jump_range()
@@ -1259,8 +1272,9 @@ func begin_cast(sid: String) -> void:
 				g.run()
 		screen = "dir"
 	else:
-		start_target("Cast " + str(sp["name"]), func(x: int, y: int) -> void:
-			if Magic.cast(g, g.player, sid, x, y):
+		var reach: int = Magic.range_tiles(sp["effects"])
+		start_target("Cast %s (range %d)" % [sp["name"], reach], func(x: int, y: int) -> void:
+			if _in_range(x, y, reach) and Magic.cast(g, g.player, sid, x, y):
 				g.run())
 	queue_redraw()
 
@@ -1295,7 +1309,10 @@ func cast_item(it: Item) -> void:
 		dir_cb = func(d: Vector2i) -> void: do_it.call(g.player.x + d.x, g.player.y + d.y)
 		screen = "dir"
 	else:
-		start_target("Use " + label, do_it)
+		var reach: int = Magic.range_tiles(effs)
+		start_target("Use %s (range %d)" % [label, reach], func(x: int, y: int) -> void:
+			if _in_range(x, y, reach):
+				do_it.call(x, y))
 
 # ================================================================= title / character creation
 func title_menu() -> void:
@@ -1612,6 +1629,10 @@ func item_line(it: Item) -> Dictionary:
 	match it.type():
 		"weapon":
 			extra = "%s  swing %d" % [Rules.SKILLS[it.d["skill"]]["name"], Rules.attack_ticks(float(it.d["speed"]), 1.0)]
+			if it.d.get("ranged", false):
+				extra += "  range %d" % (int(it.d["range"]) if it.d.has("range") else Rules.bow_range(float((it.d["chop"] as Array)[1])))
+			elif Rules.reach_tiles(float(it.d.get("reach", 1.0))) >= 2:
+				extra += "  reach 2"
 			var best: int = maxi(int(it.d["chop"][1]), maxi(int(it.d["slash"][1]), int(it.d["thrust"][1])))
 			extra += "  dmg to %d  %d%%" % [best, int(it.cond_ratio() * 100)]
 		"armor":
@@ -2330,7 +2351,7 @@ const HELP_RIGHT: Array = [
 	["f", "fire a bow"],
 	["z  or  m", "cast a spell or use a power"],
 	["Z", "cast the last spell again"],
-	["'", "full swings or quick jabs"],
+	["'", "swing: full, normal, quick"],
 	["p", "pick a pocket"],
 	["", ""],
 	["ITEMS", ""],

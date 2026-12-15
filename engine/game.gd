@@ -244,6 +244,7 @@ func _next_actor() -> Actor:
 
 func spend(a: Actor, ticks: int) -> void:
 	a.next_tick = now + maxi(1, ticks)
+	a.staggered = 0
 
 ## Once per simulated second: effects, regeneration, perception.
 func _pulse() -> void:
@@ -324,8 +325,7 @@ func act_move(dx: int, dy: int) -> void:
 	var ny: int = player.y + dy
 	player.facing = Vector2i(dx, dy)
 	var other: Actor = map.actor_at(nx, ny)
-	if other == null and player.weapon() != null and float(player.weapon().d.get("reach", 1.0)) >= 1.5 \
-			and not player.weapon().d.get("ranged", false):
+	if other == null and Combat.reach_tiles(player) >= 2:
 		var far: Actor = map.actor_at(nx + dx, ny + dy)
 		if far != null and far.side == "hostile" and map.walkable(nx, ny):
 			other = far

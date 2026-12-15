@@ -32,7 +32,9 @@ All costs come from `rules/constants.json`; the formulas are in `engine/rules.gd
 | Action | Cost in units | Source |
 | --- | --- | --- |
 | Full swing or shot | `100 * aAttackBaseSeconds / weapon speed` | `Rules.attack_ticks` |
+| Normal swing | three quarters of a full swing, middle of the damage range (`aNormalAttackCharge`) | `Rules.attack_ticks` |
 | Quick jab | `aQuickAttackFraction` (half) of a full swing, minimum damage | `Rules.attack_ticks` |
+| Being hit | a blow that draws blood costs the victim `aStaggerSeconds` (20), at most `aStaggerMaxSeconds` (50) between its own actions | `Rules.stagger_ticks` |
 | Step | `aTileUnits * 100 / movement speed`, times the terrain multiplier | `Rules.move_ticks` |
 | Cast a spell | 150 (`aCastSeconds`) | `Rules.act` |
 | Use an item | 100 (`aUseItemSeconds`) | |
@@ -73,8 +75,9 @@ and 40 at 60.
 - Weapon Speed scales how long a swing takes and nothing else does: not the
   Speed attribute, not skill, not encumbrance, not fatigue.
 - How hard a blow lands depends on how long it is wound up. The player picks
-  between a full swing (maximum of the damage range, full time) and a quick jab
-  (minimum, half the time). Other actors wind up a random amount each swing, so
+  between a full swing (maximum of the damage range, full time), a normal swing
+  (the middle, three quarters of the time) and a quick jab (minimum, half the
+  time), cycled with `'`. Other actors wind up a random amount each swing, so
   their swings take between half and all of the full time.
 - The Speed attribute, Athletics and the load carried set movement speed through
   the reference walk and run formulas.
@@ -84,6 +87,26 @@ and 40 at 60.
 The length of a speed 1.0 swing (`aAttackBaseSeconds`, one second) and of a cast
 (`aCastSeconds`, 1.5 seconds) are our own figures. Morrowind's come from its
 animations and I have not measured them.
+
+## Stagger, reach and range
+
+- **Stagger.** A weapon blow that does health damage and does not knock the
+  victim down pushes the victim's next action back 20 units. The total is capped
+  at 50 units between two of the victim's own actions, so nobody is locked in
+  place: against a 100-unit attacker a dagger landing most of its blows slows
+  the attacker to roughly one action per 135 to 150 units. It applies to the
+  player in the same way. Morrowind plays a recovery animation on every such
+  hit; the lengths here are ours.
+- **Reach.** A melee weapon with reach 1.5 or more (spears, the halberd, the
+  staff) strikes two tiles away: walk toward an enemy with one empty tile
+  between, or use Tab. Other actors with such weapons do the same.
+- **Range.** A bow carries `7 + 0.2 * its top damage` tiles (short bow 9, long
+  bow 11, the best 12). A ranged spell flies `6 + 0.5 * sqrt(power)` tiles,
+  where power is the sum of average magnitude times duration over its ranged
+  effects; both are held between 6 and 12 tiles. Shots and spells stop at the
+  end of their range, the targeting prompt shows it and refuses farther tiles,
+  and other actors only shoot or cast inside it. A pack can override the rule
+  with `range` on a weapon or `tiles` on an effect entry.
 
 ## What the player sees
 
@@ -142,8 +165,7 @@ not.
    everyone else goes. That lets a dagger land two or three blows before any
    reply and needs a rule for the half-swing left over. I recommend keeping the
    timeline.
-2. **How many swing strengths.** Two today (quick, full). A middle setting is
-   cheap to add. Most wide-range weapons do almost nothing on a quick jab
+2. **How many swing strengths.** Settled: three (quick, normal, full). Most wide-range weapons do almost nothing on a quick jab
    (claymore 1 damage), as in the source.
 3. **The base swing time.** At one second a dagger is 40 units and a hammer
    100. Lengthening it makes every fight slower and movement relatively faster.

@@ -35,7 +35,7 @@ static func take_turn(g: Game, a: Actor) -> void:
 		for it: Item in a.inv:
 			if it.type() == "ammo":
 				has_ammo = true
-		if has_ammo and los and d > 1 and d <= 10:
+		if has_ammo and los and d > 1 and d <= Combat.shot_range(a):
 			a.facing = Vector2i(signi(target.x - a.x), signi(target.y - a.y))
 			Combat.shoot(g, a, target.x, target.y)
 			return
@@ -98,7 +98,7 @@ static func _try_cast(g: Game, a: Actor, target: Actor, d: int) -> bool:
 	var need: String = Magic.spell_needs_target(sp["effects"])
 	if need == "touch" and d > 1:
 		return false
-	if need == "target" and d > 12:
+	if need == "target" and d > Magic.range_tiles(sp["effects"]):
 		return false
 	if need == "self":
 		var first: String = sp["effects"][0]["eff"]

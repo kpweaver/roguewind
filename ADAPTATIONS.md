@@ -14,7 +14,10 @@ intentional deviations from the reference ruleset.
 - Only the current map is simulated; other maps are frozen until you return.
 
 ## Combat
-- Attack wind-up: the reference damage is `min + (max-min) * charge`. The player chooses between **power** swings (charge 1.0, full swing time) and **quick** jabs (charge 0, half the time). NPCs use a random charge with proportional time. Swing time = 1.0 s / weapon speed (`aAttackBaseSeconds`).
+- Attack wind-up: the reference damage is `min + (max-min) * charge`. The player chooses one of three swing strengths with `'`: **full** (charge 1.0, full swing time), **normal** (charge `aNormalAttackCharge` 0.5, three quarters of the time) and **quick** (charge 0, `aQuickAttackFraction` of the time). Other actors hold a random charge each swing.
+- Hit recovery: a weapon blow that does health damage and does not knock its victim down costs the victim `aStaggerSeconds` (0.2 s) of time, to at most `aStaggerMaxSeconds` (0.5 s) between two of the victim's own actions. The reference plays a recovery animation instead; the lengths here are our own.
+- Reach: a melee weapon whose reach is `fReachTwoTiles` (1.5) or more strikes two tiles away, so spears and staves out-reach other weapons. In the reference every melee reach is under a tile and a half at this scale.
+- Range: the reference has no fixed limit on shots and spells. Here a bow carries `aBowRangeBase + aBowRangePerDamage * its top damage` tiles and a ranged spell `aSpellRangeBase + aSpellRangePowerMult * sqrt(sum of average magnitude * duration)` tiles, both held between `aRangeMinTiles` and `aRangeMaxTiles` (6 to 12). A weapon's `range` or an effect's `tiles` in the pack overrides the rule.
 - Attack type (chop/slash/thrust) is always the weapon's best (the reference "always use best attack" option).
 - Reach >= 1.5 (spears, staves, halberds) strikes two tiles away.
 - Block uses the reference formula with the stationary bonus always applied; facing angle is ignored.

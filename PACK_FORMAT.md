@@ -62,7 +62,9 @@ Skill display names live in `rules/skills.json` (`name`).
 **Spawn specs** are a creature id, or `"npc:<npc id>"` for an NPC.
 
 **Effect entries** appear in spells, potions, ingredients, scrolls, enchantments,
-abilities, on-hit effects and diseases:
+abilities, on-hit effects and diseases. An entry with `"range": "target"` may add
+`"tiles"` to fix how far it flies; otherwise the range is worked out from its
+strength:
 
 ```json
 {"eff": "fire_damage", "min": 4, "max": 14, "dur": 1, "range": "touch", "area": 0, "arg": ""}
@@ -139,7 +141,7 @@ item: `glyph` (one character), `color`, `ench_cap` (enchanting capacity),
 
 | `type` | Extra fields |
 |---|---|
-| `weapon` | `skill`; `chop`, `slash`, `thrust` as `[min, max]`; `speed`; `reach`; `health` (durability). Optional `two_handed`, `ranged` (bows), `bound` (conjured, vanishes). |
+| `weapon` | `skill`; `chop`, `slash`, `thrust` as `[min, max]`; `speed`; `reach`; `health` (durability). Optional `two_handed`, `ranged` (bows), `bound` (conjured, vanishes), `range` (tiles a bow carries; otherwise worked out from its damage). A `reach` of 1.5 or more strikes two tiles away. |
 | `ammo` | `dmg` as `[min, max]`. |
 | `armor` | `slot`: `cuirass` `helm` `pauldrons` `greaves` `boots` `gauntlets` `shield`; `ar` (armour rating); `health`. Weight decides light/medium/heavy. |
 | `clothing` | `slot`: `robe` `ring` `amulet`. |

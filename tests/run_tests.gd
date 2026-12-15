@@ -883,3 +883,71 @@ func _time_checks() -> void:
 	var fast: int = _swings_in(Game.new_game(21, build()), 2.5, 1000)
 	var slow: int = _swings_in(Game.new_game(21, build()), 1.0, 1000)
 	check(fast == 25 and slow == 10, "in ten turns a 40-unit weapon swings 25 times and a 100-unit weapon 10 (%d, %d)" % [fast, slow])
+	_swing_checks()
+
+func _swing_checks() -> void:
+	# three swing strengths
+	check(Rules.SWINGS.size() == 3 and is_equal_approx(Rules.swing_charge(0), 0.0) and is_equal_approx(Rules.swing_charge(2), 1.0),
+		"quick, normal and full swings run from no charge to full charge")
+	check(Rules.attack_ticks(1.0, Rules.swing_charge(1)) == 75, "a normal swing takes three quarters of a full one")
+	near(Rules.weapon_damage(2.0, 10.0, Rules.swing_charge(1)), 6.0, "a normal swing does the middle of the damage range")
+	var a := Actor.new()
+	check(a.swing == 2 and not a.quick_attack, "swings are full by default")
+	a.quick_attack = true
+	check(a.swing == 0, "the old quick flag selects the quick swing")
+	# stagger
+	check(Rules.stagger_ticks(0) == 20 and Rules.stagger_ticks(40) == 10 and Rules.stagger_ticks(50) == 0 and Rules.stagger_ticks(90) == 0,
+		"a blow costs its victim 20 units, to 50 at most between its actions")
+	var g: Game = Game.new_game(33, build())
+	var p: Actor = g.player
+	var m := GameMap.new()
+	m.setup(24, 3, GameMap.T.FLOOR)
+	m.id = "swing_test"
+	g.map = m
+	p.x = 1
+	p.y = 1
+	var dummy: Actor = g.spawn(str(DB.creatures.keys()[0]), m, 2, 1)
+	m.actors = [p, dummy]
+	dummy.side = "hostile"
+	var staggered: bool = false
+	var capped: bool = true
+	for i: int in 60:
+		dummy.hp = 100000.0
+		dummy.dead = false
+		dummy.knocked_until = -1
+		p.fp = p.max_fp()
+		var before: int = dummy.next_tick
+		var had: int = dummy.staggered
+		Combat.melee(g, p, dummy)
+		if dummy.staggered > had:
+			staggered = true
+			if dummy.next_tick - maxi(before, g.now) != dummy.staggered - had:
+				capped = false
+		if dummy.staggered > Rules.act("aStaggerMaxSeconds"):
+			capped = false
+	check(staggered, "a blow that draws blood delays its victim")
+	check(capped, "the delay matches the stagger and stays under its cap")
+	g.spend(dummy, 100)
+	check(dummy.staggered == 0, "acting clears the stagger count")
+	# reach and range
+	check(Rules.reach_tiles(1.0) == 1 and Rules.reach_tiles(1.8) == 2, "a long weapon reaches two tiles")
+	check(Rules.bow_range(10.0) == 9 and Rules.bow_range(20.0) == 11 and Rules.bow_range(100.0) == 12, "stronger bows carry farther, to a limit")
+	check(Rules.spell_range(0.0) == 6 and Rules.spell_range(16.0) == 8 and Rules.spell_range(10000.0) == 12, "stronger spells fly farther, to a limit")
+	check(Magic.range_tiles([{"eff": "x", "range": "self"}]) == 0, "a spell with no ranged effect has no range")
+	check(Magic.range_tiles([{"eff": "x", "range": "target", "min": 4, "max": 4, "dur": 4}]) == 8, "a ranged effect's range comes from its strength")
+	check(Magic.range_tiles([{"eff": "x", "range": "target", "min": 4, "max": 4, "dur": 4, "tiles": 10}]) == 10, "an effect may set its own range")
+	var effs: Array = []
+	for sid: String in DB.spells:
+		for e: Dictionary in DB.spells[sid]["effects"]:
+			if str(e.get("range", "")) == "target" and effs.is_empty():
+				effs = [e]
+	if not effs.is_empty():
+		m.actors = [p]
+		g.fx.clear()
+		Magic.deliver(g, p, effs, 22, 1, "test")
+		var reach: int = Magic.range_tiles(effs)
+		var landed: int = -1
+		for f: Dictionary in g.fx:
+			if f["type"] == "bolt":
+				landed = (f["to"] as Vector2i).x - p.x
+		check(landed == reach, "a spell stops at the end of its range (%d of %d)" % [landed, reach])
