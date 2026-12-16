@@ -8,7 +8,7 @@ extends RefCounted
 ## (`Dialogue.check`, `Dialogue.run`); the commands that change the world are
 ## implemented here.
 
-const EVENTS: Array[String] = ["start", "kill", "pickup", "use", "inspect", "activate", "enter", "journal", "talk", "attacked", "timer", "tick"]
+const EVENTS: Array[String] = ["start", "kill", "pickup", "use", "activate", "enter", "journal", "talk", "attacked", "timer", "tick"]
 const MAX_DEPTH: int = 8
 static var _depth: int = 0
 
@@ -127,7 +127,7 @@ static func place(g: Game, where: Variant, subject: Actor = null) -> Array:
 		if arr.size() < 3:
 			return []
 		var mid: String = str(arr[0])
-		if not g.maps.has(mid) and mid != WorldGen.UPPER_MAP and not DB.dungeons.has(mid.split(":")[0]):
+		if not g.maps.has(mid) and not DB.dungeons.has(mid.split(":")[0]):
 			return []
 		return [g.get_map(mid), Vector2i(int(arr[1]), int(arr[2]))]
 	var w: String = str(where)

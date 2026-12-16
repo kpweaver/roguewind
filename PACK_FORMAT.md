@@ -244,7 +244,7 @@ legacy overworld uses the coordinates in `towns.json` directly.
 | `anchor` | Optional town-relative `[x, y]` for roads on the legacy overworld. |
 | `patches` | Optional terrain rectangles with town-relative `x`, `y`, `w`, `h`, `terrain`, and an optional area `name`. |
 | `encounters` | Optional town-relative `[x, y, creature_id]` positions. |
-| `fixtures` | Optional town-relative `[x, y, glyph, name]` furnishings. A fifth value gives the fixture an ID for an `inspect` script. |
+| `fixtures` | Optional town-relative `[x, y, glyph, name]` furnishings. |
 | `buildings` | List of buildings (below). |
 | `outdoor` | NPC ids placed at random in the streets. Repeat an id for several copies. |
 | `posts` | Optional list of `{npc, at}` entries for NPCs with assigned outdoor positions relative to the town corner. |
@@ -273,11 +273,11 @@ command targeting its event id.
 
 This optional file adds names and jobs to NPCs that use the pack's simulation
 profiles. Each `residents` entry gives an NPC `id`, `name`, `job`, `town`, and
-`profile`. The `source` record id is used by the content audit. A profile can
-refer to a base NPC definition or to an entry in `profiles`. A profile can
-provide its own stats or take a `base`
-NPC and adjusts available services. Place every roster id once in its town or an
-authored floor. Jobs appear in the conversation header.
+`profile`. The content audit uses the `source` record id. The profile can
+reference an NPC definition or an entry in `profiles`. Profile entries can
+define their own stats or inherit a `base` profile and override its fields.
+Place every roster id once in its town or an authored floor. Jobs appear in
+the conversation header.
 
 Layouts can map old NPC ids to replacement roster ids in `legacy_residents`.
 When loading an older `roster_version`, the game updates those actors and
@@ -299,9 +299,7 @@ Use `floor` and `at` relative to another authored floor to link two interiors.
 Every link connects adjacent elevations and has a return stair. Floors save
 their residents, doors, exploration, and items as independent maps.
 
-The optional `fixtures` list uses floor-local coordinates. A floor with
-`legacy_origin` also has an absolute placement for earlier saves whose
-building stairs share coordinates on `overworld:upper`.
+The optional `fixtures` list uses floor-local coordinates.
 
 ## region.json
 
@@ -349,9 +347,7 @@ place its buildings. `upgrade: true` installs a new settlement layout in a
 chunk saved before its buildings were added. Town sites can use `ground`
 patches as below, with `deep` and `bridge` also available. `west_shore` extends
 a patch to the western edge and spans the full interior height of the chunk.
-A town with `roster_additions` can add only those actors to older populated
-chunks when its roster version changes. The full roster is used for new
-chunks. A district with `map_marker: false` participates in travel and discovery
+A district with `map_marker: false` participates in travel and discovery
 without adding a gold world-map cell. `rebuild_before_roster` refreshes the
 layout in saves older than that roster revision. `relocate_npcs` moves saved
 actors to the specified district layout ids.
@@ -563,7 +559,6 @@ Rules that react to events outside conversation. A list, checked in file order:
 | `enter` | The player enters a map, named area or town. | Start of the map id, map name or area name, or a town id. |
 | `journal` | A journal stage is written for the first time. | Quest id. |
 | `talk` | The player opens a conversation. | NPC id. |
-| `inspect` | The player presses Enter while standing on a fixture with an ID. | Fixture id. |
 | `attacked` | The player or an ally attacks an actor. | Creature or NPC id. |
 | `timer` | A named timer runs out. | Timer name. |
 | `tick` | Once per simulated second, while enabled. | - |

@@ -119,19 +119,14 @@ def main() -> int:
             for value in row.get(key, []):
                 require(value, spell_ids, f"npc {row['id']}.{key}")
     feature_events: set[str] = set()
-    fixture_ids: set[str] = set()
 
     def check_fixtures(fixtures: list, width: int, height: int, where: str) -> None:
         for fixture in fixtures:
-            if len(fixture) not in (4, 5) or len(fixture[2]) != 1:
-                errors.append(f"{where}: expected [x, y, glyph, name] with an optional ID")
+            if len(fixture) != 4 or len(fixture[2]) != 1:
+                errors.append(f"{where}: expected [x, y, glyph, name]")
                 continue
             if not (0 <= fixture[0] < width and 0 <= fixture[1] < height):
                 errors.append(f"{where}: fixture outside its layout")
-            if len(fixture) == 5:
-                if fixture[4] in fixture_ids:
-                    errors.append(f"{where}: duplicate fixture id {fixture[4]!r}")
-                fixture_ids.add(fixture[4])
 
     towns = {row["id"]: row for row in read("towns.json")}
     placements: dict[str, list[str]] = {town: [] for town in towns}
@@ -229,10 +224,6 @@ def main() -> int:
                     if not at_floor(floor, pos) or pos in occupied:
                         errors.append(f"{where}.fixtures: expected an unused floor tile")
                     occupied.add(pos)
-            if "legacy_origin" in floor:
-                x, y = floor["legacy_origin"]
-                if not (0 <= x <= 144 - len(plan[0]) and 0 <= y <= 90 - len(plan)):
-                    errors.append(f"{where}.legacy_origin: expected a floor within the legacy overworld")
             for post in floor.get("posts", []):
                 require(post["npc"], npc_ids, f"{where}.posts")
                 if town in placements:
@@ -366,10 +357,6 @@ def main() -> int:
     town_footprints: set[tuple[int, int]] = set()
     for category, valid in (("towns", town_ids), ("dungeons", dungeon_ids)):
         sites = region[category]
-        if category == "towns":
-            for site_id, site in sites.items():
-                for resident in site.get("roster_additions", []):
-                    require(resident, npc_ids | creature_ids, f"region.towns.{site_id}.roster_additions")
         required = valid if category == "towns" or meta.get("dungeons_open", True) else open_dungeons
         if set(sites) - valid or required - set(sites):
             errors.append(f"region.{category}: every site must have a regional location")
@@ -599,9 +586,9 @@ def main() -> int:
                     require(entry[key], valid, f"{where}.{key}")
             check_conds(entry.get("if", []), where)
             check_results(entry.get("result", []), where)
-    events = {"start", "kill", "pickup", "use", "inspect", "activate", "enter", "journal", "talk", "attacked", "timer", "tick"}
+    events = {"start", "kill", "pickup", "use", "activate", "enter", "journal", "talk", "attacked", "timer", "tick"}
     targets = {"kill": actor_ids, "talk": actor_ids, "attacked": actor_ids, "pickup": item_ids, "use": item_ids,
-               "activate": feature_events, "inspect": fixture_ids,
+               "activate": feature_events,
                "journal": journal_ids}
     for row in scripts:
         where = f"script {row['id']}"

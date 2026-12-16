@@ -1,6 +1,6 @@
 {
   "layout_version": 2,
-  "roster_version": 4,
+  "roster_version": 2,
   "legacy_town_anchors": {"harrowmead": [15, 14], "caldwick": [12, 10]},
   "origin": [-14, -19],
   "tiles": [
@@ -128,8 +128,6 @@
   ],
   "towns": {
     "gulls_rest": {
-      "roster_version": 4,
-      "roster_additions": ["mud_rat", "marsh_hound", "shore_crab", "marsh_hopper"],
       "at": [
         11,
         15

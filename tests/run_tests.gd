@@ -1245,10 +1245,8 @@ func test_seyda_neen_layout() -> void:
 		g.act_interact()
 		check(g.map.id == floor_id and g.now - before == Rules.act("aInteractSeconds"),
 			"ascending to %s spends the named interaction cost" % floor_id)
-		var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
-		g = SaveGame.from_dict(saved)
-		check(g.map.id == floor_id and g.map.feature_at(g.player.x, g.player.y).get("town_floor", false),
-			"%s stair survives saving upstairs" % floor_id)
+		check(g.map.id == floor_id and g.map.feature_at(g.player.x, g.player.y).get("to") == ground_id,
+			"%s has a return stair to the ground floor" % floor_id)
 		g.act_interact()
 		check(g.map.id == ground_id and Vector2i(g.player.x, g.player.y) == stair,
 			"%s returns to the original ground-floor stair" % floor_id)
@@ -1435,38 +1433,6 @@ func test_source_characters() -> void:
 		"the two Addamasartus floors contain exactly the verified NPCs")
 	check(not DB.npcs.has("townsfolk") and not DB.npcs.has("boatmaster") and not DB.npcs.has("coastal_trader"),
 		"settlement profiles are not spawnable NPCs")
-
-	var save: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
-	save["journal"]["reedbank_account"] = 10
-	save["journal_seen"]["reedbank_account:10"] = true
-	save["journal_log"].append({"q": "reedbank_account", "i": 10, "day": 1})
-	save["topics"]["reedbank_case"] = true
-	save["script_state"]["reedbank_examine_body"] = {"done": true}
-	save["log"].append(["A customs badge reads Maren Varro.", "ffffff"])
-	var ground: Dictionary = save["maps"][g.map.id]
-	var pos: int = 0
-	while ground["features"].has(str(pos)):
-		pos += 1
-	ground["features"][str(pos)] = {"type": "fixture", "id": "reedbank_body"}
-	var previous: Dictionary = ground["actors"][0].duplicate(true)
-	previous["def_id"] = "reedbank_clerk"
-	previous["name"] = "Tavia Cato"
-	ground["actors"].append(previous)
-	var old_item: Dictionary = Item.make("bread").to_dict()
-	old_item["id"] = "reedbank_counterfoil"
-	save["player"]["inv"].push_front(old_item)
-	for slot: String in save["player"]["equip"]:
-		save["player"]["equip"][slot] += 1
-	var weapon: String = g.player.weapon().id()
-	var restored: Game = SaveGame.from_dict(save)
-	check(restored.journal.is_empty() and restored.journal_log.is_empty() and restored.journal_seen.is_empty()
-		and not restored.topics.has("reedbank_case") and restored.script_state.is_empty(),
-		"retired investigation state is removed from existing saves")
-	check(restored.map.feature_at(pos % restored.map.w, pos / restored.map.w).is_empty()
-		and Scripting.find(restored, "reedbank_clerk").is_empty() and restored.log == g.log,
-		"retired clues, characters, and related log messages disappear")
-	check(restored.player.inv.size() == g.player.inv.size() and restored.player.weapon().id() == weapon,
-		"obsolete evidence is discarded without shifting saved equipment")
 
 func test_dialogue() -> void:
 	# Fixture data only: the engine is tested against made-up topics, not the pack's.

@@ -629,7 +629,7 @@ func describe(x: int, y: int) -> String:
 		if int(f.get("lock", 0)) > 0:
 			fs += " (locked %d)" % int(f["lock"])
 		if f["type"] == "dungeon_entrance" or (
-				f["type"] == "stairs" and not f.get("town_floor", false) and not f.get("same_xy", false) and tile == T.DOWN
+				f["type"] == "stairs" and not f.get("town_floor", false) and tile == T.DOWN
 				and not DB.dungeon_is_open(str(f["to"]).get_slice(":", 0))):
 			fs += " (closed)"
 		parts.append(fs)
@@ -2698,7 +2698,7 @@ func draw_world_map() -> void:
 			var at := Vector2i(int(float(dd["x"]) / sx) + 2, int(float(dd["y"]) / sy) + 2)
 			if not world_labels.has(at):
 				_put_world_location(at, dd["name"], ">", "ff8060")
-	if g.map.kind == "overworld":
+	if g.map.id == "overworld":
 		term.put(int(g.player.x / sx) + 2, int(g.player.y / sy) + 2, "@", Color.WHITE, Term.col("804000"))
 	term.text(2, ROWS - 1, "[any key] back", "606070")
 

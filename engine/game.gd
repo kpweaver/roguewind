@@ -151,8 +151,6 @@ func get_map(map_id: String) -> GameMap:
 		if parts[0] == "local":
 			var chunk: Vector2i = WorldGen.local_coords(map_id)
 			maps[map_id] = WorldGen.make_upper_ledge(chunk) if WorldGen.local_elevation(map_id) == 1 else WorldGen.make_local(self, chunk)
-		elif map_id == WorldGen.UPPER_MAP:
-			maps[map_id] = WorldGen.make_upper_overworld(self)
 		elif DB.town_floors.has(map_id):
 			maps[map_id] = WorldGen.make_town_floor(self, DB.town_floors[map_id])
 		else:
@@ -598,9 +596,6 @@ func _arrive(nx: int, ny: int) -> void:
 			"stairs": msg("There is a %s here (%s)." % ["passage", f.get("name", "")], "909090")
 			"chest", "container", "lookout": msg("You see the %s here." % str(f.get("name", f["type"])), "909090")
 			"altar": msg("There is an altar here.", "909090")
-			"fixture":
-				if f.has("id"):
-					msg("You see %s. Press Enter to examine it." % f["name"], "909090")
 
 ## How many tiles away the player can land a jump right now.
 func jump_range() -> int:
@@ -795,14 +790,7 @@ func act_interact() -> void:
 		"stairs":
 			var from_id: String = map.id
 			var to_id: String = f["to"]
-			var from_legacy_stairs: bool = f.get("same_xy", false)
-			var landing := Vector2i(-1, -1)
-			if from_legacy_stairs:
-				landing = get_map(to_id).free_near(player.x, player.y, 1)
-				if landing.x < 0:
-					msg("The stair landing is blocked.")
-					return
-			if not from_legacy_stairs and not f.get("town_floor", false) and map.get_t(player.x, player.y) == T.DOWN \
+			if not f.get("town_floor", false) and map.get_t(player.x, player.y) == T.DOWN \
 					and not DB.dungeon_is_open(to_id.get_slice(":", 0)):
 				msg("%s is closed." % f.get("name", "The entrance"), "d0b580")
 				return
@@ -815,12 +803,10 @@ func act_interact() -> void:
 						break
 				msg("You enter %s." % f["name"])
 			spend(player, Rules.act("aInteractSeconds"))
-			travel(to_id, from_id, landing)
+			travel(to_id, from_id)
 			run()
 		"fixture":
 			msg("You see %s." % f["name"])
-			if f.has("id"):
-				Scripting.fire(self, "inspect", str(f["id"]))
 			spend(player, Rules.act("aInteractSeconds"))
 			run()
 		"chest", "container":

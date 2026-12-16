@@ -351,21 +351,21 @@ static func from_dict(o: Dictionary) -> GameMap:
 	m.visible.resize(m.w * m.h)
 	m.visible.fill(0)
 	for k: String in o["items"]:
-		var stacks: Array[Item] = Item.restore_stacks(o["items"][k])
-		if not stacks.is_empty():
-			m.items[int(k)] = stacks
+		var arr: Array = []
+		for io: Dictionary in o["items"][k]:
+			arr.append(Item.from_dict(io))
+		m.items[int(k)] = arr
 	for k: String in o["features"]:
 		var f: Dictionary = o["features"][k]
-		if DB.is_retired_story_id(str(f.get("id", ""))):
-			continue
 		if f.has("items"):
-			f["items"] = Item.restore_stacks(f["items"])
+			var arr2: Array = []
+			for io: Dictionary in f["items"]:
+				arr2.append(Item.from_dict(io))
+			f["items"] = arr2
 		m.features[int(k)] = f
-	var legacy_aliases: Array = DB.meta.get("legacy_resident_aliases", [])
+	var retired_npcs: Array = DB.meta.get("retired_npcs", [])
 	for ao: Dictionary in o["actors"]:
-		var id: String = ao["def_id"]
-		if id in legacy_aliases or not DB.is_retired_actor(id):
+		if ao["kind"] != "npc" or not retired_npcs.has(ao["def_id"]):
 			m.actors.append(Actor.from_dict(ao))
-	var retired_areas: Array = DB.meta.get("retired_area_names", [])
-	m.labels = o["labels"].filter(func(label: Dictionary) -> bool: return label["name"] not in retired_areas)
+	m.labels = o["labels"]
 	return m

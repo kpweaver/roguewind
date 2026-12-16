@@ -6,7 +6,6 @@ extends RefCounted
 const T := GameMap.T
 const OW_W: int = 144
 const OW_H: int = 90
-const UPPER_MAP: String = "overworld:upper"
 const NATURAL: Array = [T.GRASS, T.TREE, T.SWAMP, T.REEDS, T.ASH, T.ROCK, T.SAND, T.SNOW, T.FIELD]
 const CHUNKS_PER_TILE: int = 3
 const AUTHORING_SIZE := Vector2i(56, 38)
@@ -230,6 +229,7 @@ static func make_local(g: Game, chunk: Vector2i) -> GameMap:
 		_place_landmark(g, m, landmark)
 	if not town.is_empty():
 		_populate_town(g, m, town, {})
+		_populate_town_encounters(g, m, town)
 	var plant_rng := Rng.new(chunk_seed ^ 63247)
 	if DB.has_outdoor_flora:
 		_seed_local_flora(plant_rng, m, chunk, at)
@@ -344,8 +344,12 @@ static func make_town_floor(g: Game, floor_def: Dictionary) -> GameMap:
 	m.name = floor_def["name"]
 	m.kind = "interior"
 	var plan: Array = floor_def["plan"]
+	var terrain: Dictionary = {"#": T.WALL, ".": T.PLANK, "+": T.DOOR, " ": T.VOID}
 	m.setup(plan[0].length(), plan.size(), T.VOID)
-	_stamp_town_floor(m, floor_def, Vector2i.ZERO)
+	for y: int in m.h:
+		for x: int in m.w:
+			m.set_t(x, y, terrain[plan[y][x]])
+	_place_fixtures(m, Vector2i.ZERO, floor_def.get("fixtures", []))
 	ensure_town_stairs(m)
 	var play_rng: Rng = g.rng
 	g.rng = Rng.new(m.id.hash())
@@ -353,43 +357,11 @@ static func make_town_floor(g: Game, floor_def: Dictionary) -> GameMap:
 	g.rng = play_rng
 	return m
 
-static func _stamp_town_floor(m: GameMap, floor_def: Dictionary, origin: Vector2i) -> void:
-	var plan: Array = floor_def["plan"]
-	var terrain: Dictionary = {"#": T.WALL, ".": T.PLANK, "+": T.DOOR, " ": T.VOID}
-	for y: int in plan.size():
-		for x: int in plan[y].length():
-			m.set_t(origin.x + x, origin.y + y, terrain[plan[y][x]])
-	_place_fixtures(m, origin, floor_def.get("fixtures", []))
-
-## Older saves can have same-coordinate stairs in the original overworld.
-static func make_upper_overworld(g: Game) -> GameMap:
-	var m := GameMap.new()
-	m.id = UPPER_MAP
-	m.name = "Upper floors"
-	m.kind = "overworld"
-	m.setup(OW_W, OW_H, T.VOID)
-	var play_rng: Rng = g.rng
-	g.rng = Rng.new(m.id.hash())
-	for floor_def: Dictionary in DB.town_floors.values():
-		if not floor_def.has("legacy_origin"):
-			continue
-		var origin: Vector2i = coords(floor_def["legacy_origin"])
-		_stamp_town_floor(m, floor_def, origin)
-		var plan: Array = floor_def["plan"]
-		m.labels.append({"x": origin.x, "y": origin.y, "w": plan[0].length(), "h": plan.size(),
-			"name": floor_def["name"], "town": floor_def["town"]})
-		var landing: Vector2i = origin + coords(floor_def["landing"])
-		_place_town_stair(m, landing, "overworld", false)
-		m.features[m.idx(landing.x, landing.y)]["same_xy"] = true
-		_populate_town_floor(g, m, floor_def, {}, origin)
-	g.rng = play_rng
-	return m
-
-static func _populate_town_floor(g: Game, m: GameMap, floor_def: Dictionary, existing: Dictionary, origin: Vector2i = Vector2i.ZERO) -> void:
+static func _populate_town_floor(g: Game, m: GameMap, floor_def: Dictionary, existing: Dictionary) -> void:
 	for post: Dictionary in floor_def.get("posts", []):
 		if _has_saved_resident(existing, post["npc"]):
 			continue
-		var pos: Vector2i = origin + coords(post["at"])
+		var pos: Vector2i = coords(post["at"])
 		pos = _resident_spot(m, Rect2i(pos - Vector2i(2, 2), Vector2i(5, 5)), pos, false)
 		if pos.x >= 0:
 			g.spawn("npc:" + str(post["npc"]), m, pos.x, pos.y)
@@ -417,7 +389,8 @@ static func upgrade_town_roster(g: Game, m: GameMap, saved_roster: int) -> void:
 		return
 	var existing: Dictionary = {}
 	for actor: Actor in m.actors:
-		existing[actor.def_id] = int(existing.get(actor.def_id, 0)) + 1
+		if actor.kind == "npc":
+			existing[actor.def_id] = int(existing.get(actor.def_id, 0)) + 1
 	var aliases: Dictionary = layout.get("legacy_residents", {}).duplicate(true)
 	for actor: Actor in m.actors:
 		if actor.kind != "npc":
@@ -436,9 +409,7 @@ static func upgrade_town_roster(g: Game, m: GameMap, saved_roster: int) -> void:
 	var play_rng: Rng = g.rng
 	g.rng = Rng.new(m.id.hash())
 	if m.kind == "local":
-		_stamp_town_patches(m, layout, false)
-		_place_town_fixtures(m, layout)
-		_populate_town(g, m, layout, existing, town_site.get("roster_additions", []))
+		_populate_town(g, m, layout, existing)
 	else:
 		_populate_town_floor(g, m, layout, existing)
 	g.rng = play_rng
@@ -481,7 +452,7 @@ static func ensure_town_stairs(m: GameMap) -> void:
 			continue
 		var link: Dictionary = next["from"]
 		var pos: Vector2i = coords(link["at"])
-		if not link.has("floor"):
+		if m.kind == "local":
 			var room: Dictionary = {}
 			for label: Dictionary in m.labels:
 				if label.get("town") == next["town"] and label["name"] == link["building"]:
@@ -498,8 +469,6 @@ static func ensure_town_stairs(m: GameMap) -> void:
 static func _town_floor_parent(floor_def: Dictionary) -> String:
 	if floor_def["from"].has("floor"):
 		return floor_def["from"]["floor"]
-	if DB.region.is_empty():
-		return "overworld"
 	return local_id(site_chunk(DB.region["towns"][floor_def["town"]]))
 
 static func _place_town_stair(m: GameMap, pos: Vector2i, target: String, up: bool) -> void:
@@ -937,7 +906,7 @@ static func _stamp_town(g: Game, m: GameMap, td: Dictionary, populate: bool = tr
 				var tile: int = paving if ((x * 7 + y * 13) % 5 != 0) else T.GRASS
 				m.set_t(ox + x, oy + y, ground if ground != T.VOID else tile)
 	m.labels.append({"x": ox, "y": oy, "w": tw, "h": th, "name": td["name"], "town": td["id"]})
-	_stamp_town_patches(m, td, true)
+	_stamp_town_patches(m, td)
 	for b: Dictionary in td["buildings"]:
 		var bx: int = ox + int(b["x"])
 		var by: int = oy + int(b["y"])
@@ -961,6 +930,7 @@ static func _stamp_town(g: Game, m: GameMap, td: Dictionary, populate: bool = tr
 	ensure_town_stairs(m)
 	if populate:
 		_populate_town(g, m, td, {})
+		_populate_town_encounters(g, m, td)
 	for c: Dictionary in td.get("containers", []):
 		var cx: int = ox + int(c["x"])
 		var cy: int = oy + int(c["y"])
@@ -979,14 +949,13 @@ static func _stamp_town(g: Game, m: GameMap, td: Dictionary, populate: bool = tr
 			m.features[m.idx(cx, cy)]["glyph"] = c["glyph"]
 	return Vector2i(ox, oy) + coords(td.get("anchor", [tw / 2, th / 2]))
 
-static func _stamp_town_patches(m: GameMap, town: Dictionary, paint: bool) -> void:
+static func _stamp_town_patches(m: GameMap, town: Dictionary) -> void:
 	var origin := Vector2i(int(town["x"]), int(town["y"]))
 	for patch: Dictionary in town.get("patches", []):
 		var area := Rect2i(origin.x + int(patch["x"]), origin.y + int(patch["y"]), int(patch["w"]), int(patch["h"]))
-		if paint:
-			for y: int in range(area.position.y, area.end.y):
-				for x: int in range(area.position.x, area.end.x):
-					m.set_t(x, y, TOWN_TERRAIN[patch["terrain"]])
+		for y: int in range(area.position.y, area.end.y):
+			for x: int in range(area.position.x, area.end.x):
+				m.set_t(x, y, TOWN_TERRAIN[patch["terrain"]])
 		if patch.has("name") and _town_room(m, town["id"], patch["name"]).is_empty():
 			var index: int = m.labels.find(_town_room(m, town["id"], town["name"]))
 			m.labels.insert(index, {"x": area.position.x, "y": area.position.y, "w": area.size.x, "h": area.size.y,
@@ -1005,12 +974,9 @@ static func _place_fixtures(m: GameMap, origin: Vector2i, fixtures: Array) -> vo
 		var at := origin + Vector2i(int(entry[0]), int(entry[1]))
 		if not m.walkable(at.x, at.y) or not m.feature_at(at.x, at.y).is_empty():
 			continue
-		var fixture: Dictionary = {"type": "fixture", "glyph": entry[2], "name": entry[3]}
-		if entry.size() > 4:
-			fixture["id"] = entry[4]
-		m.features[m.idx(at.x, at.y)] = fixture
+		m.features[m.idx(at.x, at.y)] = {"type": "fixture", "glyph": entry[2], "name": entry[3]}
 
-static func _populate_town(g: Game, m: GameMap, td: Dictionary, existing: Dictionary, additions: Array = []) -> void:
+static func _populate_town(g: Game, m: GameMap, td: Dictionary, existing: Dictionary) -> void:
 	var ox: int = int(td["x"])
 	var oy: int = int(td["y"])
 	var tw: int = int(td["w"])
@@ -1029,13 +995,13 @@ static func _populate_town(g: Game, m: GameMap, td: Dictionary, existing: Dictio
 			var pos: Vector2i = room.position + Vector2i(1 + (k * 3) % maxi(1, room.size.x - 2),
 				1 + k % maxi(1, room.size.y - 2))
 			k += 1
-			if not _needs_resident(existing, nid, additions):
+			if _has_saved_resident(existing, nid):
 				continue
 			pos = _resident_spot(m, room, pos, label.is_empty())
 			if pos.x >= 0:
 				g.spawn("npc:" + nid, m, pos.x, pos.y)
 	for placed: Dictionary in td.get("posts", []):
-		if not _needs_resident(existing, placed["npc"], additions):
+		if _has_saved_resident(existing, placed["npc"]):
 			continue
 		var pos: Vector2i = Vector2i(ox, oy) + coords(placed["at"])
 		pos = _resident_spot(m, Rect2i(pos - Vector2i(2, 2), Vector2i(5, 5)), pos, true)
@@ -1043,7 +1009,7 @@ static func _populate_town(g: Game, m: GameMap, td: Dictionary, existing: Dictio
 			var resident: Actor = g.spawn("npc:" + str(placed["npc"]), m, pos.x, pos.y)
 			resident.home = pos
 	for nid: String in td.get("outdoor", []):
-		if not _needs_resident(existing, nid, additions):
+		if _has_saved_resident(existing, nid):
 			continue
 		var pos := Vector2i(-1, -1)
 		for attempt: int in 40:
@@ -1058,10 +1024,10 @@ static func _populate_town(g: Game, m: GameMap, td: Dictionary, existing: Dictio
 			var a2: Actor = g.spawn("npc:" + nid, m, pos.x, pos.y)
 			a2.home = pos
 
-	for entry: Array in td.get("encounters", []):
-		if not _needs_resident(existing, entry[2], additions):
-			continue
-		var preferred := Vector2i(ox + int(entry[0]), oy + int(entry[1]))
+static func _populate_town_encounters(g: Game, m: GameMap, town: Dictionary) -> void:
+	var origin := Vector2i(int(town["x"]), int(town["y"]))
+	for entry: Array in town.get("encounters", []):
+		var preferred: Vector2i = origin + Vector2i(int(entry[0]), int(entry[1]))
 		var pos: Vector2i = _resident_spot(m, Rect2i(preferred - Vector2i.ONE, Vector2i(3, 3)), preferred, false)
 		if pos.x >= 0:
 			g.spawn(str(entry[2]), m, pos.x, pos.y)
@@ -1071,9 +1037,6 @@ static func _town_room(m: GameMap, town: String, name: String) -> Dictionary:
 		if label.get("town") == town and label["name"] == name:
 			return label
 	return {}
-
-static func _needs_resident(existing: Dictionary, id: String, additions: Array) -> bool:
-	return (additions.is_empty() or id in additions) and not _has_saved_resident(existing, id)
 
 static func _has_saved_resident(existing: Dictionary, id: String) -> bool:
 	var count: int = int(existing.get(id, 0))
@@ -1239,7 +1202,7 @@ static func make_dungeon(g: Game, dd: Dictionary, depth: int) -> GameMap:
 		var cp2: Vector2i = _free_spot_near(m, s2, 3)
 		if cp2.x >= 0 and df[m.idx(cp2.x, cp2.y)] < 9999:
 			m.features[m.idx(cp2.x, cp2.y)] = _make_dungeon_container(g, m, dd, cp2, depth)
-	populate_dungeon_residents(g, m, dd)
+	_populate_dungeon_residents(g, m, dd.get("residents", []), df)
 	var table: Array = DB.tables["spawn"][dd["table"]]
 	var count: int = int(dd.get("wildlife_count", 5 + depth * 2 + g.rng.range_i(0, 3)))
 	var tries: int = 0
@@ -1264,15 +1227,9 @@ static func make_dungeon(g: Game, dd: Dictionary, depth: int) -> GameMap:
 				m.add_item(p2.x, p2.y, Item.make(g.rng.pick(DB.tables["flora"]["cave"])))
 	return m
 
-## Populate verified residents on the assigned floor of either a new or a saved layout.
-static func populate_dungeon_residents(g: Game, m: GameMap, dungeon: Dictionary) -> void:
-	var residents: Array = dungeon.get("residents", [])
+static func _populate_dungeon_residents(g: Game, m: GameMap, residents: Array, dist: PackedInt32Array) -> void:
 	if residents.is_empty():
 		return
-	var origin: int = m.tiles.find(T.UP)
-	if origin < 0:
-		return
-	var dist: PackedInt32Array = m.distance_field(origin % m.w, origin / m.w, 9999)
 	var sites: Array[Vector2i] = []
 	for y: int in range(1, m.h - 1):
 		for x: int in range(1, m.w - 1):
@@ -1286,9 +1243,7 @@ static func populate_dungeon_residents(g: Game, m: GameMap, dungeon: Dictionary)
 	g.rng = Rng.new(g.seed_value ^ hash(m.id) ^ 8941)
 	for entry: Array in residents:
 		var id: String = entry[1]
-		if int(entry[0]) != m.depth or sites.is_empty() or g.disabled.has(id) or int(g.kills.get(id, 0)) > 0:
-			continue
-		if m.actors.any(func(actor: Actor) -> bool: return actor.def_id == id):
+		if int(entry[0]) != m.depth or sites.is_empty():
 			continue
 		var pos: Vector2i = g.rng.pick(sites)
 		sites.erase(pos)

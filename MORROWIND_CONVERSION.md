@@ -165,7 +165,7 @@ Steam Guardian (`centurion_Mudan_unique`) is a separate Mudan creature.
 Seyda Neen includes furnished walk-in buildings and a tradehouse loft and
 lighthouse lantern floor connected by stairs. Arrille handles lodging in the
 tradehouse. The Bitter Coast encounter placements use Rat, Nix-Hound,
-Mudcrab, and Scrib records. The older shared upper map still loads.
+Mudcrab, and Scrib records.
 
 Addamasartus places its six recorded inhabitants across two generated
 floors. Mulvisie Othril and Tanisie Verethi are encountered on the first
