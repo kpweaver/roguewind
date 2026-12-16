@@ -136,7 +136,17 @@ func to_dict() -> Dictionary:
 		o["e"] = ench
 	return o
 
+static func restore_stacks(records: Array) -> Array[Item]:
+	var stacks: Array[Item] = []
+	for record: Dictionary in records:
+		var item: Item = from_dict(record)
+		if item != null:
+			stacks.append(item)
+	return stacks
+
 static func from_dict(o: Dictionary) -> Item:
+	if o.get("id", "") in DB.meta.get("retired_items", []):
+		return null
 	var it := Item.new()
 	if o.has("def"):
 		it.d = o["def"]

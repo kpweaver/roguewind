@@ -76,6 +76,8 @@ def audit(index: dict, choices: dict) -> tuple[list[dict], list[str]]:
         choice = choices.get(change_key, {})
         mode = choice.get("mode", "name")
         if mode == "original":
+            if category in {"npcs", "creatures"}:
+                errors.append(f"{change_key}: playable-world actors need a verified source record")
             results.append({"pack": change_key, "name": label, "mode": mode, "reason": choice["reason"], "records": []})
             continue
 
@@ -181,6 +183,21 @@ def audit(index: dict, choices: dict) -> tuple[list[dict], list[str]]:
                                 "mode": "name and job", "records": [
                                     {"type": "NPC_", "id": resident["source"], "name": resident["name"]}]})
 
+    npc_sources = {result["pack"].split("/", 1)[1]: result["records"][0]["id"]
+                   for result in results if result["pack"].startswith("npcs/") and result["records"]}
+    for dungeon in read(PACK / "dungeons.json"):
+        placed = [npc for _, npc in dungeon.get("residents", [])]
+        if dungeon["boss"].startswith("npc:"):
+            placed.append(dungeon["boss"][4:])
+        if not placed:
+            continue
+        site = dungeon["name"]
+        expected = {record["id"] for record in index["records"]["NPC_"]
+                    if record["name"] != "Dead Body" and any(
+                        cell == site or cell.startswith(site + ",") for cell in record.get("cells", []))}
+        actual = {npc_sources.get(npc) for npc in placed}
+        if not actual.issubset(expected) or len(placed) != len(actual):
+            errors.append(f"dungeons/{dungeon['id']}: fixed NPC placements must be unique and source-backed")
     errors.extend(f"{key}: mapping has no pack entry" for key in sorted(choices.keys() - visited))
     errors.extend(f"classes: missing playable ESM class {key!r}" for key in sorted(playable_classes - mapped_classes))
     return results, errors

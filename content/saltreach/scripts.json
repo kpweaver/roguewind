@@ -6,10 +6,5 @@
  "result": [["msg", "A blue flame flickers beneath the tide gauge. You see a hatch open just above the south shore."], ["reveal", "beacon_cache"], ["journal", "beacon_oil", 20]]},
 {"id": "beacon_lookout_day", "on": "activate", "target": "harbor_watch", "repeat": true, "if": [{"journal": "beacon_oil", "op": "=", "v": 10}, {"world": "night", "op": "=", "v": 0}],
  "result": [["msg", "The south shore is quiet. Hrisskar asked you to watch after dark."]]},
-{"id": "beacon_cache_loot", "on": "pickup", "target": "beacon_oil", "result": [["journal", "beacon_oil", 30]]},
-{"id": "demo_errand_note", "on": "journal", "target": "demo_errand", "stage": 20, "result": [["msg", "(demo script) The trader's answer has been noted. Return to the fisher."]]},
-{"id": "demo_errand_shortcut", "on": "kill", "target": "trader_mirelle", "if": [{"journal": "demo_errand", "op": "<", "v": 100}, {"journal": "demo_errand", "op": ">=", "v": 10}], "result": [["msg", "(demo script) With the trader dead, the fisher's message can never be delivered."]]},
-{"id":"reedbank_examine_body","on":"inspect","target":"reedbank_body","result":[["msg","A customs badge reads Maren Varro. A torn counterfoil is caught in his sleeve."],["give","reedbank_counterfoil",1],["topic","reedbank_case"],["journal","reedbank_account",10]]},
-{"id":"reedbank_suspect_attacked","on":"attacked","target":"reedbank_suspect","result":[["set","reedbank_confrontation_violent",1]]},
-{"id":"reedbank_confessed_suspect_dies","on":"kill","target":"reedbank_suspect","if":[{"journal":"reedbank_account","op":">=","v":40},{"journal":"reedbank_account","op":"<","v":100}],"result":[["journal","reedbank_account",60]]}
+{"id": "beacon_cache_loot", "on": "pickup", "target": "beacon_oil", "result": [["journal", "beacon_oil", 30]]}
 ]

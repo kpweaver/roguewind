@@ -9,7 +9,30 @@
 "table": "cave_wreckers",
 "boss": "npc:wrecker_chief",
 "relic": "smuggled_silk",
-"min_level": 1
+"min_level": 1,
+"residents": [
+[
+1,
+"mulvisie_othril"
+],
+[
+1,
+"tanisie_verethi"
+],
+[
+2,
+"okaw"
+],
+[
+2,
+"banalz"
+],
+[
+2,
+"baadargo"
+]
+],
+"wildlife_count": 2
 },
 {
 "id": "sedge_barrow",
@@ -46,8 +69,56 @@
 "table": "ruin",
 "boss": "kesh_warden",
 "relic": "resonator",
-"fixed_loot": ["resonator"],
-"min_level": 6
+"fixed_loot": [
+"resonator"
+],
+"min_level": 6,
+"residents": [
+[
+1,
+"surus_velvus"
+],
+[
+1,
+"frink_ruuz"
+],
+[
+1,
+"cristus_lync"
+],
+[
+2,
+"bato_veranius"
+],
+[
+2,
+"coirtene_liore"
+],
+[
+2,
+"irbran_kirbatha"
+],
+[
+3,
+"red_livia"
+],
+[
+3,
+"dathman_mochtuis"
+],
+[
+3,
+"lalaine_essagan"
+],
+[
+3,
+"idhdean_tailas"
+],
+[
+3,
+"boss_crito"
+]
+]
 },
 {
 "id": "wight_barrow",
@@ -72,7 +143,21 @@
 "table": "shrine",
 "boss": "hollow_herald",
 "relic": "hollow_idol",
-"min_level": 9
+"min_level": 9,
+"residents": [
+[
+2,
+"rolfish_gra_dugul"
+],
+[
+2,
+"durgash_gro_rushub"
+],
+[
+3,
+"joncis_dalomax"
+]
+]
 },
 {
 "id": "stonevein_mine",

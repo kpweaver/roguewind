@@ -1,21 +1,5 @@
 {
 "loot": {
-"reed_skitter": [
-[
-"gullwort",
-45,
-1,
-1
-]
-],
-"saltback_beetle": [
-[
-"saltback_shell",
-65,
-1,
-1
-]
-],
 "rat": [
 [
 "rat_tail",
@@ -610,22 +594,6 @@
 [
 "mud_rat",
 0
-],
-[
-"shore_crab",
-0
-],
-[
-"npc:wrecker",
-0
-],
-[
-"npc:wrecker_bow",
-0
-],
-[
-"npc:wrecker_bruiser",
-1
 ]
 ],
 "cave_beasts": [
@@ -698,19 +666,11 @@
 [
 "brass_sentinel",
 1
-],
-[
-"npc:hedge_witch",
-1
 ]
 ],
 "shrine": [
 [
 "ember_imp",
-0
-],
-[
-"npc:hollow_cultist",
 0
 ],
 [

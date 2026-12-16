@@ -172,47 +172,11 @@ func _init() -> void:
 	dump(ui, "jump target")
 	ui.set("screen", "play")
 	g.town_arrival("gulls_rest")
-	if not smoke_reedbank(ui, g):
-		push_error("Could not discover or report the Reedbank death through the game UI")
-		quit(1)
-		return
-	ui.call("close_all_menus")
 	if not check_loot_menu(ui):
 		quit(1)
 		return
 	print("UI SMOKE OK")
 	quit(0)
-
-func smoke_reedbank(ui: Control, g: Game) -> bool:
-	var body_cell: int = -1
-	for k: int in g.map.features:
-		if g.map.features[k].get("id") == "reedbank_body":
-			body_cell = k
-			break
-	if body_cell < 0:
-		return false
-	g.player.x = body_cell % g.map.w
-	g.player.y = body_cell / g.map.w
-	g.update_fov()
-	ui.call("play_input", "Enter")
-	ui.call("journal_menu")
-	dump(ui, "Reedbank journal")
-	var term: Term = ui.get("term")
-	var displayed: String = "".join(term.ch)
-	if not displayed.contains("Day 1  The Reedbank Account") or not displayed.contains("Landing."):
-		return false
-	ui.call("close_all_menus")
-	var clerk: Actor = Scripting.find(g, "reedbank_clerk")[0][1]
-	ui.call("talk_menu", clerk)
-	ui.call("_draw_to_term")
-	var menus: Array = ui.get("menus")
-	var keys: Dictionary = menus.back().get("keymap", {})
-	for key: String in keys:
-		if keys[key]["t"] == "The Reedbank death":
-			ui.call("menu_input", key)
-			dump(ui, "Reedbank report to Customs")
-			return g.journal.get("reedbank_account", 0) == 20
-	return false
 
 func check_loot_menu(ui: Control) -> bool:
 	var game: Game = ui.get("g")

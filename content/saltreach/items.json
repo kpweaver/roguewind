@@ -2681,21 +2681,5 @@
 "value": 1,
 "glyph": "$",
 "color": "ffd700"
-},
-{
-"id": "saltback_shell",
-"name": "Saltback Shell",
-"type": "ingredient",
-"weight": 0.3,
-"value": 5,
-"effects": [{"eff": "resist_fire"}, {"eff": "fortify_fatigue"}]
-},
-{
-"id": "reedbank_counterfoil",
-"name": "Customs Counterfoil",
-"type": "misc",
-"weight": 0.1,
-"value": 0,
-"quest": true
 }
 ]

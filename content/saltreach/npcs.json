@@ -1,127 +1,25 @@
 [
 {
-"id": "wrecker",
-"name": "smuggler",
-"race": "saltborn",
-"cls": "cutpurse",
-"level": 2,
-"glyph": "@",
-"color": "c07050",
-"disp": 40,
-"gold": 30,
-"hostile": true,
-"gear": [
-"iron_dagger",
-"leather_cuirass"
-],
-"loot": "bandit",
-"generic": true
-},
-{
-"id": "wrecker_bow",
-"name": "smuggler archer",
-"race": "saltborn",
-"cls": "marshwarden",
-"level": 3,
-"glyph": "@",
-"color": "c09050",
-"disp": 40,
-"gold": 30,
-"hostile": true,
-"gear": [
-"shortbow",
-"arrow_iron:20",
-"iron_dagger",
-"leather_cuirass"
-],
-"loot": "bandit",
-"generic": true
-},
-{
-"id": "wrecker_bruiser",
-"name": "smuggler enforcer",
-"race": "gravelborn",
-"cls": "reaver",
-"level": 5,
-"glyph": "@",
-"color": "e06040",
-"disp": 40,
-"gold": 30,
-"hostile": true,
-"gear": [
-"iron_battleaxe",
-"ring_cuirass",
-"iron_helm"
-],
-"loot": "bandit",
-"generic": true
-},
-{
-"id": "hedge_witch",
-"name": "rogue mage",
-"race": "varnic",
+"id": "wrecker_chief",
+"name": "Melar Baram",
+"race": "cindermarked",
 "cls": "kilnmage",
-"level": 6,
+"level": 1,
 "glyph": "@",
-"color": "c060e0",
+"color": "ff8060",
 "disp": 40,
-"gold": 30,
+"gold": 0,
+"job": "Battlemage",
 "hostile": true,
+"loot": "mage",
 "gear": [
-"oak_staff",
+"iron_dagger",
 "robe_common"
 ],
 "spells": [
-"cinder_dart",
-"stoneskin",
-"rime_lance"
+"ember_touch"
 ],
-"loot": "mage",
-"generic": true
-},
-{
-"id": "wrecker_chief",
-"name": "Addamasartus Smuggler Chief",
-"race": "gravelborn",
-"cls": "reaver",
-"level": 8,
-"glyph": "@",
-"color": "ff4040",
-"disp": 40,
-"gold": 30,
-"hostile": true,
-"gear": [
-"steel_war_axe",
-"scale_cuirass",
-"iron_helm",
-"ring_shield",
-"ring_greaves"
-],
-"loot": "bandit_chief",
 "boss": true
-},
-{
-"id": "hollow_cultist",
-"name": "Daedra worshipper",
-"race": "cindermarked",
-"cls": "gravespeaker",
-"level": 7,
-"glyph": "@",
-"color": "ff6080",
-"disp": 40,
-"gold": 30,
-"hostile": true,
-"gear": [
-"steel_mace",
-"robe_common",
-"ring_cuirass"
-],
-"spells": [
-"cinder_dart",
-"call_ember_imp"
-],
-"loot": "mage",
-"generic": true
 },
 {
 "id": "warden_hesk",
@@ -144,9 +42,9 @@
 "quests",
 "join"
 ],
-"greet": "Your papers are in order. Welcome to Vvardenfell. If you want Imperial work, the smugglers in Addamasartus are a good place to begin.",
+"greet": "You're free to go once Customs has finished with your papers. If you need directions, ask here before you leave.",
 "topics": {
-"work": "Smugglers occupy Addamasartus, a cave north of Seyda Neen. The Legion will pay to see their leader removed.",
+"work": "We've had reports of smugglers using Addamasartus near town.",
 "Seyda Neen": "Seyda Neen is an Imperial port on the Bitter Coast. Pelagiad lies east along the road, and Balmora farther north beyond the foyada."
 }
 },
@@ -434,10 +332,11 @@
 "disp": 40,
 "gold": 30,
 "sex": "male",
-"greet": "Fresh off the ship? Keep an eye on your pockets around the tradehouse.",
+"greet": "Have you just come ashore? I'm looking for something I lost near the docks.",
 "topics": {
-"rumors": "Addamasartus lies north of town. Everyone knows it is a smuggler den, but the guards do nothing."
-}
+"rumors": "People in town keep an eye on the path past Addamasartus. There's often someone coming or going after dark."
+},
+"job": "Commoner"
 },
 {
 "id": "eldafire",
@@ -918,128 +817,326 @@
 "greet": "Keep the peace in Hlaalu territory, outlander."
 },
 {
-"id": "census_watch",
-"name": "Census Watch",
-"race": "dalesman",
-"cls": "reaver",
-"level": 6,
+"id": "mulvisie_othril",
+"name": "Mulvisie Othril",
+"race": "cindermarked",
+"cls": "assassin",
+"level": 2,
 "glyph": "@",
-"color": "80a0c0",
-"disp": 50,
-"gold": 30,
-"guard": true,
-"generic": true,
-"faction": "reach_wardens",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Assassin",
+"hostile": true,
+"loot": "bandit",
 "gear": [
-"iron_longsword",
-"ring_cuirass",
-"buckler"
+"iron_dagger"
 ],
-"greet": "Market Lane runs inland. Keep to the boards by the landing, especially after dark."
+"sex": "female"
 },
 {
-"id": "reedbank_clerk",
-"name": "Tavia Cato",
-"race": "dalesman",
-"cls": "factor",
-"level": 4,
-"glyph": "@",
-"color": "b8becc",
-"disp": 55,
-"gold": 30,
-"faction": "reach_wardens",
-"sex": "female",
-"home_radius": 0,
-"greet": "Tavia Cato, customs clerk. What have you got for my desk?"
-},
-{
-"id": "reedbank_partner",
-"name": "Neria Varro",
-"race": "dalesman",
-"cls": "factor",
-"level": 3,
-"glyph": "@",
-"color": "dda870",
-"disp": 50,
-"gold": 30,
-"sex": "female",
-"home_radius": 0,
-"greet": "If you are looking for company, I am waiting for someone."
-},
-{
-"id": "reedbank_suspect",
-"name": "Hadran Sorel",
+"id": "tanisie_verethi",
+"name": "Tanisie Verethi",
 "race": "cindermarked",
-"cls": "factor",
-"level": 3,
+"cls": "cutpurse",
+"level": 1,
 "glyph": "@",
-"color": "c49676",
-"disp": 45,
-"gold": 30,
-"sex": "male",
-"home_radius": 0,
-"greet": "Mind the dry crates. I still have to count them."
-},
-{
-"id": "tradehouse_host",
-"name": "Tradehouse Host",
-"race": "cindermarked",
-"cls": "factor",
-"level": 3,
-"glyph": "@",
-"color": "dfba80",
-"disp": 50,
-"gold": 30,
-"generic": true,
-"services": [
-"rest"
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Thief",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
 ],
-"greet": "Ten gold buys you a dry bed for the night."
+"sex": "female"
 },
 {
-"id": "townsfolk",
-"name": "commoner",
-"race": "cindermarked",
+"id": "okaw",
+"name": "Okaw",
+"race": "fenwalker",
 "cls": "factor",
 "level": 1,
 "glyph": "@",
-"color": "d0c0a0",
+"color": "c4ae90",
 "disp": 40,
-"gold": 30,
-"generic": true,
-"greet": "Wealth beyond measure, outlander.",
-"topics": {
-"rumors": "The roads near Balmora are safer than the Bitter Coast, but tombs, caves, and old ruins are best avoided."
-}
+"gold": 0,
+"job": "Slave",
+"home_radius": 0,
+"greet": "The smugglers are still in the cave. Keep your voice down."
 },
 {
-  "id": "boatmaster",
-  "name": "Boatmaster",
-  "race": "cindermarked",
-  "cls": "factor",
-  "level": 3,
-  "glyph": "@",
-  "color": "75b6c7",
-  "disp": 50,
-  "gold": 35,
-  "generic": true,
-  "greet": "I can take you up or down the coast. Ask about the fare."
+"id": "banalz",
+"name": "Banalz",
+"race": "fenwalker",
+"cls": "factor",
+"level": 1,
+"glyph": "@",
+"color": "c4ae90",
+"disp": 40,
+"gold": 0,
+"job": "Slave",
+"home_radius": 0,
+"greet": "They keep us here while they move their cargo."
 },
 {
-  "id": "coastal_trader",
-  "name": "Trader",
-  "race": "cindermarked",
-  "cls": "factor",
-  "level": 3,
-  "glyph": "@",
-  "color": "e0b080",
-  "disp": 50,
-  "gold": 140,
-  "generic": true,
-  "services": [
-    "barter"
-  ],
-  "sells": "coastal",
-  "greet": "I sell provisions and goods for the road."
+"id": "baadargo",
+"name": "Baadargo",
+"race": "wyrdling",
+"cls": "factor",
+"level": 1,
+"glyph": "@",
+"color": "c4ae90",
+"disp": 40,
+"gold": 0,
+"job": "Slave",
+"home_radius": 0,
+"greet": "Watch the passage. You can hear them coming through it."
+},
+{
+"id": "rolfish_gra_dugul",
+"name": "Rolfish gra-Dugul",
+"race": "orc",
+"cls": "barbarian",
+"level": 10,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Barbarian",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_battleaxe"
+],
+"sex": "female"
+},
+{
+"id": "durgash_gro_rushub",
+"name": "Durgash gro-Rushub",
+"race": "orc",
+"cls": "wayfarer",
+"level": 15,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Healer",
+"hostile": true,
+"loot": "mage",
+"gear": [
+"steel_mace",
+"robe_common"
+],
+"spells": [
+"mend"
+],
+"sex": "male"
+},
+{
+"id": "joncis_dalomax",
+"name": "Joncis Dalomax",
+"race": "breton",
+"cls": "knight",
+"level": 14,
+"glyph": "@",
+"color": "c4ae90",
+"disp": 40,
+"gold": 0,
+"job": "Knight",
+"home_radius": 0,
+"greet": "I serve in the Imperial Legion. The Orcs are watching the shrine."
+},
+{
+"id": "surus_velvus",
+"name": "Surus Velvus",
+"race": "dalesman",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "frink_ruuz",
+"name": "Frink Ruuz",
+"race": "saltborn",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "cristus_lync",
+"name": "Cristus Lync",
+"race": "gravelborn",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "bato_veranius",
+"name": "Bato Veranius",
+"race": "gravelborn",
+"cls": "factor",
+"level": 4,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "coirtene_liore",
+"name": "Coirtene Liore",
+"race": "dalesman",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "irbran_kirbatha",
+"name": "Irbran Kirbatha",
+"race": "breton",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "red_livia",
+"name": "Red Livia",
+"race": "dalesman",
+"cls": "factor",
+"level": 7,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "dathman_mochtuis",
+"name": "Dathman Mochtuis",
+"race": "gravelborn",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "lalaine_essagan",
+"name": "Lalaine Essagan",
+"race": "dalesman",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "idhdean_tailas",
+"name": "Idhdean Tailas",
+"race": "breton",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Smuggler",
+"hostile": true,
+"loot": "bandit",
+"gear": [
+"iron_dagger"
+]
+},
+{
+"id": "boss_crito",
+"name": "Boss Crito",
+"race": "dalesman",
+"cls": "kilnmage",
+"level": 5,
+"glyph": "@",
+"color": "c07050",
+"disp": 40,
+"gold": 0,
+"job": "Battlemage",
+"hostile": true,
+"loot": "bandit_chief",
+"gear": [
+"iron_battleaxe",
+"iron_helm"
+],
+"spells": [
+"stoneskin"
+]
 }
 ]

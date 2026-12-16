@@ -1,5 +1,5 @@
 [
-  {
+{
     "id": "interior:halfway_tavern_upper",
     "name": "Halfway Tavern, upper floor",
     "town": "harrowmead",
@@ -22,7 +22,7 @@
       "#########################"
     ]
   },
-  {
+{
     "id": "interior:fort_pelagiad_lower",
     "name": "Fort Pelagiad, lower floor",
     "town": "harrowmead",
@@ -46,19 +46,50 @@
     "posts": [{"npc": "morbash_gro_shagdub", "at": [10, 3]}, {"npc": "new_shoes_bragor", "at": [13, 7]}],
     "legacy_residents": {"imperial_guard": ["morbash_gro_shagdub", "new_shoes_bragor"]}
   },
-  {
-    "id": "interior:tradehouse_loft",
-    "name": "Tradehouse loft",
-    "town": "gulls_rest",
-    "z": 1,
-    "from": {"building": "Arrille's Tradehouse", "at": [8, 3]},
-    "landing": [8, 3],
-    "legacy_origin": [26, 67],
-    "fixtures": [[2, 1, "=", "a row of folded wool blankets"], [5, 2, "&", "a washstand with a chipped basin"]],
-    "posts": [{"npc": "tradehouse_host", "at": [3, 2]}, {"npc": "reedbank_partner", "at": [5, 3]}],
-    "plan": ["###########", "#.........#", "#.........#", "#.........#", "#.........#", "###########"]
-  },
-  {
+{
+"id": "interior:tradehouse_loft",
+"name": "Tradehouse loft",
+"town": "gulls_rest",
+"z": 1,
+"from": {
+"building": "Arrille's Tradehouse",
+"at": [
+8,
+3
+]
+},
+"landing": [
+8,
+3
+],
+"legacy_origin": [
+26,
+67
+],
+"fixtures": [
+[
+2,
+1,
+"=",
+"a row of folded wool blankets"
+],
+[
+5,
+2,
+"&",
+"a washstand with a chipped basin"
+]
+],
+"plan": [
+"###########",
+"#.........#",
+"#.........#",
+"#.........#",
+"#.........#",
+"###########"
+]
+},
+{
     "id": "interior:lighthouse_lantern_floor",
     "name": "Lighthouse lantern floor",
     "town": "gulls_rest",

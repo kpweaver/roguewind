@@ -17,7 +17,7 @@ func near(a: float, b: float, what: String, eps: float = 0.01) -> void:
 func _init() -> void:
 	DB.load_pack()
 	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "playthrough",
-			"economy", "crafting", "dialogue", "scripting", "seyda_neen", "seyda_neen_layout", "reedbank_account", "harbor_watch", "region", "settlements", "highroad",
+			"economy", "crafting", "dialogue", "scripting", "seyda_neen", "seyda_neen_layout", "source_characters", "harbor_watch", "region", "settlements", "highroad",
 			"large_chunks", "town_floors", "elevation", "balmora", "entrance_preview", "dungeon_layout", "dungeon_loot", "acrobatics", "routes", "save_load", "determinism"]:
 		print("== ", t)
 		call("test_" + t)
@@ -205,7 +205,7 @@ func test_birthsigns() -> void:
 	p = g.player
 	check(p.omen == "atronach" and p.has_eff("stunted_magicka") and p.eff("spell_absorption") == 50,
 		"Atronach abilities survive a v1 save")
-	var foe: Actor = g.spawn("npc:hedge_witch", g.map, p.x + 1, p.y)
+	var foe: Actor = g.spawn("npc:boss_crito", g.map, p.x + 1, p.y)
 	foe.skills["destruction"] = 100
 	g.map.set_t(foe.x, foe.y, GameMap.T.ROAD)
 	var spell: Dictionary = DB.spells["cr_hex"]
@@ -1422,103 +1422,51 @@ func test_crafting() -> void:
 		Crafting.repair(g, h, sw)
 	check(sw.condition > 100.0, "repair restores condition")
 
-func _quest_actor(g: Game, id: String) -> Actor:
-	var found: Array = Scripting.find(g, id)
-	return null if found.is_empty() else found[0][1]
-
-func test_reedbank_account() -> void:
-	const CASE := "reedbank_account"
+func test_source_characters() -> void:
 	var g: Game = Game.new_game(21, build())
-	var at := Vector2i(-1, -1)
-	for k: int in g.map.features:
-		if g.map.features[k].get("id") == "reedbank_body":
-			at = Vector2i(k % g.map.w, k / g.map.w)
-	var distances: PackedInt32Array = g.map.distance_field(g.player.x, g.player.y, 9999)
-	check(at.x >= 0 and g.map.area_name(at.x, at.y) == "Reedbank"
-		and distances[g.map.idx(at.x, at.y)] < 9999, "the collector can be found on the overworld")
-	if at.x < 0:
-		return
-	var clerk: Actor = _quest_actor(g, "reedbank_clerk")
-	check(clerk != null and not Dialogue.topics_for(g, clerk).has("reedbank_case"), "the case is unavailable before discovery")
-	g.player.x = at.x + 1
-	g.player.y = at.y
-	g.act_move(-1, 0)
-	check(not g.journal.has(CASE), "walking onto the body does not take its evidence")
-	var before: int = g.now
-	g.act_interact()
-	check(g.now - before == Rules.act("aInteractSeconds"), "examining a fixture spends the named interaction cost")
-	g.act_interact()
-	check(int(g.journal.get(CASE, 0)) == 10 and g.player.count_item("reedbank_counterfoil") == 1,
-		"examining the body logs discovery and grants one copy of the evidence")
-	var original: String = JSON.stringify(SaveGame.to_dict(g))
-	g = SaveGame.from_dict(JSON.parse_string(original))
-	g.act_interact()
-	check(g.player.count_item("reedbank_counterfoil") == 1 and g.journal_log.size() == 1, "discovery persists without duplicate rewards")
-	clerk = _quest_actor(g, "reedbank_clerk")
-	Dialogue.ask(g, clerk, "reedbank_case")
-	check(int(g.journal[CASE]) == 20 and g.player.count_item("reedbank_counterfoil") == 0, "Customs logs the report and takes the evidence")
-	var loft: String = "interior:tradehouse_loft"
-	var stair: Vector2i = _stair_to(g.map, loft)
-	check(stair.x >= 0, "the tradehouse has a stair to the loft")
-	if stair.x < 0:
-		return
-	g.player.x = stair.x
-	g.player.y = stair.y
-	g.act_interact()
-	var witness: Actor = _quest_actor(g, "reedbank_partner")
-	check(g.map.id == loft and witness != null and Dialogue.topics_for(g, witness).has("reedbank_last_round"),
-		"the widow is reachable through the tradehouse stairs and has a lead")
-	Dialogue.ask(g, witness, "reedbank_last_round")
-	check(int(g.journal[CASE]) == 30 and g.topics.has("reedbank_second_receipt"), "the widow's testimony points to the warehouse")
-	g.act_interact()
-	var before_confrontation: String = JSON.stringify(SaveGame.to_dict(g))
-	var suspect: Actor = _quest_actor(g, "reedbank_suspect")
-	check(g.map.area_name(suspect.x, suspect.y) == "Census and Excise Warehouse", "the suspect is in the warehouse")
-	var confession: Dictionary = Dialogue.ask(g, suspect, "reedbank_second_receipt")
-	check(int(g.journal[CASE]) == 40 and confession["choices"].size() == 2, "the confession presents arrest and mercy")
-	var after_confession: String = JSON.stringify(SaveGame.to_dict(g))
+	var names: Array[String] = []
+	for floor: int in [1, 2]:
+		var cave: GameMap = g.get_map("wreckers_grotto:%d" % floor)
+		for resident: Actor in cave.actors:
+			if resident.kind == "npc":
+				names.append(resident.name)
+	names.sort()
+	check(names == ["Baadargo", "Banalz", "Melar Baram", "Mulvisie Othril", "Okaw", "Tanisie Verethi"],
+		"the two Addamasartus floors contain exactly the verified NPCs")
+	check(not DB.npcs.has("townsfolk") and not DB.npcs.has("boatmaster") and not DB.npcs.has("coastal_trader"),
+		"settlement profiles are not spawnable NPCs")
 
-	g = SaveGame.from_dict(JSON.parse_string(after_confession))
-	suspect = _quest_actor(g, "reedbank_suspect")
-	var reopened: Dictionary = Dialogue.ask(g, suspect, "reedbank_second_receipt")
-	check(reopened["choices"].size() == 2, "a saved confession retains both choices")
-	Dialogue.ask(g, suspect, "reedbank_second_receipt", 1)
-	check(int(g.journal[CASE]) == 50 and g.map.area_name(suspect.x, suspect.y) == "Census and Excise Office",
-		"surrender sends the suspect to Customs alive")
-	clerk = _quest_actor(g, "reedbank_clerk")
-	var gold: int = g.player.gold
-	Dialogue.ask(g, clerk, "reedbank_case")
-	Dialogue.ask(g, clerk, "reedbank_case")
-	check(int(g.journal[CASE]) == 100 and g.journal_done.has(CASE) and g.player.gold == gold + 90
-		and _quest_actor(g, "reedbank_suspect") == null, "Customs records custody and pays exactly once")
-	g = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
-	Dialogue.ask(g, _quest_actor(g, "reedbank_clerk"), "reedbank_case")
-	check(g.journal_done.has(CASE) and g.player.gold == gold + 90 and _quest_actor(g, "reedbank_suspect") == null,
-		"custody persists and the payment cannot be collected again after loading")
-
-	g = SaveGame.from_dict(JSON.parse_string(after_confession))
-	gold = g.player.gold
-	Dialogue.ask(g, _quest_actor(g, "reedbank_suspect"), "reedbank_second_receipt", 2)
-	Dialogue.ask(g, _quest_actor(g, "reedbank_clerk"), "reedbank_case")
-	check(int(g.journal[CASE]) == 110 and g.journal_done.has(CASE) and g.player.gold == gold
-		and _quest_actor(g, "reedbank_suspect") == null and g.kills.get("reedbank_suspect", 0) == 0,
-		"mercy lets the suspect go without killing him or collecting payment")
-
-	g = SaveGame.from_dict(JSON.parse_string(before_confrontation))
-	g.kill(_quest_actor(g, "reedbank_suspect"), g.player)
-	Dialogue.ask(g, _quest_actor(g, "reedbank_clerk"), "reedbank_case")
-	check(int(g.journal[CASE]) == 120 and g.journal_done.has(CASE), "the case can be reported after the suspect dies before confessing")
-
-	g = SaveGame.from_dict(JSON.parse_string(before_confrontation))
-	g.provoke(_quest_actor(g, "reedbank_suspect"), g.player)
-	Dialogue.ask(g, _quest_actor(g, "reedbank_clerk"), "reedbank_case")
-	check(int(g.journal[CASE]) == 120 and g.kills.get("reedbank_suspect", 0) == 0, "a failed confrontation can be reported without a killing")
-
-	g = SaveGame.from_dict(JSON.parse_string(after_confession))
-	g.kill(_quest_actor(g, "reedbank_suspect"), g.player)
-	check(int(g.journal[CASE]) == 60, "a death after confession leaves a reportable outcome")
-	Dialogue.ask(g, _quest_actor(g, "reedbank_clerk"), "reedbank_case")
-	check(int(g.journal[CASE]) == 130 and g.journal_done.has(CASE), "Customs files the confession without an arrest")
+	var save: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	save["journal"]["reedbank_account"] = 10
+	save["journal_seen"]["reedbank_account:10"] = true
+	save["journal_log"].append({"q": "reedbank_account", "i": 10, "day": 1})
+	save["topics"]["reedbank_case"] = true
+	save["script_state"]["reedbank_examine_body"] = {"done": true}
+	save["log"].append(["A customs badge reads Maren Varro.", "ffffff"])
+	var ground: Dictionary = save["maps"][g.map.id]
+	var pos: int = 0
+	while ground["features"].has(str(pos)):
+		pos += 1
+	ground["features"][str(pos)] = {"type": "fixture", "id": "reedbank_body"}
+	var previous: Dictionary = ground["actors"][0].duplicate(true)
+	previous["def_id"] = "reedbank_clerk"
+	previous["name"] = "Tavia Cato"
+	ground["actors"].append(previous)
+	var old_item: Dictionary = Item.make("bread").to_dict()
+	old_item["id"] = "reedbank_counterfoil"
+	save["player"]["inv"].push_front(old_item)
+	for slot: String in save["player"]["equip"]:
+		save["player"]["equip"][slot] += 1
+	var weapon: String = g.player.weapon().id()
+	var restored: Game = SaveGame.from_dict(save)
+	check(restored.journal.is_empty() and restored.journal_log.is_empty() and restored.journal_seen.is_empty()
+		and not restored.topics.has("reedbank_case") and restored.script_state.is_empty(),
+		"retired investigation state is removed from existing saves")
+	check(restored.map.feature_at(pos % restored.map.w, pos / restored.map.w).is_empty()
+		and Scripting.find(restored, "reedbank_clerk").is_empty() and restored.log == g.log,
+		"retired clues, characters, and related log messages disappear")
+	check(restored.player.inv.size() == g.player.inv.size() and restored.player.weapon().id() == weapon,
+		"obsolete evidence is discarded without shifting saved equipment")
 
 func test_dialogue() -> void:
 	# Fixture data only: the engine is tested against made-up topics, not the pack's.

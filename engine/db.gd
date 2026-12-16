@@ -98,18 +98,27 @@ static func _load_resident_rosters(data: Dictionary) -> void:
 	var templates: Dictionary = npcs.duplicate()
 	for id: String in data.get("profiles", {}):
 		var profile: Dictionary = data["profiles"][id]
-		var base: Dictionary = npcs[profile["base"]].duplicate()
+		var base: Dictionary = templates.get(profile.get("base", ""), {}).duplicate()
 		base.merge(profile, true)
 		templates[id] = base
 	for resident: Dictionary in data["residents"]:
 		var npc: Dictionary = templates[resident["profile"]].duplicate()
-		if npc["id"] != resident["id"] or npc["name"] != resident["name"]:
+		if npc.get("id") != resident["id"] or npc.get("name") != resident["name"]:
 			npc.erase("greet")
 			npc.erase("topics")
 		npc["id"] = resident["id"]
 		npc["name"] = resident["name"]
 		npc["job"] = resident["job"]
 		npcs[npc["id"]] = npc
+
+static func is_retired_story_id(id: String) -> bool:
+	for prefix: String in DB.meta.get("retired_story_prefixes", []):
+		if id.begins_with(prefix):
+			return true
+	return false
+
+static func is_retired_actor(id: String) -> bool:
+	return id in DB.meta.get("retired_npcs", []) or id in DB.meta.get("retired_creatures", [])
 
 static func travel_services(origin: String) -> Array:
 	var entry: Variant = region.get("guides", {}).get(origin, [])

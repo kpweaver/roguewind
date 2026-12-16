@@ -21,8 +21,7 @@
 "npcs": [
 "socucius_ergalla",
 "ganciele_douar",
-"warden_hesk",
-"reedbank_clerk"
+"warden_hesk"
 ],
 "fixtures": [
 [
@@ -48,8 +47,7 @@
 "door": "s",
 "npcs": [
 "adraria_vandacia",
-"imperial_guard",
-"reedbank_suspect"
+"imperial_guard"
 ],
 "fixtures": [
 [
@@ -392,8 +390,7 @@
 "y": 2,
 "w": 2,
 "h": 8,
-"terrain": "swamp",
-"name": "Reedbank"
+"terrain": "swamp"
 },
 {
 "x": 0,
@@ -483,13 +480,6 @@
 1,
 "!",
 "a posted silt strider departure board"
-],
-[
-1,
-8,
-"%",
-"the body of a customs collector",
-"reedbank_body"
 ]
 ],
 "posts": [
@@ -499,25 +489,18 @@
 29,
 20
 ]
-},
-{
-"npc": "census_watch",
-"at": [
-26,
-23
-]
 }
 ],
 "encounters": [
 [
 1,
 5,
-"reed_skitter"
+"mud_rat"
 ],
 [
 41,
 10,
-"saltback_beetle"
+"marsh_hound"
 ],
 [
 0,

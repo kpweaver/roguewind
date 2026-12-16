@@ -299,13 +299,22 @@ static func from_dict(o: Dictionary) -> Actor:
 		a.d = DB.creatures.get(a.def_id, {})
 	elif a.kind == "npc":
 		a.d = DB.npcs.get(a.def_id, {})
+	if not a.is_player:
+		a.name = a.d.get("name", a.name)
 	a.attrs = o["attrs"]; a.skills = o["skills"]; a.progress = o["progress"]; a.level = int(o["level"])
 	a.base_hp = float(o["base_hp"]); a.hp = float(o["hp"]); a.mp = float(o["mp"]); a.fp = float(o["fp"])
 	a.magicka_mult = float(o["mm"])
+	# Keep saved indices aligned when an obsolete item is discarded.
+	var saved_inventory: Array[Item] = []
 	for io: Dictionary in o["inv"]:
-		a.inv.append(Item.from_dict(io))
+		var item: Item = Item.from_dict(io)
+		saved_inventory.append(item)
+		if item != null:
+			a.inv.append(item)
 	for slot: String in o["equip"]:
-		a.equip[slot] = a.inv[int(o["equip"][slot])]
+		var item: Item = saved_inventory[int(o["equip"][slot])]
+		if item != null:
+			a.equip[slot] = item
 	a.gold = int(o["gold"]); a.effects = o["effects"]; a.spells = o["spells"]; a.powers_used = o["powers"]
 	a.diseases = o["diseases"]; a.race = o["race"]; a.omen = o["omen"]; a.cls_name = o["cls"]; a.spec = o["spec"]
 	a.majors = o["majors"]; a.minors = o["minors"]; a.fav_attrs = o["fav"]; a.level_progress = int(o["lp"])
@@ -313,8 +322,7 @@ static func from_dict(o: Dictionary) -> Actor:
 	a.reputation = int(o["rep"]); a.bounty = int(o["bounty"]); a.side = o["side"]; a.aware = o["aware"]
 	a.home = Vector2i(int(o["home"][0]), int(o["home"][1])); a.next_tick = int(o["nt"])
 	a.running = o["run"]; a.sneaking = o["sneak"]; a.summon_until = int(o["su"]); a.temp_disp = float(o["td"])
-	for so: Dictionary in o["stock"]:
-		a.stock.append(Item.from_dict(so))
+	a.stock.assign(Item.restore_stacks(o["stock"]))
 	a.stock_day = int(o["sd"]); a.boss = o["boss"]; a.quick_attack = o.get("qa", false); a.swing = int(o.get("sw", a.swing)); a.staggered = int(o.get("stg", 0))
 	a.sex = o.get("sex", ""); a.talked = int(o.get("talked", 0)); a.locals = o.get("locals", {})
 	return a

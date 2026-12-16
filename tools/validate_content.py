@@ -55,8 +55,15 @@ def main() -> int:
 
     rosters = read("resident_rosters.json") if (PACK / "resident_rosters.json").exists() else {"residents": []}
     profiles = rosters.get("profiles", {})
+    available_profiles = base_npc_ids.copy()
     for key, profile in profiles.items():
-        require(profile["base"], base_npc_ids, f"resident_rosters.profiles.{key}.base")
+        where = f"resident_rosters.profiles.{key}"
+        if "base" in profile:
+            require(profile["base"], available_profiles, f"{where}.base")
+        else:
+            require(profile["race"], race_ids, f"{where}.race")
+            require(profile["cls"], class_ids, f"{where}.class")
+        available_profiles.add(key)
         if "sells" in profile:
             require(profile["sells"], set(tables["shops"]), f"resident_rosters.profiles.{key}.sells")
     resident_ids: set[str] = set()
@@ -420,7 +427,17 @@ def main() -> int:
         require(town, town_ids, "regional sanctuary")
     dungeons = read("dungeons.json")
     fixed_owners = {}
+    dungeon_npcs = set()
     for row in dungeons:
+        for depth, npc in row.get("residents", []):
+            require(npc, npc_ids, f"dungeon {row['id']}.residents")
+            if type(depth) is not int or not 1 <= depth <= row["levels"]:
+                errors.append(f"dungeon {row['id']}.residents: invalid floor for {npc}")
+            if npc in dungeon_npcs:
+                errors.append(f"dungeon {row['id']}.residents: duplicate placement for {npc}")
+            dungeon_npcs.add(npc)
+        if "wildlife_count" in row and (type(row["wildlife_count"]) is not int or row["wildlife_count"] < 0):
+            errors.append(f"dungeon {row['id']}.wildlife_count: expected a nonnegative integer")
         require(row["table"], set(tables["spawn"]), f"dungeon {row['id']}.table")
         require(row["relic"], item_ids, f"dungeon {row['id']}.relic")
         fixed = row.get("fixed_loot", [])

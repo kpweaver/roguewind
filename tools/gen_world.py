@@ -4,13 +4,8 @@ true=True; false=False
 n=[]
 def N(id,name,race,cls,level,**kw):
     d=dict(id=id,name=name,race=race,cls=cls,level=level,glyph="@",color="d0c0a0",disp=40,gold=30); d.update(kw); n.append(d)
-N("wrecker","smuggler","saltborn","cutpurse",2,hostile=True,color="c07050",gear=["iron_dagger","leather_cuirass"],loot="bandit",generic=True)
-N("wrecker_bow","smuggler archer","saltborn","marshwarden",3,hostile=True,color="c09050",gear=["shortbow","arrow_iron:20","iron_dagger","leather_cuirass"],loot="bandit",generic=True)
-N("wrecker_bruiser","smuggler enforcer","gravelborn","reaver",5,hostile=True,color="e06040",gear=["iron_battleaxe","ring_cuirass","iron_helm"],loot="bandit",generic=True)
-N("hedge_witch","rogue mage","varnic","kilnmage",6,hostile=True,color="c060e0",gear=["oak_staff","robe_common"],spells=["cinder_dart","stoneskin","rime_lance"],loot="mage",generic=True)
-N("wrecker_chief","Addamasartus Smuggler Chief","gravelborn","reaver",8,hostile=True,color="ff4040",gear=["steel_war_axe","scale_cuirass","iron_helm","ring_shield","ring_greaves"],loot="bandit_chief",boss=True)
-N("hollow_cultist","Daedra worshipper","cindermarked","gravespeaker",7,hostile=True,color="ff6080",gear=["steel_mace","robe_common","ring_cuirass"],spells=["cinder_dart","call_ember_imp"],loot="mage",generic=True)
-N("warden_hesk","Sellus Gravius","dalesman","reaver",17,color="80a0ff",disp=50,faction="reach_wardens",gear=["steel_longsword","steel_cuirass","steel_helm","steel_shield"],services=["quests","join"],greet="Your papers are in order. Welcome to Vvardenfell. If you want Imperial work, the smugglers in Addamasartus are a good place to begin.",topics={"work":"Smugglers occupy Addamasartus, a cave north of Seyda Neen. The Legion will pay to see their leader removed.","Seyda Neen":"Seyda Neen is an Imperial port on the Bitter Coast. Pelagiad lies east along the road, and Balmora farther north beyond the foyada."})
+N('wrecker_chief','Melar Baram','cindermarked','kilnmage',1,color='ff8060',gold=0,job='Battlemage',hostile=True,loot='mage',gear=['iron_dagger', 'robe_common'],spells=['ember_touch'],boss=True)
+N('warden_hesk','Sellus Gravius','dalesman','reaver',17,color='80a0ff',disp=50,faction='reach_wardens',gear=['steel_longsword', 'steel_cuirass', 'steel_helm', 'steel_shield'],services=['quests', 'join'],greet="You're free to go once Customs has finished with your papers. If you need directions, ask here before you leave.",topics={'work': "We've had reports of smugglers using Addamasartus near town.", 'Seyda Neen': 'Seyda Neen is an Imperial port on the Bitter Coast. Pelagiad lies east along the road, and Balmora farther north beyond the foyada.'})
 N("socucius_ergalla","Socucius Ergalla","breton","factor",14,color="d0c0a0",disp=40,sex="male",gear=["steel_dagger","robe_common"],greet="This is the Census and Excise Office. What can I do for you?")
 N("ganciele_douar","Ganciele Douar","dalesman","reaver",15,color="80a0ff",disp=40,sex="male",guard=True,gear=["steel_longsword","steel_cuirass","steel_helm","steel_shield"],greet="Move along, citizen.")
 N("adraria_vandacia","Adraria Vandacia","dalesman","factor",11,color="d0c0a0",disp=40,sex="female",gear=["silver_stiletto","robe_fine"],greet="The warehouse is Imperial property.")
@@ -25,7 +20,7 @@ N("fen_asha","Tolvise Othralen","cindermarked","factor",3,color="60e0a0",disp=45
 N("albecius_colollius","Albecius Colollius","dalesman","kilnmage",6,color="d0c0a0",disp=40,sex="male",gear=["steel_war_axe","iron_boots","iron_greaves"],greet="Mind your business, outlander.")
 N("hrisskar_flat_foot","Hrisskar Flat-Foot","gravelborn","rogue",8,color="d0c0a0",disp=40,sex="male",gear=["longbow","arrow_iron:30","steel_longsword","ring_shield","ring_cuirass"],greet="You look like someone who knows the value of a little coin.")
 N("thavere_vedrano","Thavere Vedrano","cindermarked","factor",5,color="d0c0a0",disp=40,sex="female",greet="The lighthouse must be kept burning through every Bitter Coast fog.")
-N("fisher_tull","Fargoth","hollin","factor",2,color="a0b0c0",disp=40,sex="male",greet="Fresh off the ship? Keep an eye on your pockets around the tradehouse.",topics={"rumors":"Addamasartus lies north of town. Everyone knows it is a smuggler den, but the guards do nothing."})
+N('fisher_tull','Fargoth','hollin','factor',2,color='a0b0c0',sex='male',greet="Have you just come ashore? I'm looking for something I lost near the docks.",topics={'rumors': "People in town keep an eye on the path past Addamasartus. There's often someone coming or going after dark."},job='Commoner')
 N("eldafire","Eldafire","varnic","factor",5,color="d0c0a0",disp=40,sex="female",greet="This swamp air does nothing for one's complexion.")
 N("vodunius_nuccius","Vodunius Nuccius","dalesman","factor",4,color="d0c0a0",disp=40,sex="male",greet="I have had my fill of Seyda Neen.")
 N("teruise_girvayne","Teruise Girvayne","cindermarked","factor",3,color="d0c0a0",disp=40,sex="female",greet="What do you want, outlander?")
@@ -49,16 +44,25 @@ N("steward_caul","Nileno Dorvayn","cindermarked","factor",10,color="ffe080",disp
 N("trader_bessa","Ra'Virr","wyrdling","factor",6,color="e0c060",disp=45,gold=600,services=["barter"],sells="general2",greet="Ra'Virr has fine wares at fair prices. Perhaps you seek something special, yes?")
 N("brawler_kott","Caius Cosades","dalesman","reaver",8,color="c0c0c0",disp=40,gold=100,services=["training"],trains=["hand_to_hand","unarmored","athletics"],greet="You look like you could use some exercise. I can teach you to fight without steel, for a fair price.")
 N("town_guard","Hlaalu Guard","cindermarked","reaver",9,color="6080e0",disp=50,guard=True,generic=True,gear=["steel_longsword","scale_cuirass","iron_helm","ring_shield"],greet="Keep the peace in Hlaalu territory, outlander.")
-N("census_watch","Census Watch","dalesman","reaver",6,color="80a0c0",disp=50,guard=True,generic=True,faction="reach_wardens",gear=["iron_longsword","ring_cuirass","buckler"],greet="Market Lane runs inland. Keep to the boards by the landing, especially after dark.")
-N("reedbank_clerk","Tavia Cato","dalesman","factor",4,color="b8becc",disp=55,faction="reach_wardens",sex="female",home_radius=0,greet="Tavia Cato, customs clerk. What have you got for my desk?")
-N("reedbank_partner","Neria Varro","dalesman","factor",3,color="dda870",disp=50,sex="female",home_radius=0,greet="If you are looking for company, I am waiting for someone.")
-N("reedbank_suspect","Hadran Sorel","cindermarked","factor",3,color="c49676",disp=45,sex="male",home_radius=0,greet="Mind the dry crates. I still have to count them.")
-N("tradehouse_host","Tradehouse Host","cindermarked","factor",3,color="dfba80",disp=50,generic=True,services=["rest"],greet="Ten gold buys you a dry bed for the night.")
-N("townsfolk","commoner","cindermarked","factor",1,generic=True,greet="Wealth beyond measure, outlander.",topics={"rumors":"The roads near Balmora are safer than the Bitter Coast, but tombs, caves, and old ruins are best avoided."})
-N("boatmaster","Boatmaster","cindermarked","factor",3,color="75b6c7",disp=50,gold=35,generic=True,
-  greet="I can take you up or down the coast. Ask about the fare.")
-N("coastal_trader","Trader","cindermarked","factor",3,color="e0b080",disp=50,gold=140,generic=True,
-  services=["barter"],sells="coastal",greet="I sell provisions and goods for the road.")
+N('mulvisie_othril','Mulvisie Othril','cindermarked','assassin',2,color='c07050',gold=0,job='Assassin',hostile=True,loot='bandit',gear=['iron_dagger'],sex='female')
+N('tanisie_verethi','Tanisie Verethi','cindermarked','cutpurse',1,color='c07050',gold=0,job='Thief',hostile=True,loot='bandit',gear=['iron_dagger'],sex='female')
+N('okaw','Okaw','fenwalker','factor',1,color='c4ae90',gold=0,job='Slave',home_radius=0,greet='The smugglers are still in the cave. Keep your voice down.')
+N('banalz','Banalz','fenwalker','factor',1,color='c4ae90',gold=0,job='Slave',home_radius=0,greet='They keep us here while they move their cargo.')
+N('baadargo','Baadargo','wyrdling','factor',1,color='c4ae90',gold=0,job='Slave',home_radius=0,greet='Watch the passage. You can hear them coming through it.')
+N('rolfish_gra_dugul','Rolfish gra-Dugul','orc','barbarian',10,color='c07050',gold=0,job='Barbarian',hostile=True,loot='bandit',gear=['iron_battleaxe'],sex='female')
+N('durgash_gro_rushub','Durgash gro-Rushub','orc','wayfarer',15,color='c07050',gold=0,job='Healer',hostile=True,loot='mage',gear=['steel_mace', 'robe_common'],spells=['mend'],sex='male')
+N('joncis_dalomax','Joncis Dalomax','breton','knight',14,color='c4ae90',gold=0,job='Knight',home_radius=0,greet='I serve in the Imperial Legion. The Orcs are watching the shrine.')
+N('surus_velvus','Surus Velvus','dalesman','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('frink_ruuz','Frink Ruuz','saltborn','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('cristus_lync','Cristus Lync','gravelborn','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('bato_veranius','Bato Veranius','gravelborn','factor',4,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('coirtene_liore','Coirtene Liore','dalesman','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('irbran_kirbatha','Irbran Kirbatha','breton','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('red_livia','Red Livia','dalesman','factor',7,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('dathman_mochtuis','Dathman Mochtuis','gravelborn','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('lalaine_essagan','Lalaine Essagan','dalesman','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('idhdean_tailas','Idhdean Tailas','breton','factor',3,color='c07050',gold=0,job='Smuggler',hostile=True,loot='bandit',gear=['iron_dagger'])
+N('boss_crito','Boss Crito','dalesman','kilnmage',5,color='c07050',gold=0,job='Battlemage',hostile=True,loot='bandit_chief',gear=['iron_battleaxe', 'iron_helm'],spells=['stoneskin'])
 json.dump(n,open("npcs.json","w"),indent=0)
 factions=[
 {"id":"reach_wardens","name":"Imperial Legion","desc":"The Empire's soldiers and keepers of order on Vvardenfell.","skills":["long_blade","block","athletics","marksman","medium_armor","spear"],"attrs":["str","end"],"ranks":["Recruit","Spearman","Trooper","Agent","Champion","Knight Errant","Knight Bachelor","Knight Protector","Knight of the Garland","Knight of the Imperial Dragon"]},
@@ -71,8 +75,8 @@ json.dump(factions,open("factions.json","w"),indent=0)
 towns=[
 {"id":"gulls_rest","name":"Seyda Neen","x":14,"y":62,"w":42,"h":27,"start":[28,24],"anchor":[21,1],"ground":"grass",
  "buildings":[
-  {"name":"Census and Excise Office","x":2,"y":2,"w":9,"h":6,"door":"s","npcs":["socucius_ergalla","ganciele_douar","warden_hesk","reedbank_clerk"],"fixtures":[[2,1,"_","a customs counter with sorted landing forms"],[6,3,"&","a shelf of shipping registers"]]},
-  {"name":"Census and Excise Warehouse","x":12,"y":2,"w":8,"h":6,"door":"s","npcs":["adraria_vandacia","imperial_guard","reedbank_suspect"],"fixtures":[[1,1,"&","a stack of sealed cargo crates"],[5,3,"&","a rack of empty shipping baskets"]]},
+  {"name":"Census and Excise Office","x":2,"y":2,"w":9,"h":6,"door":"s","npcs":["socucius_ergalla","ganciele_douar","warden_hesk"],"fixtures":[[2,1,"_","a customs counter with sorted landing forms"],[6,3,"&","a shelf of shipping registers"]]},
+  {"name":"Census and Excise Warehouse","x":12,"y":2,"w":8,"h":6,"door":"s","npcs":["adraria_vandacia","imperial_guard"],"fixtures":[[1,1,"&","a stack of sealed cargo crates"],[5,3,"&","a rack of empty shipping baskets"]]},
   {"name":"Arrille's Tradehouse","x":21,"y":2,"w":13,"h":7,"door":"s","npcs":["trader_mirelle","elone","old_brann","tandram_andalen","fen_asha","albecius_colollius","hrisskar_flat_foot"],"fixtures":[[3,1,"_","a trade counter with a set of brass scales"],[2,3,"&","a rack of lamp oil and dried herbs"]]},
   {"name":"Lighthouse","x":36,"y":2,"w":5,"h":7,"door":"s","npcs":["thavere_vedrano"],"fixtures":[[2,3,"&","a rack of oil cans for the beacon"]]},
   {"name":"Draren Thiralas' House","x":2,"y":11,"w":6,"h":5,"door":"s","npcs":["draren_thiralas"],"fixtures":[[1,1,"=","a low bed with a rush mat"],[4,2,"_","a table set for supper"]]},
@@ -92,7 +96,7 @@ towns=[
   {"name":"tide-gauge hatch","x":33,"y":23,"items":["beacon_oil"],"event":"beacon_cache","hidden":true}
  ],
  "patches":[
-  {"x":0,"y":2,"w":2,"h":8,"terrain":"swamp","name":"Reedbank"},
+  {"x":0,"y":2,"w":2,"h":8,"terrain":"swamp"},
   {"x":0,"y":2,"w":1,"h":4,"terrain":"reeds"},
   {"x":0,"y":17,"w":9,"h":10,"terrain":"sand","name":"Lighthouse Mudflats"},
   {"x":0,"y":23,"w":1,"h":3,"terrain":"water"},
@@ -106,16 +110,14 @@ towns=[
  "fixtures":[
   [30,24,"!","a landing sign pointing toward Customs and Market Lane"],
   [20,16,"!","a sign pointing north to Addamasartus and inland to Pelagiad"],
-  [35,1,"!","a posted silt strider departure board"],
-  [1,8,"%","the body of a customs collector","reedbank_body"]
+  [35,1,"!","a posted silt strider departure board"]
  ],
  "posts":[
-  {"npc":"fisher_tull","at":[29,20]},
-  {"npc":"census_watch","at":[26,23]}
+  {"npc":"fisher_tull","at":[29,20]}
  ],
  "encounters":[
-  [1,5,"reed_skitter"],
-  [41,10,"saltback_beetle"],
+  [1,5,"mud_rat"],
+  [41,10,"marsh_hound"],
   [0,22,"shore_crab"],
   [40,24,"marsh_hopper"]
  ],
@@ -184,27 +186,28 @@ towns=[
  {"name":"Slave Shack Two","x":22,"y":13,"w":8,"h":6,"door":"s","npcs":["dahleena"],"stone":true}],"outdoor":[]}}}]
 json.dump(towns,open("towns.json","w"),indent=0)
 dungeons=[
-{"id":"wreckers_grotto","name":"Addamasartus","type":"cave","x":20,"y":44,"levels":2,"table":"cave_wreckers","boss":"npc:wrecker_chief","relic":"smuggled_silk","min_level":1},
+{"id":"wreckers_grotto","name":"Addamasartus","type":"cave","x":20,"y":44,"levels":2,"table":"cave_wreckers","boss":"npc:wrecker_chief","relic":"smuggled_silk","min_level":1,"residents":[[1,"mulvisie_othril"],[1,"tanisie_verethi"],[2,"okaw"],[2,"banalz"],[2,"baadargo"]],"wildlife_count":2},
 {"id":"sedge_barrow","name":"Andrano Ancestral Tomb","type":"tomb","x":68,"y":66,"levels":2,"table":"tomb","boss":"barrow_king","relic":"barrow_seal","fixed_loot":["skull_of_llevule_andrano","dagger_of_judgement"],"min_level":3},
 {"id":"boar_den","name":"Cave","type":"cave","x":70,"y":24,"levels":1,"table":"cave_beasts","boss":"reed_stalker","relic":"amber","min_level":2},
-{"id":"undervault_kesh","name":"Arkngthand","type":"ruin","x":108,"y":48,"levels":3,"table":"ruin","boss":"kesh_warden","relic":"resonator","fixed_loot":["resonator"],"min_level":6},
+{"id":"undervault_kesh","name":"Arkngthand","type":"ruin","x":108,"y":48,"levels":3,"table":"ruin","boss":"kesh_warden","relic":"resonator","fixed_loot":["resonator"],"min_level":6,"residents":[[1,"surus_velvus"],[1,"frink_ruuz"],[1,"cristus_lync"],[2,"bato_veranius"],[2,"coirtene_liore"],[2,"irbran_kirbatha"],[3,"red_livia"],[3,"dathman_mochtuis"],[3,"lalaine_essagan"],[3,"idhdean_tailas"],[3,"boss_crito"]]},
 {"id":"wight_barrow","name":"Samarys Ancestral Tomb","type":"tomb","x":84,"y":14,"levels":2,"table":"tomb","boss":"pale_shade","relic":"tax_ledger","fixed_loot":["mentors_ring","ashes_of_lord_brinne"],"min_level":4},
-{"id":"hollow_shrine","name":"Ashurnibibi","type":"shrine","x":126,"y":70,"levels":3,"table":"shrine","boss":"hollow_herald","relic":"hollow_idol","min_level":9},
-{"id":"stonevein_mine","name":"Shulk Egg Mine","type":"cave","x":60,"y":38,"levels":2,"table":"egg_mine","loot_profile":"egg_mine","boss":"bog_strider","relic":"bog_strider_gland","min_level":3}]
+{"id":"hollow_shrine","name":"Ashurnibibi","type":"shrine","x":126,"y":70,"levels":3,"table":"shrine","boss":"hollow_herald","relic":"hollow_idol","min_level":9,"residents":[[2,"rolfish_gra_dugul"],[2,"durgash_gro_rushub"],[3,"joncis_dalomax"]]},
+{"id":"stonevein_mine","name":"Shulk Egg Mine","type":"cave","x":60,"y":38,"levels":2,"table":"egg_mine","loot_profile":"egg_mine","boss":"bog_strider","relic":"bog_strider_gland","min_level":3}
+]
 json.dump(dungeons,open("dungeons.json","w"),indent=0)
 quests=[
-{"id":"q_wreckers","giver":"warden_hesk","faction":"reach_wardens","rank":0,"title":"The Addamasartus Smugglers","offer":"The smuggler chief leads the smugglers in Addamasartus, north of Seyda Neen. Kill him and the Legion pays 150 drakes.","type":"kill","target":"wrecker_chief","dungeon":"wreckers_grotto","done":"Their chief is dead? Good. The Bitter Coast is safer for it. Here are your drakes, with the Legion's thanks.","gold":150,"rep":10,"items":["potion_mending_strong"]},
+{"id":"q_wreckers","giver":"warden_hesk","faction":"reach_wardens","rank":0,"title":"The Addamasartus Smugglers","offer":"Melar Baram is one of the smugglers using Addamasartus. Deal with him and report back here.","type":"kill","target":"wrecker_chief","dungeon":"wreckers_grotto","done":"So Melar Baram is dead. Here's the payment we agreed on.","gold":150,"rep":10,"items":["potion_mending_strong"]},
 {"id":"q_silk","giver":"warden_hesk","faction":"reach_wardens","rank":1,"title":"Contraband","offer":"The Addamasartus smugglers are moving raw ebony. Bring a sample back as evidence.","type":"fetch","target":"smuggled_silk","dungeon":"wreckers_grotto","done":"Raw ebony, as reported. This will be useful evidence.","gold":120,"rep":10},
 {"id":"q_boars","giver":"covenant_marshal","faction":"iron_covenant","rank":0,"title":"Wildlife near Pelagiad","offer":"An alit in a cave east of Pelagiad is driving kagouti toward Pelagiad. Kill it before more settlers are mauled.","type":"kill","target":"reed_stalker","dungeon":"boar_den","done":"An alit, this close to Pelagiad? Good work. Contract paid.","gold":140,"rep":10},
 {"id":"q_kesh","giver":"covenant_marshal","faction":"iron_covenant","rank":1,"title":"The Steam Centurion","offer":"The Mages Guild wants Arkngthand made safer for study. Destroy the Steam Centurion in its lowest hall.","type":"kill","target":"kesh_warden","dungeon":"undervault_kesh","done":"The Steam Centurion is scrap? Excellent. The Fighters Guild honors completed contracts.","gold":600,"rep":20,"items":["steel_greatsword"]},
-{"id":"q_seal","giver":"tide_priest","faction":"tide_shrine","rank":0,"title":"The Andrano Ancestor","offer":"Othrelas, an ancestral guardian, has become restless in Andrano Ancestral Tomb. Lay him to rest and recover the family seal.","type":"fetch","target":"barrow_seal","dungeon":"sedge_barrow","done":"The ancestors receive him. You have served the Temple well.","gold":250,"rep":15,"items":["scroll_purge","potion_mending_strong"]},
+{"id":"q_seal","giver":"tide_priest","faction":"tide_shrine","rank":0,"title":"The Andrano Ancestor","offer":"A Bonewalker lurks in the depths of Andrano Ancestral Tomb. Recover the family seal from the tomb.","type":"fetch","target":"barrow_seal","dungeon":"sedge_barrow","done":"The seal is back in the Temple's care. Thank you.","gold":250,"rep":15,"items":["scroll_purge","potion_mending_strong"]},
 {"id":"q_resonator","giver":"lantern_magister","faction":"lanternwrights","rank":0,"title":"The Dwemer Puzzle Box","offer":"Deep in Arkngthand lies a Dwemer puzzle box. Recover it intact for the Mages Guild.","type":"fetch","target":"resonator","dungeon":"undervault_kesh","done":"Intact! A genuine Dwemer puzzle box. This will occupy our scholars for months.","gold":500,"rep":20,"items":["soulgem_greater","ring_silver"]},
-{"id":"q_idol","giver":"steward_caul","faction":"house_morvane","rank":0,"title":"The Ashurnibibi Idol","offer":"Daedra worshippers at Ashurnibibi hold an idol House Hlaalu wants quietly removed. Bring it to me.","type":"fetch","target":"hollow_idol","dungeon":"hollow_shrine","done":"House Hlaalu is in your debt. We pay our debts.","gold":1200,"rep":25,"items":["ring_warding"]},
-{"id":"q_herald","giver":"tide_priest","faction":"tide_shrine","rank":1,"title":"A Golden Saint","offer":"The cult at Ashurnibibi has summoned a Golden Saint. Banish it before more pilgrims disappear.","type":"kill","target":"hollow_herald","dungeon":"hollow_shrine","done":"The road is safer, and the Temple remembers your service. Go with ALMSIVI.","gold":1000,"rep":30,"items":["embertongue"]}]
+{"id":"q_idol","giver":"steward_caul","faction":"house_morvane","rank":0,"title":"The Ashurnibibi Idol","offer":"House Hlaalu is looking for an idol kept at Ashurnibibi. Bring it back discreetly.","type":"fetch","target":"hollow_idol","dungeon":"hollow_shrine","done":"House Hlaalu is in your debt. We pay our debts.","gold":1200,"rep":25,"items":["ring_warding"]},
+{"id":"q_herald","giver":"tide_priest","faction":"tide_shrine","rank":1,"title":"A Golden Saint","offer":"A Golden Saint has been seen at Ashurnibibi. Banish it before anyone else is hurt.","type":"kill","target":"hollow_herald","dungeon":"hollow_shrine","done":"The road is safer, and the Temple remembers your service. Go with ALMSIVI.","gold":1000,"rep":30,"items":["embertongue"]}
+]
 json.dump(quests,open("quests.json","w"),indent=0)
 tables={
 "loot":{
- "reed_skitter":[["gullwort",45,1,1]],"saltback_beetle":[["saltback_shell",65,1,1]],
  "rat":[["rat_tail",60,1,1]],"crab":[["crab_meat",80,1,2],["pearl",3,1,1]],"hopper":[["gullwort",30,1,1]],
  "strider":[["bog_strider_gland",70,1,1]],"hound":[["hound_fang",70,1,2]],"boar":[["hound_fang",30,1,1]],
  "wisp":[["wisp_dust",80,1,1]],"bones":[["bone_meal",70,1,1],["iron_dagger",8,1,1]],
@@ -224,12 +227,12 @@ tables={
  "ruin":[["gold",90,30,150],["brass_cog",60,1,3],["brass_core",20,1,1],["soulgem_lesser",25,1,1],["scroll_knock",20,1,1],["steel_mace",10,1,1],["scale_gauntlets",10,1,1],["lockpick_fine",20,1,1],["book_armorer",5,1,1],["book_security",5,1,1],["book_enchant",5,1,1],["ring_mending",4,1,1]],
  "shrine":[["gold",90,50,250],["hollow_heart",20,1,1],["scroll_flame",25,1,1],["scroll_unseen",15,1,1],["soulgem_common",20,1,1],["potion_mending_strong",40,1,2],["blacksteel_tanto",6,1,1],["amulet_owl",6,1,1],["book_destruction",6,1,1],["book_conjuration",6,1,1],["blacksteel_gauntlets",5,1,1],["pearl",25,1,2]]},
 "spawn":{
- "cave_wreckers":[["mud_rat",0],["shore_crab",0],["npc:wrecker",0],["npc:wrecker_bow",0],["npc:wrecker_bruiser",1]],
+ "cave_wreckers":[["mud_rat",0]],
  "cave_beasts":[["mud_rat",0],["marsh_hound",0],["ash_boar",0],["bog_strider",0]],
  "egg_mine":[["marsh_hopper",0],["bog_strider",0],["bog_strider",2]],
  "tomb":[["mud_rat",0],["bone_thrall",0],["bone_thrall",0],["pale_shade",1],["barrow_guard",1]],
- "ruin":[["brass_scuttler",0],["brass_scuttler",0],["marsh_wisp",0],["brass_sentinel",1],["npc:hedge_witch",1]],
- "shrine":[["ember_imp",0],["npc:hollow_cultist",0],["hollow_knight",1],["hollow_seer",1]]},
+ "ruin":[["brass_scuttler",0],["brass_scuttler",0],["marsh_wisp",0],["brass_sentinel",1]],
+ "shrine":[["ember_imp",0],["hollow_knight",1],["hollow_seer",1]]},
 "wild":{
  "sand":["shore_crab","shore_crab","mud_rat"],"swamp":["marsh_hopper","bog_strider","mud_rat","marsh_wisp","marsh_hound"],
  "grass":["mud_rat","marsh_hound","marsh_hopper","ash_boar"],"ash":["ash_boar","reed_stalker","ember_imp","marsh_hound"]},

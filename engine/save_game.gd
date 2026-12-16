@@ -47,6 +47,7 @@ static func from_dict(o: Dictionary) -> Game:
 	g.disabled = o.get("disabled", {})
 	g.stash = o.get("stash", {})
 	g.area_key = o.get("area_key", "")
+	_remove_retired_state(g)
 	var moved_maps: Dictionary = _moved_town_maps(o)
 	for mid: String in o["maps"]:
 		var loaded: GameMap = GameMap.from_dict(o["maps"][mid])
@@ -100,15 +101,34 @@ static func from_dict(o: Dictionary) -> Game:
 			WorldGen.ensure_town_stairs(loaded)
 		elif loaded.depth > 0:
 			_restore_dungeon_site(loaded)
+			if upgrade_roster:
+				var dungeon: Dictionary = DB.dungeons.get(loaded.id.get_slice(":", 0), {})
+				WorldGen.populate_dungeon_residents(g, loaded, dungeon)
 		if upgrade_roster and (loaded.kind != "local" or WorldGen.local_elevation(loaded.id) == 0):
 			WorldGen.upgrade_town_roster(g, loaded, prior_roster)
+		loaded.actors.assign(loaded.actors.filter(func(actor: Actor) -> bool:
+			return actor.is_player or not DB.is_retired_actor(actor.def_id)))
 	if upgrade_roster:
 		WorldGen.relocate_old_town_contacts(g, prior_roster)
-	g.log = o["log"]
+	var retired_terms: Array = DB.meta.get("retired_log_terms", [])
+	g.log = o["log"].filter(func(entry: Array) -> bool:
+		return not retired_terms.any(func(term: String) -> bool: return str(entry[0]).to_lower().contains(term)))
 	_restore_coast_position(g)
 	g._discover_settlement()
 	g.update_fov()
 	return g
+
+static func _remove_retired_state(g: Game) -> void:
+	for state: Dictionary in [g.journal, g.journal_seen, g.journal_done, g.topics, g.globals, g.timers, g.script_state]:
+		for key: String in state.keys():
+			if DB.is_retired_story_id(key):
+				state.erase(key)
+	g.journal_log = g.journal_log.filter(func(entry: Dictionary) -> bool:
+		return not DB.is_retired_story_id(entry["q"]))
+	for state: Dictionary in [g.disabled, g.stash, g.kills]:
+		for key: String in state.keys():
+			if DB.is_retired_actor(key):
+				state.erase(key)
 
 static func _restore_dungeon_site(m: GameMap) -> void:
 	var id: String = m.id.get_slice(":", 0)

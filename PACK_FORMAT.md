@@ -274,7 +274,8 @@ command targeting its event id.
 This optional file adds names and jobs to NPCs that use the pack's simulation
 profiles. Each `residents` entry gives an NPC `id`, `name`, `job`, `town`, and
 `profile`. The `source` record id is used by the content audit. A profile can
-refer to a base NPC definition or to an entry in `profiles` that takes a `base`
+refer to a base NPC definition or to an entry in `profiles`. A profile can
+provide its own stats or take a `base`
 NPC and adjusts available services. Place every roster id once in its town or an
 authored floor. Jobs appear in the conversation header.
 
@@ -383,6 +384,8 @@ towns' chunks.
 | `table` | Key into `tables.json` → `spawn`. |
 | `boss` | Spawn spec placed on the last floor. |
 | `relic` | Item id placed in a chest on the last floor. |
+| `residents` | Optional `[floor, npc_id]` placements. Each resident appears once on its assigned floor. |
+| `wildlife_count` | Optional number of random encounters on each floor, in addition to assigned residents. |
 | `fixed_loot` | Optional item ids placed once in the final cache outside its random loot. An id shared with `relic` appears once. |
 | `loot_profile` | Optional key in `dungeon_loot.json`. Defaults to the dungeon's `type`. |
 | `min_level` | Difficulty hint; scales lock strength. |

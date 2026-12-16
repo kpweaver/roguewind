@@ -94,7 +94,7 @@ up and Personality down to keep the same 310-point total as the other races.
 Great House Hlaalu's rank 8 is Councilman. Sellus Gravius and Sugar-Lips
 Habasi are `NPC_` records `chargen captain` and `habasi`. Wayn (`wayn`)
 is a Redguard. Ganciele Douar (`chargen door guard`) serves at Census and
-Excise. Mad Jorrik's slot now uses the original Addamasartus Smuggler Chief,
+Excise. Mad Jorrik's former slot now uses Melar Baram,
 whose encounter, equipment, and quest role come from Roguewind. Canonical
 named NPCs can occupy different buildings or retain Roguewind's service roles
 on the compressed map.
@@ -145,8 +145,8 @@ Health potions, and Socucius pays 500 gold when Foryn is brought to justice.
 | Hollow seer | Daedroth | `daedroth` |
 | Herald of the Hollow King | Golden Saint | `golden saint` |
 
-Ancestral Guardian Othrelas is an original tomb guardian. The Steam Guardian
-(`centurion_Mudan_unique`) is a separate Mudan creature.
+The guardian in Andrano Ancestral Tomb uses the `bonewalker` record. The
+Steam Guardian (`centurion_Mudan_unique`) is a separate Mudan creature.
 
 | Former site | Current site | Source cell |
 |---|---|---|
@@ -160,21 +160,18 @@ Ancestral Guardian Othrelas is an original tomb guardian. The Steam Guardian
 | Thornmound | Samarys Ancestral Tomb | `Samarys Ancestral Tomb` |
 | Shrine of the Hollow King | Ashurnibibi | Exterior grid `-7,-4` and `Ashurnibibi, Shrine` |
 
-### The Reedbank Account
+### Seyda Neen and nearby encounters
 
-Seyda Neen's regional layout includes the branch's furnishings, posted
-directions, and Bitter Coast encounters. The Customs Landing, Reedbank,
-Lighthouse Mudflats, Market Lane, North Causeway, Saltwood Verge, and
-Strider Landing are marked on the local map. The tradehouse loft and
-lighthouse lantern floor use the same town-floor stairs as Pelagiad.
-Reed Skitter and Saltback Beetle behavior uses the shared scheduler.
+Seyda Neen includes furnished walk-in buildings and a tradehouse loft and
+lighthouse lantern floor connected by stairs. Arrille handles lodging in the
+tradehouse. The Bitter Coast encounter placements use Rat, Nix-Hound,
+Mudcrab, and Scrib records. The older shared upper map still loads.
 
-Examining Maren Varro's body in Reedbank starts a separate investigation.
-The trail runs through Customs, the collector's widow in the tradehouse
-loft, and the warehouse. Surrender, mercy, and violent outcomes remain
-available. Examining a fixture or using the stairs spends the named
-interaction cost. Saves made on the branch's older shared upper map can
-still use its original stairs.
+Addamasartus places its six recorded inhabitants across two generated
+floors. Mulvisie Othril and Tanisie Verethi are encountered on the first
+floor. Melar Baram, Okaw, Banalz, and Baadargo appear on the second. The
+ordinary creature pool uses rats. The floor assignments and spoken lines are
+written for Roguewind.
 
 ### Pelagiad and the coastal settlements
 
@@ -416,5 +413,4 @@ layouts remain in the source files. The index covers the base master.
   updated game. Its equipment, Health, gold, and cooldown were preserved,
   and the existing birthsign still recovered Magicka through rest.
 - The headless UI smoke test created an Orc Nightblade born under The
-  Atronach, climbed to the tradehouse loft and back, and reported the
-  Reedbank death to Customs after examining the body and reading the journal.
+  Atronach and climbed to the tradehouse loft and back.

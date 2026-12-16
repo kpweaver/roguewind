@@ -361,7 +361,7 @@ static func _stamp_town_floor(m: GameMap, floor_def: Dictionary, origin: Vector2
 			m.set_t(origin.x + x, origin.y + y, terrain[plan[y][x]])
 	_place_fixtures(m, origin, floor_def.get("fixtures", []))
 
-## Older Reedbank saves can have same-coordinate stairs in the original overworld.
+## Older saves can have same-coordinate stairs in the original overworld.
 static func make_upper_overworld(g: Game) -> GameMap:
 	var m := GameMap.new()
 	m.id = UPPER_MAP
@@ -1239,9 +1239,9 @@ static func make_dungeon(g: Game, dd: Dictionary, depth: int) -> GameMap:
 		var cp2: Vector2i = _free_spot_near(m, s2, 3)
 		if cp2.x >= 0 and df[m.idx(cp2.x, cp2.y)] < 9999:
 			m.features[m.idx(cp2.x, cp2.y)] = _make_dungeon_container(g, m, dd, cp2, depth)
-	# inhabitants
+	populate_dungeon_residents(g, m, dd)
 	var table: Array = DB.tables["spawn"][dd["table"]]
-	var count: int = 5 + depth * 2 + g.rng.range_i(0, 3)
+	var count: int = int(dd.get("wildlife_count", 5 + depth * 2 + g.rng.range_i(0, 3)))
 	var tries: int = 0
 	while count > 0 and tries < 400:
 		tries += 1
@@ -1263,6 +1263,37 @@ static func make_dungeon(g: Game, dd: Dictionary, depth: int) -> GameMap:
 			if p2.x >= 0:
 				m.add_item(p2.x, p2.y, Item.make(g.rng.pick(DB.tables["flora"]["cave"])))
 	return m
+
+## Populate verified residents on the assigned floor of either a new or a saved layout.
+static func populate_dungeon_residents(g: Game, m: GameMap, dungeon: Dictionary) -> void:
+	var residents: Array = dungeon.get("residents", [])
+	if residents.is_empty():
+		return
+	var origin: int = m.tiles.find(T.UP)
+	if origin < 0:
+		return
+	var dist: PackedInt32Array = m.distance_field(origin % m.w, origin / m.w, 9999)
+	var sites: Array[Vector2i] = []
+	for y: int in range(1, m.h - 1):
+		for x: int in range(1, m.w - 1):
+			var index: int = m.idx(x, y)
+			if dist[index] < 6 or dist[index] >= 9999 or not m.walkable(x, y) or m.features.has(index):
+				continue
+			if m.walkable(x - 1, y) and m.walkable(x + 1, y) and m.walkable(x, y - 1) and m.walkable(x, y + 1) \
+					and m.actor_at(x, y) == null:
+				sites.append(Vector2i(x, y))
+	var play_rng: Rng = g.rng
+	g.rng = Rng.new(g.seed_value ^ hash(m.id) ^ 8941)
+	for entry: Array in residents:
+		var id: String = entry[1]
+		if int(entry[0]) != m.depth or sites.is_empty() or g.disabled.has(id) or int(g.kills.get(id, 0)) > 0:
+			continue
+		if m.actors.any(func(actor: Actor) -> bool: return actor.def_id == id):
+			continue
+		var pos: Vector2i = g.rng.pick(sites)
+		sites.erase(pos)
+		g.spawn("npc:" + id, m, pos.x, pos.y)
+	g.rng = play_rng
 
 static func _clear_required_path(m: GameMap, dist: PackedInt32Array, goal: Vector2i) -> void:
 	var pos: Vector2i = goal
