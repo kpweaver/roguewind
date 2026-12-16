@@ -323,6 +323,13 @@ static func run(g: Game, npc: Actor, results: Array) -> Dictionary:
 				var it: Item = p.find_item(str(r[1]))
 				if it != null:
 					p.remove_item(it, mini(n, it.count))
+			"transfer":
+				if npc != null:
+					var held: Item = npc.find_item(str(r[1]))
+					if held != null:
+						var moved: Item = npc.remove_item(held, mini(n, held.count))
+						p.add_item(moved)
+						g.msg("You receive %s." % _count_name(str(r[1]), moved.count), "ffff60")
 			"gold":
 				p.gold = maxi(0, p.gold + int(r[1]))
 				g.msg("%s %d gold." % ["You receive" if int(r[1]) >= 0 else "You pay", absi(int(r[1]))], "ffff60")

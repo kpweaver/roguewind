@@ -62,7 +62,9 @@ Skill display names live in `rules/skills.json` (`name`).
 **Spawn specs** are a creature id, or `"npc:<npc id>"` for an NPC.
 
 **Effect entries** appear in spells, potions, ingredients, scrolls, enchantments,
-abilities, on-hit effects and diseases:
+abilities, on-hit effects and diseases. An entry with `"range": "target"` may add
+`"tiles"` to fix how far it flies; otherwise the range is worked out from its
+strength:
 
 ```json
 {"eff": "fire_damage", "min": 4, "max": 14, "dur": 1, "range": "touch", "area": 0, "arg": ""}
@@ -139,7 +141,7 @@ item: `glyph` (one character), `color`, `ench_cap` (enchanting capacity),
 
 | `type` | Extra fields |
 |---|---|
-| `weapon` | `skill`; `chop`, `slash`, `thrust` as `[min, max]`; `speed`; `reach`; `health` (durability). Optional `two_handed`, `ranged` (bows), `bound` (conjured, vanishes). |
+| `weapon` | `skill`; `chop`, `slash`, `thrust` as `[min, max]`; `speed`; `reach`; `health` (durability). Optional `two_handed`, `ranged` (bows), `bound` (conjured, vanishes), `range` (tiles a bow carries; otherwise worked out from its damage). A `reach` of 1.5 or more strikes two tiles away. |
 | `ammo` | `dmg` as `[min, max]`. |
 | `armor` | `slot`: `cuirass` `helm` `pauldrons` `greaves` `boots` `gauntlets` `shield`; `ar` (armour rating); `health`. Weight decides light/medium/heavy. |
 | `clothing` | `slot`: `robe` `ring` `amulet`. |
@@ -227,7 +229,8 @@ Rank requirements are a formula in `engine/social.gd` (`rank_requirements`), not
 
 ## towns.json
 
-Towns are stamped onto the generated overworld (144 × 90 tiles).
+Towns are stamped into local chunks at their offsets in `region.json`. The
+legacy overworld uses the coordinates in `towns.json` directly.
 
 | Field | Meaning |
 |---|---|
@@ -236,42 +239,170 @@ Towns are stamped onto the generated overworld (144 × 90 tiles).
 | `w`, `h` | Size in tiles. |
 | `walled` | Optional: ring the town with a wall. |
 | `start` | Optional `[x, y]` inside the town where a new character appears. |
-| `anchor` | Optional `[x, y]` for routes connecting this town with the overworld. Defaults to its center. |
-| `ground` | Optional terrain for the town rectangle. The default is mixed road and grass. |
-| `patches` | Optional ordered terrain rectangles with town-relative `x`, `y`, `w`, `h`, `terrain`, and an optional area `name`. They are painted before buildings. |
+| `paving` | Optional surface for the settlement streets, such as `sand` for a coastal settlement. |
+| `ground` | Optional uniform town surface before patches and buildings. |
+| `anchor` | Optional town-relative `[x, y]` for roads on the legacy overworld. |
+| `patches` | Optional terrain rectangles with town-relative `x`, `y`, `w`, `h`, `terrain`, and an optional area `name`. |
+| `encounters` | Optional town-relative `[x, y, creature_id]` positions. |
+| `fixtures` | Optional town-relative `[x, y, glyph, name]` furnishings. A fifth value gives the fixture an ID for an `inspect` script. |
 | `buildings` | List of buildings (below). |
 | `outdoor` | NPC ids placed at random in the streets. Repeat an id for several copies. |
-| `residents` | Optional town-relative `[x, y, npc_id]` placements. |
-| `encounters` | Optional town-relative `[x, y, creature_id]` placements for surrounding terrain. |
-| `fixtures` | Optional town-relative `[x, y, glyph, name]` markers that players can inspect. Add an ID as a fifth value to target a marker in an `inspect` script. |
+| `posts` | Optional list of `{npc, at}` entries for NPCs with assigned outdoor positions relative to the town corner. |
+| `containers` | Optional searchable features placed in town (below). |
+| `districts` | Optional layouts keyed by district id. Each has its own size, buildings, and outdoor residents. |
 
 Each building: `name`, `x`, `y` (relative to the town corner), `w`, `h`, `door`
-(`n`, `s`, `e` or `w`), `npcs` (NPC ids placed inside), optional `altar: true`.
-Buildings must fit inside the town and should not overlap. Roads between towns
-and to dungeons are drawn automatically.
+(`n`, `s`, `e` or `w`), `npcs` (NPC ids placed inside), optional `altar: true`
+and `stone: true` for stone exterior walls.
+Buildings must fit inside the town and should not overlap. Building
+`fixtures` use building-relative coordinates. Road links between towns and
+dungeons are drawn automatically. Supported town terrain includes `grass`,
+`road`, `sand`, `swamp`, `reeds`, `water`, `tree`, and `bridge`.
 
-Town terrain values are `grass`, `road`, `sand`, `swamp`, `reeds`,
-`water`, `tree`, and `bridge`. Build `fixtures` inside rooms with
-coordinates relative to the building. An optional building `upper` object
-has a `name`, an interior `stairs: [x, y]` offset, and optional `npcs`
-and `fixtures`. Its footprint sits directly above the ground floor. All
-upper stories share `overworld:upper`, and their paired stairs use the same
-world coordinates.
+Each container: `name`, `x`, `y` (relative to the town corner), and `items`
+(item specs). Optional `lock` and `trap` use the same values as dungeon chests.
+Use `glyph` for a one-cell prop symbol and `persistent: true` to leave the
+empty container on the map after its last item is taken. Searching opens a
+loot menu. Items left in the container stay there across saves.
+Optional `event` fires an `activate` script event with that id when searched.
+Use `type: "lookout"` for a reusable feature that fires its event without
+opening a container. A `hidden` feature appears after a `["reveal", event]`
+command targeting its event id.
 
-Terrain outside the authored town rectangles is seeded in `engine/worldgen.gd`.
+## resident_rosters.json
+
+This optional file adds names and jobs to NPCs that use the pack's simulation
+profiles. Each `residents` entry gives an NPC `id`, `name`, `job`, `town`, and
+`profile`. The `source` record id is used by the content audit. A profile can
+refer to a base NPC definition or to an entry in `profiles` that takes a `base`
+NPC and adjusts available services. Place every roster id once in its town or an
+authored floor. Jobs appear in the conversation header.
+
+Layouts can map old NPC ids to replacement roster ids in `legacy_residents`.
+When loading an older `roster_version`, the game updates those actors and
+fills missing roles in the existing settlement. Inventories, saved map
+geometry, and actors' numeric ids carry through the upgrade.
+
+## town_floors.json
+
+This optional file defines authored floors linked by ordinary `<` and `>`
+stairs. Each floor has a stable `interior:` id, a display `name`, the `town`
+id, and a signed integer `z` relative to the street. `plan` is a rectangular
+grid of `#` stone walls, `.` floors, `+` doors, and spaces for void. `landing`
+is the stair tile on that floor. Interior NPC posts use `{npc, at}` entries.
+
+The `from` object identifies the other end of the stairs. Use `building` with
+`at` relative to the building's corner to link to the surface. The optional
+`former_building` finds the corresponding building in older saved layouts.
+Use `floor` and `at` relative to another authored floor to link two interiors.
+Every link connects adjacent elevations and has a return stair. Floors save
+their residents, doors, exploration, and items as independent maps.
+
+The optional `fixtures` list uses floor-local coordinates. A floor with
+`legacy_origin` also has an absolute placement for earlier saves whose
+building stairs share coordinates on `overworld:upper`.
+
+## region.json
+
+`tiles` contains equal-width ASCII rows. Each land tile contains a 3×3 grid of
+local chunks. Terrain characters are defined in `WorldGen.REGIONAL_TERRAIN`.
+Legacy farmland characters (`"`) load as grassland.
+`origin` gives the world coordinate of the top-left tile, so expanding an edge
+does not move settlements or change visited chunk IDs. `roads` marks cheaper travel
+over the underlying biome. The world map shows the biome at those cells.
+`labels` sets geographic hover names at given cells.
+`local_roads` is a list of paths through regional coordinates. Each path has at
+least two waypoints joined by cardinal segments. The highroad follows the
+center chunks between waypoints and uses the regular chunk-edge crossings.
+`elevation` optionally gives a chunk an upper ledge. Each entry has `at` and
+`slot` for the chunk and a local `offset` for its rectangular `ledge` plan.
+Use spaces for empty sky, `.` for grass, `,` for trail, and `^` for rock.
+Non-space tiles form a solid hillside at Z 0 and the usable ledge at Z +1.
+Each `ramps` entry pairs a `lower` coordinate outside the footprint with an
+adjacent walkable `upper` coordinate on it. Both ends of every ramp must sit
+beside another ramp endpoint on their level. The plan and ramp coordinates
+use the centered 56×38 authoring area. Surface chunk IDs keep their existing
+format. The upper slice appends `:1` and saves its own explored tiles, objects,
+and actors.
+`rivers` optionally defines north-south channels across consecutive chunks.
+The `start` and `end` identify the chunks, and `channel`, `width`, and optional
+`end_row` use authored tile coordinates. `bridges` supplies local `rows` at a
+selected chunk. River bends are continuous at chunk seams.
+`towns` and `dungeons` map content ids to regional `at` coordinates and optional
+zero-based `slot` coordinates within that tile. Towns use `offset` for the corner
+of the building layout inside their chunk. A dungeon with `fixed_seed` uses the
+same generated floor layouts across games.
+An optional `entrances.json` lists closed surface markers with `name`, `at`,
+and optional `slot`. These sites have a local `>` without any interior data.
+Records marked `deferred` as `submerged` or `outside_grid` preserve the source
+location for later placement.
+Set `dungeons_open` to false in `meta.json` to close authored dungeon entries
+and defer their new quests. List dungeon IDs in `open_dungeons` to make those
+dungeons playable, including their lower floors and quests. Characters already
+inside a closed dungeon can still go up.
+Towns can list additional footprint cells in `districts`, each with a regional
+`at` coordinate, `name`, and optional `slot`. Visiting any footprint cell
+discovers the settlement and reveals its full footprint on the world map. Add
+`layout` to select a district layout from the town definition and `offset` to
+place its buildings. `upgrade: true` installs a new settlement layout in a
+chunk saved before its buildings were added. Town sites can use `ground`
+patches as below, with `deep` and `bridge` also available. `west_shore` extends
+a patch to the western edge and spans the full interior height of the chunk.
+A town with `roster_additions` can add only those actors to older populated
+chunks when its roster version changes. The full roster is used for new
+chunks. A district with `map_marker: false` participates in travel and discovery
+without adding a gold world-map cell. `rebuild_before_roster` refreshes the
+layout in saves older than that roster revision. `relocate_npcs` moves saved
+actors to the specified district layout ids.
+`map_locations` maps stable ids to `name`, `at`, and optional `districts` with
+their own `at` and display `name`. These entries provide discoverable gold
+markers and hover names for locations whose local chunks use terrain generation.
+`landmarks` is an optional list of sites with `at`, optional `slot`, `name`,
+and `text` for a readable trail marker. `pos` moves the marker from the chunk's
+trailhead. `ground` can stamp rectangles before roads are laid. Each rectangle
+has a `tile` of `water`, `reeds`, `rock`, or `sand`, a local `at`, and a
+`size`. Set `extend` to `east` or `west` to carry a rectangle to the near
+edge of the chunk. An `npcs` entry gives a pack NPC `id` and a local home
+`pos`. Authored positions use a centered 56×38 rectangle in the local chunk.
+
+`guides` maps an origin town to one travel service or a list of services. Each
+service gives the guide's NPC id and a map of destinations to fares. `boat: true`
+advertises a boat. The optional `mode` can be `guild` or `silt_strider`.
+`minutes` sets the in-game journey time, with 55 minutes as the default.
+`sanctuaries` maps town ids to wayshrine positions inside those
+towns' chunks.
 
 ## dungeons.json
 
 | Field | Meaning |
 |---|---|
 | `id`, `name` | Identity. |
-| `type` | `cave`, `tomb`, `ruin` or `shrine`. Sets the layout style and the chest table. |
+| `type` | `cave`, `tomb`, `ruin` or `shrine`. Sets the layout style and default loot profile. |
 | `x`, `y` | Entrance position on the overworld. |
 | `levels` | Number of floors. |
 | `table` | Key into `tables.json` → `spawn`. |
 | `boss` | Spawn spec placed on the last floor. |
 | `relic` | Item id placed in a chest on the last floor. |
+| `fixed_loot` | Optional item ids placed once in the final cache outside its random loot. An id shared with `relic` appears once. |
+| `loot_profile` | Optional key in `dungeon_loot.json`. Defaults to the dungeon's `type`. |
 | `min_level` | Difficulty hint; scales lock strength. |
+
+## dungeon_loot.json
+
+The optional file defines `shapes`, `profiles`, and leveled item `lists`.
+Each shape has a `glyph` and can set `secured: true` to allow random locks
+and traps. A profile defines ordinary `containers` and a final `reward`
+container. Each declares a `shape` and a `stock` array. A stock entry gives
+the `list` id and its `count` in that container.
+
+A list's `chance_none` is a percentage. Each `entries` row has a minimum
+player `level` and either an `item` or a nested `list`. Item rows can set
+`min` and `max` stack sizes. The highest eligible tier is used by default.
+`all_levels: true` includes every eligible tier. `each: true` makes the stock
+entry roll separately for each unit in its count. Repeated entries weight
+selection. A fixed find can be put in `fixed_loot` on the dungeon definition.
+Its cache is guarded and can be opened without a lockpick. The loaded map
+stores the actual contents and whether the container was opened.
 
 ## quests.json
 
@@ -356,6 +487,7 @@ Result commands are arrays:
 |---|---|
 | `["journal", quest, stage]` | Write a journal stage. |
 | `["give", item, n]`, `["take", item, n]` | Add or remove items. |
+| `["transfer", item, n]` | Move an item from the speaker's inventory to the player. |
 | `["gold", n]` | Give (or, if negative, take) gold. |
 | `["disp", n]` | Change the speaker's disposition. |
 | `["reputation", n]`, `["faction_rep", faction, n]` | Change fame or faction standing. |
@@ -424,6 +556,7 @@ Rules that react to events outside conversation. A list, checked in file order:
 | `kill` | An actor dies. | Creature or NPC id. |
 | `pickup` | The player picks up or loots an item. | Item id. |
 | `use` | The player uses an item. | Item id. |
+| `activate` | The player searches or activates a named world feature. | Feature event id. |
 | `enter` | The player enters a map, named area or town. | Start of the map id, map name or area name, or a town id. |
 | `journal` | A journal stage is written for the first time. | Quest id. |
 | `talk` | The player opens a conversation. | NPC id. |
@@ -484,7 +617,7 @@ rename them through `name` only and do not add new ids expecting them to work.
 
 ## tables.json
 
-One object with seven tables.
+One object with the following tables.
 
 | Table | Shape | Used for |
 |---|---|---|
@@ -493,8 +626,16 @@ One object with seven tables.
 | `spawn` | key → list of `[spawn spec, minimum floor]` | Dungeon inhabitants; keys are named by `table` on dungeons. Floor 0 = anywhere. |
 | `wild` | biome → list of creature ids | Overworld wildlife. Biomes: `sand`, `swamp`, `grass`, `ash`. |
 | `flora` | biome → list of ingredient ids | Plants to pick. Biomes as above, plus `cave`. |
+| `plants` | ingredient id → style | Optional plant on a local chunk. Give it a CP437 `glyph`, a hex `color`, and an optional `name` for the plant if it differs from the ingredient. |
 | `shops` | key → list of item specs | Merchant stock; keys are named by `sells` on NPCs. |
 | `diseases` | id → `{name, effects}` | Diseases; ids are named by `disease` on creatures. |
+
+An optional `outdoor_flora.json` takes precedence over the biome `flora` table
+on newly generated regional chunks. Each entry has `at: [x, y]` in world-map
+coordinates and a `plants` dictionary with a positive abundance count for each
+styled ingredient. World cells absent from the file have no outdoor harvest
+placements. A plant style can set `water` to use shallow water or `rare` to keep
+its abundance low. The local Collectibles key uses the same styles.
 
 ## Ids the engine depends on
 

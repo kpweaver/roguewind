@@ -16,6 +16,7 @@ var next_pulse: int = Rules.TPS
 var log: Array = []               # [text, colour]
 var next_id: int = 1
 var quests: Dictionary = {}       # id -> "active" | "done"
+var discovered_towns: Dictionary = {}
 var kills: Dictionary = {}
 var journal: Dictionary = {}      # quest id -> highest stage reached
 var journal_log: Array = []       # [{q, i, day}] in the order written
@@ -42,15 +43,20 @@ static func new_game(seed_v: int, build: Dictionary) -> Game:
 	var g := Game.new()
 	g.seed_value = seed_v
 	g.rng = Rng.new(seed_v)
-	g.map = WorldGen.make_overworld(g)
+	var start_id: String = DB.meta["start_town"]
+	if DB.region.is_empty():
+		g.map = WorldGen.make_overworld(g)
+	else:
+		g.map = g.get_map(WorldGen.local_id(WorldGen.site_chunk(DB.region["towns"][start_id])))
 	g.maps[g.map.id] = g.map
 	g.player = CharGen.make_player(g, build)
-	var td: Dictionary = DB.towns[DB.meta["start_town"]]
+	var td: Dictionary = WorldGen.town_layout(start_id)
 	var st: Array = td.get("start", [int(td["w"]) / 2, int(td["h"]) / 2])
 	var p: Vector2i = g.map.free_near(int(td["x"]) + int(st[0]), int(td["y"]) + int(st[1]), 4)
 	g.player.x = p.x
 	g.player.y = p.y
 	g.map.actors.append(g.player)
+	g._discover_settlement()
 	for tid: String in DB.meta.get("start_topics", []):
 		g.topics[tid] = true
 	g.msg(DB.meta["intro"], "c0c0ff")
@@ -141,13 +147,164 @@ func give(a: Actor, it: Item) -> void:
 # ---------------------------------------------------------------- travel / fov
 func get_map(map_id: String) -> GameMap:
 	if not maps.has(map_id):
-		if map_id == WorldGen.UPPER_MAP:
+		var parts: PackedStringArray = map_id.split(":")
+		if parts[0] == "local":
+			var chunk: Vector2i = WorldGen.local_coords(map_id)
+			maps[map_id] = WorldGen.make_upper_ledge(chunk) if WorldGen.local_elevation(map_id) == 1 else WorldGen.make_local(self, chunk)
+		elif map_id == WorldGen.UPPER_MAP:
 			maps[map_id] = WorldGen.make_upper_overworld(self)
+		elif DB.town_floors.has(map_id):
+			maps[map_id] = WorldGen.make_town_floor(self, DB.town_floors[map_id])
 		else:
-			var parts: PackedStringArray = map_id.split(":")
-			maps[map_id] = WorldGen.make_dungeon(self, DB.dungeons[parts[0]], int(parts[1]))
+			var depth: int = int(parts[1])
+			var fixed_seed: int = int(DB.region.get("dungeons", {}).get(parts[0], {}).get("fixed_seed", 0))
+			var play_rng: Rng = rng
+			rng = Rng.new(fixed_seed + depth if fixed_seed != 0 else seed_value ^ hash(map_id))
+			maps[map_id] = WorldGen.make_dungeon(self, DB.dungeons[parts[0]], depth)
+			rng = play_rng
 		Scripting.on_map_created(self, maps[map_id])
 	return maps[map_id]
+
+func regional_position() -> Vector2i:
+	if map.kind == "local":
+		return WorldGen.region_for_chunk(WorldGen.local_coords(map.id))
+	if DB.town_floors.has(map.id):
+		var town: String = DB.town_floors[map.id]["town"]
+		return WorldGen.coords(DB.region["towns"][town]["at"])
+	if DB.region.is_empty():
+		return Vector2i(-1, -1)
+	var site: Dictionary = DB.region["dungeons"].get(map.id.get_slice(":", 0), {})
+	if not site.is_empty():
+		return WorldGen.coords(site["at"])
+	# Legacy overland saves can join the region from the nearest settlement.
+	var nearest := Vector2i(-1, -1)
+	var distance: float = INF
+	for id: String in DB.region["towns"]:
+		var town: Dictionary = DB.towns[id]
+		var d: float = Vector2(player.x - int(town["x"]) - int(town["w"]) / 2,
+			player.y - int(town["y"]) - int(town["h"]) / 2).length_squared()
+		if d < distance:
+			distance = d
+			nearest = WorldGen.coords(DB.region["towns"][id]["at"])
+	return nearest
+
+func current_settlement_name() -> String:
+	if DB.town_floors.has(map.id):
+		return DB.towns[DB.town_floors[map.id]["town"]]["name"]
+	for label: Dictionary in map.labels:
+		var id: String = label.get("town", "")
+		if not DB.towns.has(id) or (int(label["w"]) == map.w and int(label["h"]) == map.h):
+			continue
+		var bounds := Rect2i(int(label["x"]), int(label["y"]), int(label["w"]), int(label["h"]))
+		if bounds.has_point(Vector2i(player.x, player.y)):
+			return DB.towns[id]["name"]
+	return ""
+
+func _discover_settlement() -> void:
+	var id: String = ""
+	if map.kind == "local":
+		var at: Vector2i = regional_position()
+		id = WorldGen.regional_town(at)
+		if id == "":
+			id = WorldGen.regional_map_location(at)
+	elif map.kind == "overworld":
+		for label: Dictionary in map.labels:
+			if Rect2i(int(label["x"]), int(label["y"]), int(label["w"]), int(label["h"])).has_point(Vector2i(player.x, player.y)):
+				id = str(label.get("town", ""))
+				if id != "":
+					break
+	if id != "" and not discovered_towns.has(id):
+		discovered_towns[id] = true
+		var site: Dictionary = DB.towns[id] if DB.towns.has(id) else DB.region["map_locations"][id]
+		msg("%s marked on your world map." % site["name"], "edcb77")
+
+func regional_step(direction: Vector2i) -> String:
+	if not (map.kind in ["local", "overworld"]) or map.dark or can_rest() != "":
+		return "You need a clear route out before traveling overland."
+	if map.kind == "local" and WorldGen.local_elevation(map.id) != 0:
+		return "Descend to the road before traveling overland."
+	if absi(direction.x) + absi(direction.y) != 1:
+		return "Choose a cardinal direction on the region map."
+	var destination: Vector2i = regional_position() + direction
+	var ground: String = WorldGen.terrain_at(destination)
+	if ground == "~":
+		return "The sea blocks your route."
+	var terrain: Array = WorldGen.REGIONAL_TERRAIN[WorldGen.travel_terrain_at(destination)]
+	var fatigue: float = float(terrain[3]) * (1.0 + player.enc_ratio() * 0.5)
+	if player.enc_ratio() > 1.0 or player.fp <= fatigue:
+		return "You are too laden or tired to travel. Rest or lighten your load."
+	advance_journey(int(terrain[2]))
+	if game_over:
+		return "You perish on the journey."
+	player.fp -= fatigue
+	var chunk: Vector2i = destination * WorldGen.CHUNKS_PER_TILE + WorldGen.CENTER_CHUNK
+	var settlement: bool = WorldGen.regional_town(destination) != ""
+	var wildlife: Array = [] if settlement else WorldGen.regional_wildlife(ground, destination, player.level)
+	if not wildlife.is_empty() and rng.roll100() < int(terrain[4]):
+		var encounter_chunk: Vector2i = chunk - direction
+		var encounter_map: GameMap = get_map(WorldGen.local_id(encounter_chunk))
+		var arrival: Vector2i = encounter_map.free_near(encounter_map.w / 2, encounter_map.h / 2)
+		travel(encounter_map.id, "", arrival)
+		var foe_at: Vector2i = map.free_near(arrival.x + direction.x * 5, arrival.y + direction.y * 5)
+		if foe_at.x >= 0:
+			var enemy: Actor = spawn(rng.pick(wildlife), map, foe_at.x, foe_at.y)
+			enemy.aware = true
+			enemy.last_seen = arrival
+		msg("Wildlife interrupts your journey. You leave the trail.", "ff9060")
+		return "encounter"
+	var dest: GameMap = get_map(WorldGen.local_id(chunk))
+	travel(dest.id, "", dest.free_near(dest.w / 2, dest.h / 2, 30))
+	return ""
+
+func advance_journey(minutes: int) -> void:
+	var end: int = now + Rules.secs(float(minutes * 60) / Rules.c("fTimeScale"))
+	# Walking uses up effect durations and still ticks poison and healing.
+	while next_pulse <= end and not game_over and player.effects.any(func(e: Dictionary) -> bool: return int(e["left"]) >= 0):
+		now = next_pulse
+		next_pulse += Rules.TPS
+		Magic.tick_effects(self, player)
+	if game_over:
+		return
+	now = end
+	next_pulse = now + Rules.TPS
+	player.next_tick = now
+	Scripting.pulse(self)
+
+func town_arrival(id: String) -> void:
+	var dest: GameMap = get_map(WorldGen.local_id(WorldGen.site_chunk(DB.region["towns"][id])))
+	var town: Dictionary = WorldGen.town_layout(id, Vector2i(dest.w, dest.h))
+	var start: Vector2i = WorldGen.coords(town.get("start", [int(town["w"]) / 2, int(town["h"]) / 2]))
+	var pos: Vector2i = dest.free_near(int(town["x"]) + start.x, int(town["y"]) + start.y, 20)
+	travel(dest.id, "", pos)
+
+func guided_journey(origin: String, destination: String, provider: String = "") -> void:
+	if WorldGen.regional_town(regional_position()) != origin:
+		return
+	for guide: Dictionary in DB.travel_services(origin):
+		if not guide["routes"].has(destination) or (provider != "" and guide["npc"] != provider):
+			continue
+		var fare: int = int(guide["routes"][destination])
+		if player.gold >= fare:
+			player.gold -= fare
+			advance_journey(int(guide.get("minutes", 55)))
+			if not game_over:
+				town_arrival(destination)
+		return
+
+func shrine_passage() -> void:
+	var here: Vector2i = regional_position()
+	var best: String = ""
+	var distance: float = INF
+	for id: String in DB.region.get("sanctuaries", []):
+		var d: float = here.distance_squared_to(WorldGen.coords(DB.region["towns"][id]["at"]))
+		if d < distance:
+			best = id
+			distance = d
+	if best != "":
+		var dest: GameMap = get_map(WorldGen.local_id(WorldGen.site_chunk(DB.region["towns"][best])))
+		var shrine: Vector2i = WorldGen.authored_tile(WorldGen.coords(DB.region["sanctuaries"][best]),
+			Vector2i(dest.w, dest.h))
+		travel(dest.id, "", dest.free_near(shrine.x, shrine.y, 10))
 
 func travel(map_id: String, from_id: String, pos: Vector2i = Vector2i(-1, -1)) -> void:
 	var dest: GameMap = get_map(map_id)
@@ -163,6 +320,8 @@ func travel(map_id: String, from_id: String, pos: Vector2i = Vector2i(-1, -1)) -
 			var f: Dictionary = dest.features[k]
 			if f.get("type", "") == "stairs" and f.get("to", "") == from_id:
 				pos = Vector2i(k % dest.w, k / dest.w)
+				if f.get("town_floor", false):
+					pos = dest.free_near(pos.x, pos.y)
 				break
 	if pos.x < 0:
 		pos = dest.free_near(dest.w / 2, dest.h / 2, 30)
@@ -170,15 +329,22 @@ func travel(map_id: String, from_id: String, pos: Vector2i = Vector2i(-1, -1)) -
 	player.x = pos.x
 	player.y = pos.y
 	map.actors.append(player)
+	_discover_settlement()
 	for a: Actor in map.actors:
 		if not a.is_player:
 			a.next_tick = maxi(a.next_tick, now + rng.range_i(20, 120))
 	for a: Actor in followers:
+		if a.summon_until >= 0 and now >= a.summon_until:
+			continue
 		var fp: Vector2i = map.free_near(pos.x, pos.y, 3)
+		if fp.x < 0:
+			continue
 		a.x = fp.x
 		a.y = fp.y
 		map.actors.append(a)
-	msg("You enter %s." % map.name, "ffff80")
+	var settlement: String = current_settlement_name()
+	if settlement != "":
+		msg("You enter %s." % settlement, "ffff80")
 	update_fov()
 	Scripting.check_area(self)
 
@@ -228,13 +394,13 @@ func run() -> void:
 		now = maxi(now, a.next_tick)
 		if a.is_player:
 			if a.is_helpless(now) and not game_over:
-				a.next_tick = now + Rules.TPS
+				spend(a, Rules.act("aWaitSeconds"))
 				continue
 			update_fov()
 			return
 		AI.take_turn(self, a)
 		if a.next_tick <= now:
-			a.next_tick = now + Rules.TPS
+			spend(a, Rules.act("aWaitSeconds"))
 
 func _next_actor() -> Actor:
 	var best: Actor = null
@@ -247,6 +413,7 @@ func _next_actor() -> Actor:
 
 func spend(a: Actor, ticks: int) -> void:
 	a.next_tick = now + maxi(1, ticks)
+	a.staggered = 0
 
 ## Once per simulated second: effects, regeneration, perception.
 func _pulse() -> void:
@@ -306,6 +473,8 @@ func _perception() -> void:
 		a.last_seen = Vector2i(player.x, player.y)
 		if not a.aware:
 			a.aware = true
+			# Whatever it was idling at, it reacts within the reaction time.
+			a.next_tick = mini(a.next_tick, now + Rules.act("aReactionSeconds"))
 			if a.side == "hostile" and map.is_visible(a.x, a.y):
 				msg("%s notices you!" % The(a), "ff8060")
 	player.detected = noticed
@@ -317,16 +486,23 @@ func end_turn() -> void:
 	run()
 
 func act_wait() -> void:
-	spend(player, Rules.TPS)
+	spend(player, Rules.act("aWaitSeconds"))
 	run()
 
 func act_move(dx: int, dy: int) -> void:
 	var nx: int = player.x + dx
 	var ny: int = player.y + dy
-	player.facing = Vector2i(dx, dy)
+	var step := Vector2i(dx, dy)
+	var ramp: Dictionary = map.feature_at(player.x, player.y)
+	if ramp.get("type") == "ramp" and WorldGen.coords(ramp["step"]) == step:
+		_walk_ramp(ramp, step)
+		return
+	if not map.inb(nx, ny) and map.kind == "local" and WorldGen.local_elevation(map.id) == 0:
+		_cross_chunk(Vector2i(nx, ny))
+		return
+	player.facing = step
 	var other: Actor = map.actor_at(nx, ny)
-	if other == null and player.weapon() != null and float(player.weapon().d.get("reach", 1.0)) >= 1.5 \
-			and not player.weapon().d.get("ranged", false):
+	if other == null and Combat.reach_tiles(player) >= 2:
 		var far: Actor = map.actor_at(nx + dx, ny + dy)
 		if far != null and far.side == "hostile" and map.walkable(nx, ny):
 			other = far
@@ -354,12 +530,50 @@ func act_move(dx: int, dy: int) -> void:
 	_step_player(nx, ny)
 	run()
 
+func _walk_ramp(ramp: Dictionary, step: Vector2i) -> void:
+	player.facing = step
+	if player.enc_ratio() > 1.0:
+		msg("You are overburdened and cannot move.", "ff8060")
+		return
+	var dest: GameMap = get_map(ramp["to"])
+	var pos: Vector2i = WorldGen.authored_tile(WorldGen.coords(ramp["landing"]), Vector2i(dest.w, dest.h))
+	if not dest.walkable(pos.x, pos.y) or dest.actor_at(pos.x, pos.y) != null:
+		msg("The ramp landing is blocked.", "d0b580")
+		return
+	_spend_walk(dest.cost_mult(pos.x, pos.y))
+	travel(dest.id, map.id, pos)
+	_arrive(pos.x, pos.y)
+	run()
+
+func _cross_chunk(next: Vector2i) -> void:
+	var step := Vector2i(signi(next.x - clampi(next.x, 0, map.w - 1)), signi(next.y - clampi(next.y, 0, map.h - 1)))
+	if step.x != 0 and step.y != 0 or player.enc_ratio() > 1.0:
+		return
+	var chunk: Vector2i = WorldGen.local_coords(map.id) + step
+	if not WorldGen.has_local_chunk(chunk):
+		return
+	var dest: GameMap = get_map(WorldGen.local_id(chunk))
+	var from_size := Vector2i(map.w, map.h)
+	var dest_size := Vector2i(dest.w, dest.h)
+	var along_edge: Vector2i = (next - from_size / 2) * Vector2i(1 - absi(step.x), 1 - absi(step.y))
+	var pos: Vector2i = WorldGen.trail_edge(-step, dest_size) + along_edge
+	if not dest.walkable(pos.x, pos.y) or dest.actor_at(pos.x, pos.y) != null:
+		return
+	spend(player, Rules.act("aInteractSeconds"))
+	travel(dest.id, map.id, pos)
+	run()
+
 func _step_player(nx: int, ny: int) -> void:
-	var speed: float = player.move_speed()
-	var ticks: int = int(Rules.move_ticks(speed) * map.cost_mult(nx, ny))
-	var dt: float = float(ticks) / Rules.TPS
 	player.x = nx
 	player.y = ny
+	_spend_walk(map.cost_mult(nx, ny))
+	_arrive(nx, ny)
+	if map.kind == "overworld":
+		_discover_settlement()
+
+func _spend_walk(cost: float) -> void:
+	var ticks: int = int(Rules.move_ticks(player.move_speed()) * cost)
+	var dt: float = float(ticks) / Rules.TPS
 	var enc: float = player.enc_ratio()
 	if player.sneaking:
 		player.fp -= Rules.sneak_fatigue_per_sec(enc) * dt
@@ -371,7 +585,6 @@ func _step_player(nx: int, ny: int) -> void:
 			player.running = false
 			msg("You are too exhausted to run.", "ff8060")
 	spend(player, ticks)
-	_arrive(nx, ny)
 
 func _arrive(nx: int, ny: int) -> void:
 	var here: Array = map.items_at(nx, ny)
@@ -383,7 +596,7 @@ func _arrive(nx: int, ny: int) -> void:
 	if not f.is_empty():
 		match str(f["type"]):
 			"stairs": msg("There is a %s here (%s)." % ["passage", f.get("name", "")], "909090")
-			"chest": msg("There is a chest here.", "909090")
+			"chest", "container", "lookout": msg("You see the %s here." % str(f.get("name", f["type"])), "909090")
 			"altar": msg("There is an altar here.", "909090")
 			"fixture":
 				if f.has("id"):
@@ -446,7 +659,7 @@ func _open_door(x: int, y: int) -> void:
 	map.set_t(x, y, T.DOOR_OPEN)
 	map.features.erase(map.idx(x, y))
 	msg("You open the door.")
-	spend(player, Rules.secs(0.5))
+	spend(player, Rules.act("aDoorSeconds"))
 	run()
 
 func act_close_door() -> void:
@@ -456,7 +669,7 @@ func act_close_door() -> void:
 		if map.get_t(x, y) == T.DOOR_OPEN and map.actor_at(x, y) == null and map.items_at(x, y).is_empty():
 			map.set_t(x, y, T.DOOR)
 			msg("You close the door.")
-			spend(player, Rules.secs(0.5))
+			spend(player, Rules.act("aDoorSeconds"))
 			run()
 			return
 	msg("There is no open door beside you.")
@@ -477,7 +690,7 @@ func act_pickup(it: Item = null) -> void:
 	var here: Array = map.items_at(player.x, player.y)
 	if here.is_empty():
 		var f: Dictionary = map.feature_at(player.x, player.y)
-		if f.get("type", "") == "chest":
+		if f.get("type", "") in ["chest", "container", "plant"]:
 			act_interact()
 			return
 		msg("There is nothing here to pick up.")
@@ -487,7 +700,7 @@ func act_pickup(it: Item = null) -> void:
 	map.take_item(player.x, player.y, it)
 	give(player, it)
 	msg("You pick up %s." % it.label())
-	spend(player, Rules.secs(Rules.c("aPickupSeconds")))
+	spend(player, Rules.act("aPickupSeconds"))
 	run()
 
 func act_drop(it: Item, n: int = -1) -> void:
@@ -496,7 +709,7 @@ func act_drop(it: Item, n: int = -1) -> void:
 	var d: Item = player.remove_item(it, n)
 	map.add_item(player.x, player.y, d)
 	msg("You drop %s." % d.label())
-	spend(player, Rules.secs(Rules.c("aPickupSeconds")))
+	spend(player, Rules.act("aPickupSeconds"))
 	run()
 
 func act_equip(it: Item) -> void:
@@ -515,7 +728,7 @@ func act_equip(it: Item) -> void:
 		player.equip_item(it)
 		msg("You equip %s." % it.name())
 	player.clamp_stats()
-	spend(player, Rules.secs(Rules.c("aEquipSeconds")))
+	spend(player, Rules.act("aEquipSeconds"))
 	run()
 
 ## Use / consume an item. Returns a UI request type if a sub-screen is needed.
@@ -531,16 +744,16 @@ func act_use(it: Item) -> void:
 				effs.append(c)
 			Magic.apply_effects(self, player, player, effs, it.name())
 			player.remove_item(it, 1)
-			spend(player, Rules.secs(Rules.c("aUseItemSeconds")))
+			spend(player, Rules.act("aUseItemSeconds"))
 		"ingredient":
 			Crafting.eat(self, it)
-			spend(player, Rules.secs(Rules.c("aUseItemSeconds")))
+			spend(player, Rules.act("aUseItemSeconds"))
 		"scroll":
 			ui_request = {"type": "cast_item", "item": it}
 			return
 		"book":
 			Progression.read_book(self, it)
-			spend(player, Rules.secs(5.0))
+			spend(player, Rules.act("aReadSeconds"))
 		"apparatus":
 			ui_request = {"type": "alchemy"}
 			return
@@ -573,39 +786,106 @@ func act_interact() -> void:
 		msg("There is nothing here to use.")
 		return
 	match str(f["type"]):
+		"ramp":
+			msg("Walk along the slope to change elevation.")
+		"corpse":
+			msg("You find the body of %s." % DB.npcs[f["resident"]]["name"])
+		"dungeon_entrance":
+			msg("%s is closed." % f["name"], "d0b580")
 		"stairs":
 			var from_id: String = map.id
-			var dest_id: String = f["to"]
+			var to_id: String = f["to"]
+			var from_legacy_stairs: bool = f.get("same_xy", false)
 			var landing := Vector2i(-1, -1)
-			if f.get("same_xy", false):
-				landing = get_map(dest_id).free_near(player.x, player.y, 1)
+			if from_legacy_stairs:
+				landing = get_map(to_id).free_near(player.x, player.y, 1)
 				if landing.x < 0:
 					msg("The stair landing is blocked.")
 					return
-			spend(player, Rules.secs(1.0))
-			travel(dest_id, from_id, landing)
+			if not from_legacy_stairs and not f.get("town_floor", false) and map.get_t(player.x, player.y) == T.DOWN \
+					and not DB.dungeon_is_open(to_id.get_slice(":", 0)):
+				msg("%s is closed." % f.get("name", "The entrance"), "d0b580")
+				return
+			if not f.get("town_floor", false) and map.kind in ["overworld", "local"] and to_id.ends_with(":1"):
+				# Legacy and regional portals can both reach the same saved dungeon.
+				var dungeon: GameMap = get_map(to_id)
+				for k: int in dungeon.features:
+					if dungeon.tiles[k] == T.UP:
+						dungeon.features[k]["to"] = from_id
+						break
+				msg("You enter %s." % f["name"])
+			spend(player, Rules.act("aInteractSeconds"))
+			travel(to_id, from_id, landing)
 			run()
 		"fixture":
 			msg("You see %s." % f["name"])
 			if f.has("id"):
 				Scripting.fire(self, "inspect", str(f["id"]))
-		"chest":
-			if int(f.get("lock", 0)) > 0 or str(f.get("trap", "")) != "":
-				if not Thievery.open_secured(self, f, "chest"):
-					run()
-					return
-			var items: Array = f["items"]
-			if items.is_empty():
-				msg("The chest is empty.")
-			else:
-				for it: Item in items:
-					map.add_item(player.x, player.y, it)
-				msg("You open the chest and spill out its contents (%d things)." % items.size(), "ffff80")
-			map.features.erase(map.idx(player.x, player.y))
-			spend(player, Rules.secs(1.0))
+			spend(player, Rules.act("aInteractSeconds"))
 			run()
+		"chest", "container":
+			_search_container(f)
 		"altar":
 			ui_request = {"type": "altar"}
+		"plant":
+			var it: Item = Item.make(f["item"])
+			map.features.erase(map.idx(player.x, player.y))
+			give(player, it)
+			msg("You harvest %s." % it.label(), "a9d087")
+			spend(player, Rules.act("aPickupSeconds"))
+			run()
+		"lookout":
+			Scripting.fire(self, "activate", str(f["event"]))
+			spend(player, Rules.act("aInteractSeconds"))
+			run()
+		"marker":
+			msg(str(f["text"]))
+
+func _search_container(container: Dictionary) -> void:
+	if not Thievery.open_secured(self, container, str(container.get("name", "container"))):
+		run()
+		return
+	if not container.get("opened", false):
+		container["opened"] = true
+		var stacks: Array[Item] = []
+		for it: Item in container["items"]:
+			Item.add_to_stacks(stacks, it)
+		container["items"] = stacks
+		var event: String = container.get("event", "")
+		container.erase("event")
+		if event != "":
+			Scripting.fire(self, "activate", event)
+		spend(player, Rules.act("aInteractSeconds"))
+		run()
+	if game_over or not is_same(map.feature_at(player.x, player.y), container):
+		return
+	if container["items"].is_empty() and not container.get("persistent", false):
+		map.features.erase(map.idx(player.x, player.y))
+	if ui_request.is_empty():
+		ui_request = {"type": "loot", "container": container}
+
+## Take the selected stack, or all remaining stacks when no item is supplied.
+func act_take_from_container(container: Dictionary, item: Item = null) -> void:
+	if game_over or not is_same(map.feature_at(player.x, player.y), container) \
+			or not container.get("opened", false) or int(container.get("lock", 0)) > 0 or container.get("trap", "") != "":
+		return
+	var stock: Array = container["items"]
+	if stock.is_empty() or (item != null and not stock.has(item)):
+		return
+	var found: Array = stock.duplicate() if item == null else [item]
+	for it: Item in found:
+		stock.erase(it)
+	if stock.is_empty() and not container.get("persistent", false):
+		map.features.erase(map.idx(player.x, player.y))
+	for it: Item in found:
+		var label: String = it.label()
+		give(player, it)
+		if item != null:
+			msg("You take %s." % label, "ffff80")
+	if item == null:
+		msg("You empty the %s." % str(container.get("name", "container")), "ffff80")
+	spend(player, Rules.act("aPickupSeconds"))
+	run()
 
 func can_rest() -> String:
 	for a: Actor in map.actors:

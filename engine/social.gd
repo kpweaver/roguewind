@@ -126,7 +126,7 @@ static func persuade(g: Game, npc: Actor, mode: String) -> void:
 	var roll: int = g.rng.roll100()
 	var success: bool = roll <= int(target)
 	var change: int = Rules.persuasion_change(target, roll)
-	g.spend(p, Rules.secs(3.0))
+	g.spend(p, Rules.act("aPersuadeSeconds"))
 	if bribe > 0:
 		p.gold -= bribe
 		npc.gold += bribe
@@ -278,6 +278,8 @@ static func quest_for(g: Game, npc: Actor) -> Dictionary:
 		var q: Dictionary = DB.quests[qid]
 		if q["giver"] != npc.def_id or g.quests.get(qid, "") == "done":
 			continue
+		if q.has("dungeon") and not DB.dungeon_is_open(q["dungeon"]) and not g.quests.has(qid):
+			continue
 		return q
 	return {}
 
@@ -303,6 +305,8 @@ static func quest_talk(g: Game, npc: Actor) -> String:
 		g.msg("New task: %s" % q["title"], "ffff60")
 		return q["offer"]
 	if not quest_ready(g, q):
+		if q.has("dungeon") and not DB.dungeon_is_open(q["dungeon"]):
+			return "The entrance is closed for now."
 		return "Is it done? No? Then why are you here? (%s)" % q["title"]
 	if q["type"] == "fetch":
 		p.remove_item(p.find_item(q["target"]), 1)

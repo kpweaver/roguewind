@@ -56,7 +56,7 @@ static func brew(g: Game, ings: Array) -> Item:
 		g.msg("Choose at least two ingredients.")
 		return null
 	var shared: Array = shared_effects(ings)
-	g.spend(p, Rules.secs(10.0))
+	g.spend(p, Rules.act("aBrewSeconds"))
 	for ing: Item in ings:
 		p.remove_item(ing, 1)
 	var factor: float = Rules.alchemy_factor(p.skill("alchemy"), p.attr("int"), p.attr("luc"))
@@ -92,7 +92,7 @@ static func repair(g: Game, hammer: Item, target: Item) -> void:
 	if not target.d.has("health") or target.condition >= float(target.d["health"]):
 		g.msg("That does not need repair.")
 		return
-	g.spend(p, Rules.secs(3.0))
+	g.spend(p, Rules.act("aRepairSeconds"))
 	var x: float = Rules.repair_roll_target(p.skill("armorer"), p.attr("str"), p.attr("luc"), p.fterm())
 	var roll: int = g.rng.roll100()
 	hammer.condition -= 1.0
@@ -195,7 +195,7 @@ static func enchant(g: Game, it: Item, gem: Item, mode: String, effects: Array, 
 			return false
 		p.gold -= gold
 	else:
-		g.spend(p, Rules.secs(30.0))
+		g.spend(p, Rules.act("aEnchantSeconds"))
 		var ch: float = Rules.enchant_chance(p.skill("enchant"), p.attr("int"), p.attr("luc"), pts, constant) * p.fterm()
 		if g.rng.roll100() >= int(ch):
 			p.remove_item(gem, 1)
@@ -231,7 +231,7 @@ static func recharge(g: Game, gem: Item, it: Item) -> void:
 		g.msg("That item holds no charge.")
 		return
 	var x: float = (p.skill("enchant") + 0.25 * p.attr("int") + 0.125 * p.attr("luc")) * p.fterm()
-	g.spend(p, Rules.secs(3.0))
+	g.spend(p, Rules.act("aRechargeSeconds"))
 	if g.rng.roll100() < int(x):
 		it.charge = minf(float(it.ench["max_charge"]), it.charge + gem.soul * clampf(x / 100.0, 0.25, 1.0))
 		g.msg("You recharge the %s." % it.name(), "a0e0ff")

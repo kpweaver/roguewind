@@ -1,4 +1,12 @@
 [
+{"id": "deadtaxman_body", "on": "activate", "target": "processus_body", "result": [["journal", "mv_deadtaxman", 10], ["topic", "murder_processus"]]},
+{"id": "beacon_lookout_idle", "on": "activate", "target": "harbor_watch", "repeat": true, "if": [{"journal": "beacon_oil", "op": "!=", "v": 10}],
+ "result": [["msg", "You can see the low southern shore from the lighthouse."]]},
+{"id": "beacon_lookout", "on": "activate", "target": "harbor_watch", "if": [{"journal": "beacon_oil", "op": "=", "v": 10}, {"world": "night"}],
+ "result": [["msg", "A blue flame flickers beneath the tide gauge. You see a hatch open just above the south shore."], ["reveal", "beacon_cache"], ["journal", "beacon_oil", 20]]},
+{"id": "beacon_lookout_day", "on": "activate", "target": "harbor_watch", "repeat": true, "if": [{"journal": "beacon_oil", "op": "=", "v": 10}, {"world": "night", "op": "=", "v": 0}],
+ "result": [["msg", "The south shore is quiet. Hrisskar asked you to watch after dark."]]},
+{"id": "beacon_cache_loot", "on": "pickup", "target": "beacon_oil", "result": [["journal", "beacon_oil", 30]]},
 {"id": "demo_errand_note", "on": "journal", "target": "demo_errand", "stage": 20, "result": [["msg", "(demo script) The trader's answer has been noted. Return to the fisher."]]},
 {"id": "demo_errand_shortcut", "on": "kill", "target": "trader_mirelle", "if": [{"journal": "demo_errand", "op": "<", "v": 100}, {"journal": "demo_errand", "op": ">=", "v": 10}], "result": [["msg", "(demo script) With the trader dead, the fisher's message can never be delivered."]]},
 {"id":"reedbank_examine_body","on":"inspect","target":"reedbank_body","result":[["msg","A customs badge reads Maren Varro. A torn counterfoil is caught in his sleeve."],["give","reedbank_counterfoil",1],["topic","reedbank_case"],["journal","reedbank_account",10]]},

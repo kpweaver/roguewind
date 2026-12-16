@@ -186,6 +186,9 @@ def extract(path: Path) -> dict:
             entries = [text_value(raw) for key, raw in fields if key == id_field]
             levels = [number(raw, "H")[0] for key, raw in fields if key == b"INTV"]
             entry["entries"] = [{"id": item, "level": level} for item, level in zip(entries, levels, strict=True)]
+            if kind == "LEVI":
+                list_flags, = number(data[b"DATA"], "I")
+                entry.update(chance_none=data[b"NNAM"][0], each=bool(list_flags & 1), all_levels=bool(list_flags & 2))
         if not entry["id"] and entry["id"] != 0:
             entry["id"] = f"record:{offset}"
         result.setdefault(kind, []).append(entry)

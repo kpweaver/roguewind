@@ -20,6 +20,22 @@ static func spell_needs_target(sp_effects: Array) -> String:
 			r = "touch"
 	return r
 
+## How far a bundle's ranged effects fly, in tiles; 0 if none are ranged. An
+## effect entry may set its own `tiles`.
+static func range_tiles(effects: Array) -> int:
+	var power: float = 0.0
+	var fixed: int = 0
+	var any: bool = false
+	for e: Dictionary in effects:
+		if str(e.get("range", "self")) != "target":
+			continue
+		any = true
+		fixed = maxi(fixed, int(e.get("tiles", 0)))
+		power += 0.5 * (float(e.get("min", 1)) + float(e.get("max", 1))) * maxf(1.0, float(e.get("dur", 1)))
+	if not any:
+		return 0
+	return fixed if fixed > 0 else Rules.spell_range(power)
+
 ## Cast a known spell. Returns false if it could not even be attempted.
 static func cast(g: Game, a: Actor, spell_id: String, tx: int, ty: int) -> bool:
 	var sp: Dictionary = DB.spells[spell_id]
@@ -33,7 +49,7 @@ static func cast(g: Game, a: Actor, spell_id: String, tx: int, ty: int) -> bool:
 		if a.is_player:
 			g.msg("You do not have enough magicka to cast %s." % sp["name"], "8080ff")
 		return false
-	g.spend(a, Rules.secs(Rules.c("aCastSeconds")))
+	g.spend(a, Rules.act("aCastSeconds"))
 	if a.has_eff("invisibility"):
 		a.remove_effects_named("invisibility")
 	if is_power:
@@ -72,7 +88,10 @@ static func deliver(g: Game, a: Actor, effects: Array, tx: int, ty: int, src: St
 	if not target_effs.is_empty():
 		var end := Vector2i(a.x, a.y)
 		var hit: Actor = null
+		var reach: int = range_tiles(target_effs)
 		for c: Vector2i in g.map.line(a.x, a.y, tx, ty):
+			if maxi(absi(c.x - a.x), absi(c.y - a.y)) > reach:
+				break
 			if not g.map.transparent(c.x, c.y) and g.map.actor_at(c.x, c.y) == null and g.map.get_t(c.x, c.y) != GameMap.T.DOOR:
 				break
 			end = c
@@ -145,6 +164,10 @@ static func apply_effect(g: Game, caster: Actor, target: Actor, e: Dictionary, s
 				g.msg("You have set no anchor.")
 			elif caster.is_player:
 				g.travel(str(g.anchor["map"]), "", Vector2i(int(g.anchor["x"]), int(g.anchor["y"])))
+			return
+		"shrine_passage":
+			if caster.is_player:
+				g.shrine_passage()
 			return
 	if target == null or target.dead:
 		return

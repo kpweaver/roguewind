@@ -3,6 +3,9 @@
 "region": "Vvardenfell",
 "intro": "A prison ship has carried you to Seyda Neen on Vvardenfell's Bitter Coast. With release identification, a few drakes, and no reputation, you step into the ash and marsh of Morrowind.",
 "start_town": "gulls_rest",
+"dungeons_open": false,
+"open_dungeons": ["wreckers_grotto"],
+"retired_npcs": ["copper_jori", "runa_vane"],
 "start_gold": 90,
 "starter_spells": {
 "destruction": "ember_touch",

@@ -5,6 +5,7 @@ extends RefCounted
 ## touching logic.
 
 const TPS: int = 100  ## simulation ticks per second
+const TURN: int = TPS ## one turn: 100 units of time, the length of a plain action
 const ATTRS: Array[String] = ["str", "int", "wil", "agi", "spd", "end", "per", "luc"]
 const ATTR_NAMES: Dictionary = {"str": "Strength", "int": "Intelligence", "wil": "Willpower", "agi": "Agility",
 	"spd": "Speed", "end": "Endurance", "per": "Personality", "luc": "Luck"}
@@ -40,6 +41,18 @@ static func c(key: String) -> float:
 
 static func secs(seconds: float) -> int:
 	return maxi(1, roundi(seconds * TPS))
+
+## Ticks for a fixed-length action, named by its constant: act("aCastSeconds").
+static func act(key: String) -> int:
+	return secs(c(key))
+
+## A span of ticks measured in turns.
+static func turns(ticks: int) -> float:
+	return float(ticks) / TURN
+
+## Spread a cost evenly over +/- `spread` of itself; `unit` is a roll in 0..1.
+static func vary_ticks(ticks: int, unit: float, spread: float) -> int:
+	return maxi(1, roundi(ticks * (1.0 + spread * (2.0 * clampf(unit, 0.0, 1.0) - 1.0))))
 
 # ---------------------------------------------------------------- derived stats
 static func fatigue_term(fat: float, max_fat: float) -> float:
@@ -121,6 +134,35 @@ static func attack_ticks(weapon_speed: float, charge: float) -> int:
 	var q: float = c("aQuickAttackFraction")
 	var t: float = c("aAttackBaseSeconds") * (q + (1.0 - q) * clampf(charge, 0.0, 1.0)) / maxf(weapon_speed, 0.1)
 	return secs(t)
+
+## Swing strengths, weakest first: how far the wind-up is held (0..1).
+const SWINGS: Array[String] = ["quick", "normal", "full"]
+
+static func swing_charge(style: int) -> float:
+	match style:
+		0: return 0.0
+		1: return c("aNormalAttackCharge")
+	return 1.0
+
+## Time a blow that draws blood costs its victim. `already` is what the victim
+## has lost to earlier blows since it last acted; the total is capped.
+static func stagger_ticks(already: int) -> int:
+	return clampi(act("aStaggerMaxSeconds") - already, 0, act("aStaggerSeconds"))
+
+## Melee reach in tiles from a weapon's reach value.
+static func reach_tiles(reach: float) -> int:
+	return 2 if reach >= c("fReachTwoTiles") else 1
+
+## How far a bow carries, in tiles: stronger bows shoot farther.
+static func bow_range(max_damage: float) -> int:
+	return clampi(roundi(c("aBowRangeBase") + c("aBowRangePerDamage") * max_damage),
+		int(c("aRangeMinTiles")), int(c("aRangeMaxTiles")))
+
+## How far a spell flies, in tiles. `power` is the sum over its ranged effects
+## of average magnitude times duration: more magicka carries farther.
+static func spell_range(power: float) -> int:
+	return clampi(roundi(c("aSpellRangeBase") + c("aSpellRangePowerMult") * sqrt(maxf(0.0, power))),
+		int(c("aRangeMinTiles")), int(c("aRangeMaxTiles")))
 
 # ---------------------------------------------------------------- combat
 static func hit_chance(skill: float, agi: float, luck: float, fterm: float, fortify_attack: float, blind: float) -> float:

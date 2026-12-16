@@ -64,7 +64,11 @@ var stock: Array[Item] = []        # merchant goods
 var stock_day: int = -1
 var facing: Vector2i = Vector2i(0, 1)
 var boss: bool = false
-var quick_attack: bool = false
+var swing: int = 2                 # 0 quick, 1 normal, 2 full (Rules.SWINGS)
+var quick_attack: bool:            # older name for the quick swing
+	get: return swing == 0
+	set(v): swing = 0 if v else 2
+var staggered: int = 0             # ticks lost to blows since this actor last acted
 var mem: Dictionary = {}          # transient AI memory (not saved)
 var sex: String = ""              # optional; used by dialogue filters
 var talked: int = 0               # conversations the player has opened with this actor
@@ -195,11 +199,7 @@ func resist(elem: String) -> float:
 
 # ---------------------------------------------------------------- inventory
 func add_item(it: Item) -> void:
-	for o: Item in inv:
-		if o.can_stack_with(it):
-			o.count += it.count
-			return
-	inv.append(it)
+	Item.add_to_stacks(inv, it)
 
 func find_item(item_id: String) -> Item:
 	for it: Item in inv:
@@ -288,7 +288,7 @@ func to_dict() -> Dictionary:
 		"lp": level_progress, "au": attr_ups, "pl": pending_levels, "fr": faction_ranks, "frep": faction_rep,
 		"rep": reputation, "bounty": bounty, "side": side, "aware": aware, "home": [home.x, home.y],
 		"nt": next_tick, "run": running, "sneak": sneaking, "su": summon_until, "td": temp_disp, "stock": st,
-		"sd": stock_day, "boss": boss, "qa": quick_attack, "sex": sex, "talked": talked, "locals": locals}
+		"sd": stock_day, "boss": boss, "qa": quick_attack, "sw": swing, "stg": staggered, "sex": sex, "talked": talked, "locals": locals}
 
 static func from_dict(o: Dictionary) -> Actor:
 	var a := Actor.new()
@@ -315,7 +315,7 @@ static func from_dict(o: Dictionary) -> Actor:
 	a.running = o["run"]; a.sneaking = o["sneak"]; a.summon_until = int(o["su"]); a.temp_disp = float(o["td"])
 	for so: Dictionary in o["stock"]:
 		a.stock.append(Item.from_dict(so))
-	a.stock_day = int(o["sd"]); a.boss = o["boss"]; a.quick_attack = o.get("qa", false)
+	a.stock_day = int(o["sd"]); a.boss = o["boss"]; a.quick_attack = o.get("qa", false); a.swing = int(o.get("sw", a.swing)); a.staggered = int(o.get("stg", 0))
 	a.sex = o.get("sex", ""); a.talked = int(o.get("talked", 0)); a.locals = o.get("locals", {})
 	return a
 

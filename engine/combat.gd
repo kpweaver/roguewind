@@ -22,11 +22,33 @@ static func profile(a: Actor) -> Dictionary:
 		"speed": float(w.d["speed"]), "weight": w.weight(), "weapon": w, "hand": false,
 		"reach": float(w.d.get("reach", 1.0)), "ranged": w.d.get("ranged", false)}
 
+## Ticks one of the actor's swings (or shots) takes at the given charge.
+static func swing_ticks(a: Actor, charge: float) -> int:
+	return Rules.attack_ticks(profile(a)["speed"], charge)
+
 static func reach_tiles(a: Actor) -> int:
 	var w: Item = a.weapon()
-	if w != null and not w.d.get("ranged", false) and float(w.d.get("reach", 1.0)) >= 1.5:
-		return 2
+	if w != null and not w.d.get("ranged", false):
+		return Rules.reach_tiles(float(w.d.get("reach", 1.0)))
 	return 1
+
+## How far the actor's bow carries, in tiles; 0 without one. A weapon may set
+## its own `range`.
+static func shot_range(a: Actor) -> int:
+	var w: Item = a.weapon()
+	if w == null or not w.d.get("ranged", false):
+		return 0
+	if w.d.has("range"):
+		return int(w.d["range"])
+	var best: float = 0.0
+	for k: String in ["chop", "slash", "thrust"]:
+		best = maxf(best, float((w.d[k] as Array)[1]))
+	return Rules.bow_range(best)
+
+## The charge of the actor's next swing: the player's chosen strength, or a
+## random hold for everyone else.
+static func charge_of(g: Game, a: Actor) -> float:
+	return Rules.swing_charge(a.swing) if a.is_player else g.rng.unit()
 
 static func to_hit(g: Game, att: Actor, def: Actor, p: Dictionary) -> int:
 	var atk: float = Rules.hit_chance(p["val"], att.attr("agi"), att.attr("luc"), att.fterm(), att.eff("fortify_attack"), att.eff("blind"))
@@ -44,11 +66,7 @@ static func melee(g: Game, att: Actor, def: Actor) -> void:
 		# bashing with a bow: treat as unarmed
 		p = {"skill": "hand_to_hand", "val": att.skill("hand_to_hand"), "min": 0.0, "max": 0.0, "speed": 1.6,
 			"weight": 0.0, "weapon": null, "hand": true, "reach": 1.0, "ranged": false}
-	var charge: float = 1.0
-	if att.is_player:
-		charge = 0.0 if att.quick_attack else 1.0
-	else:
-		charge = g.rng.unit()
+	var charge: float = charge_of(g, att)
 	_resolve(g, att, def, p, charge, 0.0)
 	g.spend(att, Rules.attack_ticks(p["speed"], charge))
 
@@ -64,11 +82,14 @@ static func shoot(g: Game, att: Actor, tx: int, ty: int) -> bool:
 		if att.is_player:
 			g.msg("You need a bow and arrows to shoot.")
 		return false
-	var charge: float = 1.0 if att.is_player and not att.quick_attack else (0.0 if att.is_player else g.rng.unit())
+	var charge: float = charge_of(g, att)
 	var path: Array[Vector2i] = g.map.line(att.x, att.y, tx, ty)
+	var reach: int = shot_range(att)
 	var target: Actor = null
 	var end: Vector2i = Vector2i(att.x, att.y)
 	for c: Vector2i in path:
+		if maxi(absi(c.x - att.x), absi(c.y - att.y)) > reach:
+			break
 		if not g.map.transparent(c.x, c.y) and g.map.actor_at(c.x, c.y) == null:
 			break
 		end = c
@@ -174,9 +195,14 @@ static func _resolve(g: Game, att: Actor, def: Actor, p: Dictionary, charge: flo
 	if def.dead:
 		return true
 	if Rules.knockdown(pre_armor, def.attr("agi"), def.fterm(), g.rng.roll100()):
-		def.knocked_until = g.now + Rules.secs(1.5)
+		def.knocked_until = g.now + Rules.act("aKnockdownSeconds")
 		def.next_tick = maxi(def.next_tick, def.knocked_until)
 		g.pmsg(def, "%s %s knocked down!" % [g.The(def), "are" if def.is_player else "is"], "ffff60")
+	else:
+		# stagger: a blow that draws blood costs the victim a little time
+		var lost: int = Rules.stagger_ticks(def.staggered)
+		def.staggered += lost
+		def.next_tick = maxi(def.next_tick, g.now) + lost
 	# on-strike enchantment / natural venom / disease
 	if w != null and not w.ench.is_empty() and w.ench.get("mode", "") == "strike":
 		var cost: float = Rules.enchant_cast_cost(float(w.ench.get("cost", 1)), att.skill("enchant"))

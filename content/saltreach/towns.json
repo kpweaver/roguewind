@@ -2,238 +2,25 @@
 {
 "id": "gulls_rest",
 "name": "Seyda Neen",
-"x": 9,
-"y": 57,
-"w": 40,
+"x": 14,
+"y": 62,
+"w": 42,
 "h": 27,
-"ground": "grass",
 "start": [
-12,
+28,
 24
-],
-"anchor": [
-21,
-1
-],
-"patches": [
-{
-"x": 0,
-"y": 0,
-"w": 7,
-"h": 7,
-"terrain": "swamp",
-"name": "Reedbank"
-},
-{
-"x": 0,
-"y": 1,
-"w": 2,
-"h": 5,
-"terrain": "reeds"
-},
-{
-"x": 4,
-"y": 0,
-"w": 2,
-"h": 3,
-"terrain": "reeds"
-},
-{
-"x": 0,
-"y": 11,
-"w": 2,
-"h": 7,
-"terrain": "water"
-},
-{
-"x": 0,
-"y": 18,
-"w": 9,
-"h": 9,
-"terrain": "sand",
-"name": "Lighthouse Mudflats"
-},
-{
-"x": 0,
-"y": 21,
-"w": 1,
-"h": 4,
-"terrain": "water"
-},
-{
-"x": 8,
-"y": 23,
-"w": 7,
-"h": 4,
-"terrain": "water"
-},
-{
-"x": 11,
-"y": 20,
-"w": 3,
-"h": 7,
-"terrain": "bridge",
-"name": "Customs Landing"
-},
-{
-"x": 37,
-"y": 2,
-"w": 3,
-"h": 14,
-"terrain": "swamp",
-"name": "Saltwood Verge"
-},
-{
-"x": 39,
-"y": 3,
-"w": 1,
-"h": 7,
-"terrain": "tree"
-},
-{
-"x": 37,
-"y": 2,
-"w": 2,
-"h": 2,
-"terrain": "tree"
-},
-{
-"x": 7,
-"y": 17,
-"w": 33,
-"h": 1,
-"terrain": "road",
-"name": "Market Lane"
-},
-{
-"x": 16,
-"y": 9,
-"w": 1,
-"h": 8,
-"terrain": "road"
-},
-{
-"x": 7,
-"y": 9,
-"w": 30,
-"h": 1,
-"terrain": "road"
-},
-{
-"x": 21,
-"y": 0,
-"w": 1,
-"h": 9,
-"terrain": "road",
-"name": "North Causeway"
-},
-{
-"x": 24,
-"y": 0,
-"w": 1,
-"h": 4,
-"terrain": "reeds"
-},
-{
-"x": 11,
-"y": 18,
-"w": 3,
-"h": 2,
-"terrain": "road"
-},
-{
-"x": 8,
-"y": 18,
-"w": 1,
-"h": 6,
-"terrain": "road"
-},
-{
-"x": 9,
-"y": 23,
-"w": 2,
-"h": 1,
-"terrain": "road"
-},
-{
-"x": 33,
-"y": 1,
-"w": 4,
-"h": 3,
-"terrain": "bridge",
-"name": "Strider Landing"
-}
-],
-"fixtures": [
-[
-11,
-23,
-"!",
-"a landing sign pointing toward Customs and Market Lane"
-],
-[
-20,
-17,
-"!",
-"a sign pointing north to Addamasartus and inland to Pelagiad"
-],
-[
-34,
-1,
-"!",
-"a posted silt strider departure board"
-],
-[
-5,
-5,
-"%",
-"the body of a customs collector",
-"reedbank_body"
-]
-],
-"residents": [
-[
-13,
-20,
-"fisher_tull"
-],
-[
-15,
-17,
-"census_watch"
-]
-],
-"encounters": [
-[
-3,
-4,
-"reed_skitter"
-],
-[
-38,
-7,
-"saltback_beetle"
-],
-[
-1,
-18,
-"shore_crab"
-],
-[
-34,
-25,
-"marsh_hopper"
-]
 ],
 "buildings": [
 {
 "name": "Census and Excise Office",
-"x": 14,
-"y": 19,
+"x": 2,
+"y": 2,
 "w": 9,
 "h": 6,
-"door": "n",
+"door": "s",
 "npcs": [
+"socucius_ergalla",
+"ganciele_douar",
 "warden_hesk",
 "reedbank_clerk"
 ],
@@ -253,65 +40,15 @@
 ]
 },
 {
-"name": "Arrille's Tradehouse",
-"x": 17,
-"y": 10,
-"w": 11,
+"name": "Census and Excise Warehouse",
+"x": 12,
+"y": 2,
+"w": 8,
 "h": 6,
 "door": "s",
 "npcs": [
-"trader_mirelle",
-"fen_asha",
-"old_brann"
-],
-"fixtures": [
-[
-3,
-1,
-"_",
-"a trade counter with a set of brass scales"
-],
-[
-2,
-3,
-"&",
-"a rack of lamp oil and dried herbs"
-]
-],
-"upper": {
-"name": "Tradehouse loft",
-"stairs": [
-8,
-3
-],
-"npcs": [
-"tradehouse_host",
-"reedbank_partner"
-],
-"fixtures": [
-[
-2,
-1,
-"=",
-"a row of folded wool blankets"
-],
-[
-5,
-2,
-"&",
-"a washstand with a chipped basin"
-]
-]
-}
-},
-{
-"name": "Census and Excise Warehouse",
-"x": 24,
-"y": 20,
-"w": 8,
-"h": 5,
-"door": "n",
-"npcs": [
+"adraria_vandacia",
+"imperial_guard",
 "reedbank_suspect"
 ],
 "fixtures": [
@@ -330,13 +67,46 @@
 ]
 },
 {
+"name": "Arrille's Tradehouse",
+"x": 21,
+"y": 2,
+"w": 13,
+"h": 7,
+"door": "s",
+"npcs": [
+"trader_mirelle",
+"elone",
+"old_brann",
+"tandram_andalen",
+"fen_asha",
+"albecius_colollius",
+"hrisskar_flat_foot"
+],
+"fixtures": [
+[
+3,
+1,
+"_",
+"a trade counter with a set of brass scales"
+],
+[
+2,
+3,
+"&",
+"a rack of lamp oil and dried herbs"
+]
+]
+},
+{
 "name": "Lighthouse",
-"x": 1,
-"y": 20,
-"w": 7,
-"h": 6,
-"door": "e",
-"npcs": [],
+"x": 36,
+"y": 2,
+"w": 5,
+"h": 7,
+"door": "s",
+"npcs": [
+"thavere_vedrano"
+],
 "fixtures": [
 [
 2,
@@ -344,38 +114,17 @@
 "&",
 "a rack of oil cans for the beacon"
 ]
-],
-"upper": {
-"name": "Lighthouse lantern floor",
-"stairs": [
-4,
-2
-],
-"fixtures": [
-[
-2,
-2,
-"*",
-"the harbor beacon in its glass housing"
-],
-[
-2,
-3,
-"&",
-"a bench of spare lamp fittings"
 ]
-]
-}
 },
 {
 "name": "Draren Thiralas' House",
-"x": 8,
-"y": 4,
+"x": 2,
+"y": 11,
 "w": 6,
 "h": 5,
 "door": "s",
 "npcs": [
-"townsfolk"
+"draren_thiralas"
 ],
 "fixtures": [
 [
@@ -393,9 +142,9 @@
 ]
 },
 {
-"name": "Terurise Girvayne's House",
-"x": 15,
-"y": 4,
+"name": "Eldafire's House",
+"x": 9,
+"y": 11,
 "w": 6,
 "h": 5,
 "door": "s",
@@ -405,20 +154,43 @@
 1,
 1,
 "=",
-"a neatly rolled bedroll"
+"a bed with a woven cover"
+],
+[
+3,
+2,
+"_",
+"a table covered in dry herbs"
+]
+]
+},
+{
+"name": "Erene Llenim's Shack",
+"x": 16,
+"y": 11,
+"w": 6,
+"h": 5,
+"door": "s",
+"npcs": [],
+"fixtures": [
+[
+1,
+1,
+"=",
+"a reed sleeping mat"
 ],
 [
 4,
-2,
+3,
 "&",
-"a shelf of mismatched cooking pots"
+"a shelf of clay water jugs"
 ]
 ]
 },
 {
 "name": "Fargoth's House",
 "x": 23,
-"y": 4,
+"y": 11,
 "w": 6,
 "h": 5,
 "door": "s",
@@ -439,86 +211,15 @@
 ]
 },
 {
-"name": "Vodunius Nuccius' House",
-"x": 31,
-"y": 4,
-"w": 6,
-"h": 5,
-"door": "s",
-"npcs": [
-"townsfolk"
-],
-"fixtures": [
-[
-1,
-1,
-"=",
-"a bed beside a folded travel cloak"
-],
-[
-4,
-2,
-"&",
-"a stack of empty travel cases"
-]
-]
-},
-{
-"name": "Eldafire's House",
-"x": 2,
-"y": 7,
-"w": 6,
-"h": 5,
-"door": "e",
-"npcs": [
-"townsfolk"
-],
-"fixtures": [
-[
-1,
-1,
-"=",
-"a bed with a woven cover"
-],
-[
-3,
-2,
-"_",
-"a table covered in dry herbs"
-]
-]
-},
-{
-"name": "Erene Llenim's Shack",
-"x": 2,
-"y": 13,
-"w": 6,
-"h": 5,
-"door": "e",
-"npcs": [],
-"fixtures": [
-[
-1,
-1,
-"=",
-"a reed sleeping mat"
-],
-[
-4,
-3,
-"&",
-"a shelf of clay water jugs"
-]
-]
-},
-{
 "name": "Fine-Mouth's Shack",
-"x": 9,
+"x": 30,
 "y": 11,
-"w": 6,
+"w": 5,
 "h": 5,
 "door": "s",
-"npcs": [],
+"npcs": [
+"fine_mouth"
+],
 "fixtures": [
 [
 1,
@@ -536,12 +237,14 @@
 },
 {
 "name": "Foryn Gilnith's Shack",
-"x": 31,
-"y": 10,
-"w": 6,
+"x": 36,
+"y": 11,
+"w": 5,
 "h": 5,
 "door": "s",
-"npcs": [],
+"npcs": [
+"foryn_gilnith"
+],
 "fixtures": [
 [
 1,
@@ -559,14 +262,12 @@
 },
 {
 "name": "Indrele Rathryon's Shack",
-"x": 33,
+"x": 2,
 "y": 19,
 "w": 6,
 "h": 5,
-"door": "n",
-"npcs": [
-"townsfolk"
-],
+"door": "s",
+"npcs": [],
 "fixtures": [
 [
 1,
@@ -581,152 +282,1550 @@
 "a stool and a basket of reeds"
 ]
 ]
-}
-]
 },
 {
-"id": "harrowmead",
-"name": "Pelagiad",
-"x": 58,
-"y": 38,
-"w": 34,
-"h": 20,
-"buildings": [
-{
-"name": "Meldor: Armorer",
-"x": 2,
-"y": 2,
-"w": 9,
-"h": 6,
-"door": "s",
-"npcs": [
-"smith_dorga"
-]
-},
-{
-"name": "Fighters Guild",
-"x": 13,
-"y": 2,
-"w": 10,
-"h": 6,
-"door": "s",
-"npcs": [
-"covenant_marshal"
-]
-},
-{
-"name": "Halfway Tavern",
-"x": 25,
-"y": 2,
-"w": 8,
-"h": 6,
-"door": "s",
-"npcs": [
-"innkeep_pol",
-"quiet_sela"
-]
-},
-{
-"name": "Tribunal Temple",
-"x": 3,
-"y": 12,
-"w": 10,
-"h": 7,
-"door": "e",
-"npcs": [
-"tide_priest"
-],
-"altar": true
-},
-{
-"name": "Drarayne Thelas' House",
-"x": 24,
-"y": 13,
-"w": 8,
-"h": 6,
-"door": "w",
-"npcs": [
-"farmer_wen"
-]
-}
-],
-"outdoor": [
-"town_guard",
-"townsfolk",
-"townsfolk"
-]
-},
-{
-"id": "caldwick",
-"name": "Balmora",
-"x": 98,
-"y": 10,
-"w": 36,
-"h": 22,
-"walled": true,
-"buildings": [
-{
-"name": "Mages Guild",
-"x": 3,
-"y": 3,
-"w": 12,
-"h": 7,
-"door": "s",
-"npcs": [
-"lantern_magister",
-"enchanter_quill"
-]
-},
-{
-"name": "Hlaalu Council Manor",
-"x": 18,
-"y": 3,
-"w": 10,
-"h": 6,
-"door": "s",
-"npcs": [
-"steward_caul"
-]
-},
-{
-"name": "Fighters Guild Armory",
-"x": 3,
-"y": 13,
-"w": 9,
-"h": 6,
-"door": "e",
-"npcs": [
-"armorer_vesk"
-]
-},
-{
-"name": "Ra'Virr: Trader",
-"x": 16,
-"y": 14,
-"w": 8,
-"h": 6,
-"door": "n",
-"npcs": [
-"trader_bessa"
-]
-},
-{
-"name": "Caius Cosades' House",
-"x": 26,
-"y": 13,
+"name": "Terurise Girvayne's House",
+"x": 10,
+"y": 19,
 "w": 7,
-"h": 6,
-"door": "w",
+"h": 5,
+"door": "s",
 "npcs": [
-"brawler_kott"
+"teruise_girvayne"
+],
+"fixtures": [
+[
+1,
+1,
+"=",
+"a neatly rolled bedroll"
+],
+[
+4,
+2,
+"&",
+"a shelf of mismatched cooking pots"
+]
+]
+},
+{
+"name": "Vodunius Nuccius' House",
+"x": 19,
+"y": 19,
+"w": 7,
+"h": 5,
+"door": "s",
+"npcs": [],
+"fixtures": [
+[
+1,
+1,
+"=",
+"a bed beside a folded travel cloak"
+],
+[
+4,
+2,
+"&",
+"a stack of empty travel cases"
+]
 ]
 }
 ],
+"containers": [
+{
+"name": "corpse of Processus Vitellius",
+"x": 2,
+"y": 25,
+"items": [
+"seyda_neen_tax_record",
+"gold:200"
+],
+"event": "processus_body"
+},
+{
+"name": "recovered freight box",
+"x": 17,
+"y": 4,
+"items": [
+"bell_ring"
+],
+"event": "freight_box"
+},
+{
+"name": "lighthouse lookout",
+"x": 38,
+"y": 6,
+"type": "lookout",
+"event": "harbor_watch"
+},
+{
+"name": "tide-gauge hatch",
+"x": 33,
+"y": 23,
+"items": [
+"beacon_oil"
+],
+"event": "beacon_cache",
+"hidden": true
+}
+],
 "outdoor": [
-"town_guard",
-"town_guard",
-"townsfolk",
-"townsfolk"
+"eldafire",
+"vodunius_nuccius",
+"indrele_rathryon",
+"erene_llenim",
+"teleri_helvi",
+"darvame_hleran",
+"imperial_guard",
+"chargen_dock_guard",
+"chargen_boat_guard"
+],
+"anchor": [
+21,
+1
+],
+"ground": "grass",
+"patches": [
+{
+"x": 0,
+"y": 2,
+"w": 2,
+"h": 8,
+"terrain": "swamp",
+"name": "Reedbank"
+},
+{
+"x": 0,
+"y": 2,
+"w": 1,
+"h": 4,
+"terrain": "reeds"
+},
+{
+"x": 0,
+"y": 17,
+"w": 9,
+"h": 10,
+"terrain": "sand",
+"name": "Lighthouse Mudflats"
+},
+{
+"x": 0,
+"y": 23,
+"w": 1,
+"h": 3,
+"terrain": "water"
+},
+{
+"x": 27,
+"y": 22,
+"w": 5,
+"h": 5,
+"terrain": "bridge",
+"name": "Customs Landing"
+},
+{
+"x": 40,
+"y": 9,
+"w": 2,
+"h": 9,
+"terrain": "swamp",
+"name": "Saltwood Verge"
+},
+{
+"x": 41,
+"y": 13,
+"w": 1,
+"h": 3,
+"terrain": "tree"
+},
+{
+"x": 8,
+"y": 16,
+"w": 33,
+"h": 1,
+"terrain": "road",
+"name": "Market Lane"
+},
+{
+"x": 19,
+"y": 0,
+"w": 2,
+"h": 2,
+"terrain": "road",
+"name": "North Causeway"
+},
+{
+"x": 34,
+"y": 0,
+"w": 3,
+"h": 2,
+"terrain": "bridge",
+"name": "Strider Landing"
+}
+],
+"fixtures": [
+[
+30,
+24,
+"!",
+"a landing sign pointing toward Customs and Market Lane"
+],
+[
+20,
+16,
+"!",
+"a sign pointing north to Addamasartus and inland to Pelagiad"
+],
+[
+35,
+1,
+"!",
+"a posted silt strider departure board"
+],
+[
+1,
+8,
+"%",
+"the body of a customs collector",
+"reedbank_body"
 ]
+],
+"posts": [
+{
+"npc": "fisher_tull",
+"at": [
+29,
+20
+]
+},
+{
+"npc": "census_watch",
+"at": [
+26,
+23
+]
+}
+],
+"encounters": [
+[
+1,
+5,
+"reed_skitter"
+],
+[
+41,
+10,
+"saltback_beetle"
+],
+[
+0,
+22,
+"shore_crab"
+],
+[
+40,
+24,
+"marsh_hopper"
+]
+]
+},
+{
+  "id": "harrowmead",
+  "name": "Pelagiad",
+  "x": 58,
+  "y": 38,
+  "w": 37,
+  "h": 25,
+  "buildings": [
+    {
+      "name": "Fort Pelagiad",
+      "x": 2,
+      "y": 2,
+      "w": 14,
+      "h": 8,
+      "door": "s",
+      "npcs": [
+        "covenant_marshal",
+        "harrowmead_guard_captain",
+        "shadbak_gra_burbug"
+      ],
+      "stone": true,
+      "former_name": "Fighters Guild"
+    },
+    {
+      "name": "Guard Tower",
+      "x": 16,
+      "y": 2,
+      "w": 6,
+      "h": 7,
+      "door": "s",
+      "npcs": [
+        "harrowmead_guard"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Armorer",
+      "x": 26,
+      "y": 3,
+      "w": 9,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "smith_dorga"
+      ],
+      "former_name": "Meldor: Armorer"
+    },
+    {
+      "name": "Halfway Tavern",
+      "x": 24,
+      "y": 15,
+      "w": 11,
+      "h": 7,
+      "door": "n",
+      "npcs": [
+        "innkeep_pol",
+        "quiet_sela",
+        "ladia_flarugrius",
+        "nelos_onmar"
+      ]
+    },
+    {
+      "name": "Chapel",
+      "x": 2,
+      "y": 15,
+      "w": 10,
+      "h": 7,
+      "door": "n",
+      "npcs": [
+        "tide_priest"
+      ],
+      "altar": true,
+      "former_name": "Tribunal Temple"
+    },
+    {
+      "name": "Trader",
+      "x": 14,
+      "y": 17,
+      "w": 7,
+      "h": 6,
+      "door": "n",
+      "npcs": [
+        "mebestian_ence"
+      ],
+      "former_name": "House"
+    }
+  ],
+  "outdoor": [
+    "dralas_gilu",
+    "farusea_salas",
+    "harrowmead_imperial_archer",
+    "kunthar"
+  ],
+  "start": [
+    30,
+    12
+  ],
+  "districts": {
+    "south": {
+      "w": 30,
+      "h": 18,
+      "paving": "sand",
+      "buildings": [
+        {
+          "name": "Cottage",
+          "x": 2,
+          "y": 2,
+          "w": 8,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "adanja",
+            "erval"
+          ]
+        },
+        {
+          "name": "Farmhouse",
+          "x": 16,
+          "y": 2,
+          "w": 10,
+          "h": 7,
+          "door": "s",
+          "npcs": [
+            "madres_navur",
+            "murberius_harmevus"
+          ]
+        },
+        {
+          "name": "Storehouse",
+          "x": 4,
+          "y": 12,
+          "w": 8,
+          "h": 5,
+          "door": "e",
+          "npcs": []
+        }
+      ],
+      "outdoor": [],
+      "legacy_residents": {
+        "townsfolk": [
+          "adanja",
+          "madres_navur"
+        ]
+      }
+    }
+  },
+  "legacy_residents": {
+    "town_guard": [
+      "harrowmead_guard"
+    ],
+    "townsfolk": [
+      "farusea_salas",
+      "dralas_gilu"
+    ],
+    "farmer_wen": [
+      "mebestian_ence"
+    ]
+  }
+},
+{
+  "id": "hla_oad",
+  "name": "Hla Oad",
+  "x": 22,
+  "y": 40,
+  "w": 29,
+  "h": 24,
+  "start": [
+    3,
+    11
+  ],
+  "paving": "sand",
+  "buildings": [
+    {
+      "name": "Fatleg's Drop Off",
+      "x": 4,
+      "y": 3,
+      "w": 12,
+      "h": 7,
+      "door": "s",
+      "npcs": [
+        "trasteve",
+        "perien_aurelie",
+        "llemisa_marys",
+        "dalam_gavyn",
+        "falvis_tunel",
+        "ra_zhid",
+        "rabinna",
+        "relam_arinith"
+      ]
+    },
+    {
+      "name": "Fishing shack",
+      "x": 3,
+      "y": 15,
+      "w": 8,
+      "h": 6,
+      "door": "n",
+      "npcs": [
+        "okur"
+      ]
+    },
+    {
+      "name": "House",
+      "x": 19,
+      "y": 3,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "murudius_flaeus",
+        "shurkul_gro_sharga"
+      ]
+    },
+    {
+      "name": "Boathouse",
+      "x": 15,
+      "y": 14,
+      "w": 10,
+      "h": 7,
+      "door": "n",
+      "npcs": [
+        "hrondar_highlander"
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "npc": "baleni_salavel",
+      "at": [
+        1,
+        11
+      ]
+    }
+  ],
+  "outdoor": [
+    "glonagoth",
+    "pallia_ceno",
+    "relien_rirne",
+    "fadile_balvel",
+    "hla_oad_dreamer",
+    "hla_oad_hlaalu_guard"
+  ],
+  "legacy_residents": {
+    "boatmaster": [
+      "baleni_salavel"
+    ],
+    "coastal_trader": [
+      "trasteve"
+    ],
+    "townsfolk": [
+      "okur",
+      "murudius_flaeus"
+    ],
+    "town_guard": [
+      "hla_oad_hlaalu_guard"
+    ]
+  }
+},
+{
+  "id": "gnaar_mok",
+  "name": "Gnaar Mok",
+  "x": 16,
+  "y": 15,
+  "w": 35,
+  "h": 24,
+  "start": [
+    3,
+    19
+  ],
+  "paving": "sand",
+  "buildings": [
+    {
+      "name": "Druegh-jigger's Rest",
+      "x": 4,
+      "y": 10,
+      "w": 12,
+      "h": 8,
+      "door": "s",
+      "npcs": [
+        "hinald",
+        "balan",
+        "wadarkhu"
+      ]
+    },
+    {
+      "name": "Arenim Manor",
+      "x": 22,
+      "y": 3,
+      "w": 11,
+      "h": 8,
+      "door": "s",
+      "npcs": [
+        "almse_arenim",
+        "drarus_berano",
+        "dridas_salvani"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Fishing shack",
+      "x": 3,
+      "y": 2,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "jerian_dolbanitte",
+        "rostlogi",
+        "mush_mere"
+      ]
+    },
+    {
+      "name": "Shack",
+      "x": 24,
+      "y": 15,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "selvura_andrano",
+        "anas_ulven",
+        "sodrara_andalas",
+        "daren_adryn"
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "npc": "valveli_arelas",
+      "at": [
+        1,
+        19
+      ]
+    }
+  ],
+  "outdoor": [
+    "andilo_thelas",
+    "anglalos",
+    "caryarel",
+    "nadene_rotheran",
+    "gnaar_mok_dreamer",
+    "gnaar_mok_hlaalu_guard"
+  ],
+  "legacy_residents": {
+    "boatmaster": [
+      "valveli_arelas"
+    ],
+    "coastal_trader": [
+      "hinald"
+    ],
+    "townsfolk": [
+      "jerian_dolbanitte",
+      "daren_adryn"
+    ],
+    "town_guard": [
+      "gnaar_mok_hlaalu_guard"
+    ]
+  }
+},
+{
+  "w": 54,
+  "h": 37,
+  "buildings": [
+    {
+      "name": "Eight Plates",
+      "x": 2,
+      "y": 2,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "dulnea_ralaal",
+        "traven_marvos",
+        "meril_hlaano",
+        "alvis_teri",
+        "itermerel"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Guild of Mages",
+      "x": 12,
+      "y": 2,
+      "w": 8,
+      "h": 7,
+      "door": "s",
+      "npcs": [
+        "masalinie_merian",
+        "marayn_dren",
+        "sharn_gra_muzgob",
+        "ajira",
+        "estirdalin",
+        "lantern_magister",
+        "enchanter_quill"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Guild of Fighters",
+      "x": 22,
+      "y": 2,
+      "w": 7,
+      "h": 7,
+      "door": "s",
+      "npcs": [
+        "eydis_fire_eye",
+        "armorer_vesk",
+        "fasile_charascel",
+        "flaenia_amiulusus",
+        "hasphat_antabolis"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Temple",
+      "x": 36,
+      "y": 2,
+      "w": 9,
+      "h": 7,
+      "door": "s",
+      "npcs": [
+        "feldrelo_sadri",
+        "llathyno_hlaalu",
+        "llarara_omayn",
+        "telis_salvani",
+        "ilen_faveran",
+        "dralval_andrano"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Western Guard Tower North",
+      "x": 47,
+      "y": 2,
+      "w": 6,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "balmora_guard_inside"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Meldor: Armorer",
+      "x": 2,
+      "y": 11,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "meldor"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Ra'Virr: Trader",
+      "x": 12,
+      "y": 11,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "trader_bessa"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Dorisa Darvel: Bookseller",
+      "x": 22,
+      "y": 11,
+      "w": 7,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "dorisa_darvel"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Clagius Clanler: Outfitter",
+      "x": 36,
+      "y": 11,
+      "w": 9,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "clagius_clanler"
+      ],
+      "stone": true
+    },
+    {
+      "name": "The Razor Hole",
+      "x": 47,
+      "y": 11,
+      "w": 6,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "thorek"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Hlaalo Manor",
+      "x": 2,
+      "y": 21,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "uryne_nirith"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Drarayne Thelas' House",
+      "x": 12,
+      "y": 21,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "drarayne_thelas"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Hecerinde's House",
+      "x": 22,
+      "y": 21,
+      "w": 7,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "hecerinde"
+      ],
+      "stone": true
+    },
+    {
+      "name": "South Wall Cornerclub",
+      "x": 36,
+      "y": 21,
+      "w": 9,
+      "h": 7,
+      "door": "s",
+      "npcs": [
+        "bacola_closcius",
+        "tappius_esdrecus",
+        "chirranirr",
+        "arathor",
+        "sottilde",
+        "sugar_lips_habasi",
+        "phane_rielle",
+        "only_he_stands_there"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Tsiya's House",
+      "x": 47,
+      "y": 21,
+      "w": 6,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "tsiya"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Fast Eddie's House",
+      "x": 2,
+      "y": 29,
+      "w": 8,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "edd_fast_eddie_theman"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Karlirah's House",
+      "x": 12,
+      "y": 29,
+      "w": 8,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "karlirah"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Dralosa Athren's House",
+      "x": 22,
+      "y": 29,
+      "w": 7,
+      "h": 5,
+      "door": "s",
+      "npcs": [],
+      "stone": true
+    },
+    {
+      "name": "Itan's House",
+      "x": 36,
+      "y": 30,
+      "w": 9,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "itan"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Western Guard Tower South",
+      "x": 47,
+      "y": 30,
+      "w": 6,
+      "h": 5,
+      "door": "s",
+      "npcs": [],
+      "stone": true
+    }
+  ],
+  "outdoor": [
+    "balyn_omavel",
+    "rararyn_radarys",
+    "dralosa_athren",
+    "heddvild",
+    "shargam_gro_shagdulg",
+    "llandras_belaal",
+    "balmora_guard_outside"
+  ],
+  "containers": [
+    {
+      "name": "Body of Ralen Hlaalo",
+      "x": 4,
+      "y": 23,
+      "type": "corpse",
+      "resident": "ralen_hlaalo"
+    }
+  ],
+  "legacy_residents": {
+    "town_guard": [
+      "balmora_guard_outside",
+      "balmora_guard_inside"
+    ],
+    "townsfolk": [
+      "dralosa_athren",
+      "rararyn_radarys"
+    ]
+  },
+  "districts": {
+    "west": {
+      "w": 45,
+      "h": 34,
+      "buildings": [
+        {
+          "name": "Hlaalu Council Manor",
+          "x": 3,
+          "y": 2,
+          "w": 12,
+          "h": 9,
+          "door": "s",
+          "npcs": [
+            "steward_caul",
+            "danar_dalomo",
+            "aurnie_vanne",
+            "falvel_arenim",
+            "mervs_uvayn",
+            "bolnor_andrani",
+            "imare",
+            "dondos_driler"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Morag Tong Guild",
+          "x": 18,
+          "y": 2,
+          "w": 10,
+          "h": 8,
+          "door": "s",
+          "npcs": [
+            "shannat_pansamsi",
+            "nachael",
+            "gilyan_sedas",
+            "ethasi_rilvayn",
+            "methas_hlaalu",
+            "angahran"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Nerano Manor",
+          "x": 31,
+          "y": 3,
+          "w": 10,
+          "h": 7,
+          "door": "s",
+          "npcs": [
+            "ondres_nerano"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Tyravel Manor",
+          "x": 3,
+          "y": 15,
+          "w": 10,
+          "h": 7,
+          "door": "s",
+          "npcs": [
+            "briras_tyravel"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Nalcarya of White Haven: Fine Alchemist",
+          "x": 15,
+          "y": 15,
+          "w": 13,
+          "h": 7,
+          "door": "s",
+          "npcs": [
+            "nalcarya_of_white_haven"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Milie Hastien: Fine Clothier",
+          "x": 31,
+          "y": 14,
+          "w": 10,
+          "h": 7,
+          "door": "s",
+          "npcs": [
+            "milie_hastien"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Dralasa Nithryon: Pawnbroker",
+          "x": 16,
+          "y": 25,
+          "w": 11,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "dralasa_nithryon"
+          ],
+          "stone": true
+        }
+      ],
+      "outdoor": [
+        "stargel"
+      ]
+    },
+    "east": {
+      "w": 41,
+      "h": 33,
+      "buildings": [
+        {
+          "name": "Caius Cosades' House",
+          "x": 3,
+          "y": 3,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "brawler_kott"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Tyermaillin's House",
+          "x": 15,
+          "y": 3,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "tyermaillin"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Astius Hanotepelus' House",
+          "x": 27,
+          "y": 3,
+          "w": 10,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "astius_hanotepelus"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Rithleen's House",
+          "x": 3,
+          "y": 13,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "rithleen"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Nine Toes' House",
+          "x": 15,
+          "y": 13,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "nine_toes"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Vorar Helas' House",
+          "x": 27,
+          "y": 13,
+          "w": 10,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "vorar_helas"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Balyn Omarel's House",
+          "x": 3,
+          "y": 23,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [],
+          "stone": true
+        },
+        {
+          "name": "Dralcea Arethi's House",
+          "x": 15,
+          "y": 23,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [],
+          "stone": true
+        },
+        {
+          "name": "Eastern Guard Tower",
+          "x": 27,
+          "y": 23,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [],
+          "stone": true
+        }
+      ],
+      "outdoor": [
+        "dralsea_arethi"
+      ],
+      "containers": [
+        {
+          "name": "Body of Balyn Omavel",
+          "x": 5,
+          "y": 25,
+          "type": "corpse",
+          "resident": "balyn_omavel_dead"
+        }
+      ]
+    },
+    "south": {
+      "w": 32,
+      "h": 32,
+      "buildings": [
+        {
+          "name": "Council Club",
+          "x": 3,
+          "y": 4,
+          "w": 11,
+          "h": 8,
+          "door": "s",
+          "npcs": [
+            "banor_seran",
+            "vadusa_sathryon",
+            "marasa_aren",
+            "madrale_thirith",
+            "sovor_trandel",
+            "thanelen_velas"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Lucky Lockup",
+          "x": 16,
+          "y": 4,
+          "w": 11,
+          "h": 8,
+          "door": "s",
+          "npcs": [
+            "benunius_agrudilius",
+            "hickim",
+            "chuna",
+            "culumaire",
+            "todwendy"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Dura gra-Bol's House",
+          "x": 3,
+          "y": 20,
+          "w": 9,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "dura_gra_bol"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Silt strider platform",
+          "x": 16,
+          "y": 20,
+          "w": 11,
+          "h": 6,
+          "door": "s",
+          "npcs": [],
+          "stone": true
+        }
+      ],
+      "outdoor": [
+        "hul",
+        "tedryn_brenur",
+        "dranas_dradas"
+      ],
+      "posts": [
+        {
+          "npc": "selvil_sareloth",
+          "at": [
+            23,
+            26
+          ]
+        }
+      ]
+    }
+  },
+  "id": "caldwick",
+  "name": "Balmora",
+  "x": 79,
+  "y": 7,
+  "start": [
+    26,
+    19
+  ]
+},
+{
+  "w": 49,
+  "h": 27,
+  "buildings": [
+    {
+      "name": "Interior",
+      "x": 4,
+      "y": 2,
+      "w": 24,
+      "h": 9,
+      "door": "s",
+      "npcs": [
+        "radd_hard_heart",
+        "amarie_charien",
+        "erla",
+        "urfing",
+        "somutis_vunnis",
+        "crulius_pontanian",
+        "peragon",
+        "naspis_apinia",
+        "larrius_varro"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Prison Towers",
+      "x": 34,
+      "y": 12,
+      "w": 11,
+      "h": 10,
+      "door": "s",
+      "npcs": [
+        "solea_nuccusius"
+      ],
+      "stone": true
+    }
+  ],
+  "outdoor": [
+    "moonmoth_legion_fort_guard",
+    "moonmoth_legion_fort_imperial_archer",
+    "moonmoth_legion_fort_guard_captain"
+  ],
+  "id": "moonmoth_legion_fort",
+  "name": "Moonmoth Legion Fort",
+  "x": 88,
+  "y": 50,
+  "walled": true,
+  "start": [
+    29,
+    23
+  ]
+},
+{
+  "w": 52,
+  "h": 37,
+  "buildings": [
+    {
+      "name": "Guild of Mages",
+      "x": 2,
+      "y": 2,
+      "w": 12,
+      "h": 8,
+      "door": "s",
+      "npcs": [
+        "ernand_thierry",
+        "medila_indaren",
+        "eraamion",
+        "folms_mirel",
+        "emelia_duronia"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Governor's Hall",
+      "x": 17,
+      "y": 2,
+      "w": 13,
+      "h": 8,
+      "door": "s",
+      "npcs": [
+        "odral_helvi",
+        "cunius_pelelius",
+        "foves_arenim",
+        "llaros_uvayn",
+        "olumba_gro_boglar"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Ghorak Manor",
+      "x": 34,
+      "y": 2,
+      "w": 13,
+      "h": 9,
+      "door": "s",
+      "npcs": [
+        "urul_gro_ghorak",
+        "lorzub_gro_bogla",
+        "ghoragdush_gro_kashug",
+        "gulfim_gra_borbul",
+        "duma_gro_lag"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Shenk's Shovel",
+      "x": 2,
+      "y": 12,
+      "w": 12,
+      "h": 7,
+      "door": "s",
+      "npcs": [
+        "shenk",
+        "iratian_albarnian",
+        "ri_shajirr"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Hodlismod: Armorer",
+      "x": 17,
+      "y": 12,
+      "w": 9,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "hodlismod"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Irgola: Pawnbroker",
+      "x": 29,
+      "y": 13,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "caldera_guard",
+        "irgola"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Falanaamo: Clothier",
+      "x": 40,
+      "y": 13,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "falanaamo"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Verick Gemain: Trader",
+      "x": 2,
+      "y": 22,
+      "w": 10,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "verick_gemain"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Canodia Felannus' House",
+      "x": 14,
+      "y": 22,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "canodia_felannus"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Dro'Shavir's House",
+      "x": 24,
+      "y": 22,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [
+        "dro_shavir"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Nedhelas' House",
+      "x": 34,
+      "y": 22,
+      "w": 8,
+      "h": 6,
+      "door": "s",
+      "npcs": [],
+      "stone": true
+    },
+    {
+      "name": "North Guard Towers",
+      "x": 44,
+      "y": 22,
+      "w": 6,
+      "h": 6,
+      "door": "s",
+      "npcs": [],
+      "stone": true
+    },
+    {
+      "name": "Bashuk gra-Bat's House",
+      "x": 2,
+      "y": 30,
+      "w": 8,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "bashuk_gra_bat"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Elmussa Damori's House",
+      "x": 12,
+      "y": 30,
+      "w": 8,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "elmussa_damori"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Odairan Ashummi-Ammus' House",
+      "x": 22,
+      "y": 30,
+      "w": 8,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "odairan_ashummi_ammus"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Surane Leoriane's House",
+      "x": 32,
+      "y": 30,
+      "w": 8,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "surane_leoriane"
+      ],
+      "stone": true
+    },
+    {
+      "name": "Valvius Mevureius' House",
+      "x": 42,
+      "y": 30,
+      "w": 8,
+      "h": 5,
+      "door": "s",
+      "npcs": [
+        "valvius_mevureius"
+      ],
+      "stone": true
+    }
+  ],
+  "outdoor": [
+    "nedhelas",
+    "keel_raniur"
+  ],
+  "id": "caldera",
+  "name": "Caldera",
+  "x": 68,
+  "y": 50,
+  "start": [
+    26,
+    19
+  ],
+  "districts": {
+    "mine": {
+      "w": 34,
+      "h": 23,
+      "buildings": [
+        {
+          "name": "Mining Company Office",
+          "x": 3,
+          "y": 3,
+          "w": 14,
+          "h": 8,
+          "door": "s",
+          "npcs": [
+            "stlennius_vibato",
+            "elynea_norvayn",
+            "meanen"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Slave Shack One",
+          "x": 22,
+          "y": 3,
+          "w": 8,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "kiseena"
+          ],
+          "stone": true
+        },
+        {
+          "name": "Slave Shack Two",
+          "x": 22,
+          "y": 13,
+          "w": 8,
+          "h": 6,
+          "door": "s",
+          "npcs": [
+            "dahleena"
+          ],
+          "stone": true
+        }
+      ],
+      "outdoor": []
+    }
+  }
 }
 ]

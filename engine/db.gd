@@ -15,7 +15,13 @@ static var omens: Dictionary = {}
 static var classes: Dictionary = {}
 static var factions: Dictionary = {}
 static var towns: Dictionary = {}
+static var town_floors: Dictionary = {}
+static var region: Dictionary = {}
+static var outdoor_flora: Dictionary[Vector2i, Dictionary] = {}
+static var has_outdoor_flora: bool = false
 static var dungeons: Dictionary = {}
+static var dungeon_loot: Dictionary = {}
+static var surface_entrances: Dictionary[Vector2i, Array] = {}
 static var quests: Dictionary = {}
 static var tables: Dictionary = {}
 static var dialogue: Dictionary = {}     # topic id -> topic (optional pack file)
@@ -35,15 +41,45 @@ static func load_pack(dir: String = "res://content/saltreach") -> void:
 	items = _index(dir + "/items.json")
 	creatures = _index(dir + "/creatures.json")
 	npcs = _index(dir + "/npcs.json")
+	var roster_file: String = dir + "/resident_rosters.json"
+	if FileAccess.file_exists(roster_file):
+		_load_resident_rosters(Rules.read_json(roster_file))
 	spells = _index(dir + "/spells.json")
 	races = _index(dir + "/races.json")
 	omens = _index(dir + "/omens.json")
 	classes = _index(dir + "/classes.json")
 	factions = _index(dir + "/factions.json")
 	towns = _index(dir + "/towns.json")
+	var floor_file: String = dir + "/town_floors.json"
+	town_floors = _index(floor_file) if FileAccess.file_exists(floor_file) else {}
+	region = Rules.read_json(dir + "/region.json") if FileAccess.file_exists(dir + "/region.json") else {}
+	if region.has("tiles"):
+		# Older packs use a double quote for farmland.
+		var rows: Array = region["tiles"]
+		for y: int in rows.size():
+			var row: String = rows[y]
+			rows[y] = row.replace("\"", ".")
 	dungeons = _index(dir + "/dungeons.json")
+	var loot_file: String = dir + "/dungeon_loot.json"
+	dungeon_loot = Rules.read_json(loot_file) if FileAccess.file_exists(loot_file) else {}
+	surface_entrances.clear()
+	var entrance_file: String = dir + "/entrances.json"
+	if FileAccess.file_exists(entrance_file):
+		for site: Dictionary in Rules.read_json(entrance_file):
+			if site.has("deferred"):
+				continue
+			var chunk: Vector2i = WorldGen.site_chunk(site)
+			if not surface_entrances.has(chunk):
+				surface_entrances[chunk] = []
+			surface_entrances[chunk].append(site)
 	quests = _index(dir + "/quests.json")
 	tables = Rules.read_json(dir + "/tables.json")
+	outdoor_flora.clear()
+	var flora_file: String = dir + "/outdoor_flora.json"
+	has_outdoor_flora = FileAccess.file_exists(flora_file)
+	if has_outdoor_flora:
+		for cell: Dictionary in Rules.read_json(flora_file):
+			outdoor_flora[WorldGen.coords(cell["at"])] = cell["plants"]
 	dialogue = {}
 	dialogue_order = []
 	journal = {}
@@ -57,6 +93,30 @@ static func load_pack(dir: String = "res://content/saltreach") -> void:
 	class_ids = _ids(dir + "/classes.json")
 	for id: String in spells:
 		finalize_spell(spells[id])
+
+static func _load_resident_rosters(data: Dictionary) -> void:
+	var templates: Dictionary = npcs.duplicate()
+	for id: String in data.get("profiles", {}):
+		var profile: Dictionary = data["profiles"][id]
+		var base: Dictionary = npcs[profile["base"]].duplicate()
+		base.merge(profile, true)
+		templates[id] = base
+	for resident: Dictionary in data["residents"]:
+		var npc: Dictionary = templates[resident["profile"]].duplicate()
+		if npc["id"] != resident["id"] or npc["name"] != resident["name"]:
+			npc.erase("greet")
+			npc.erase("topics")
+		npc["id"] = resident["id"]
+		npc["name"] = resident["name"]
+		npc["job"] = resident["job"]
+		npcs[npc["id"]] = npc
+
+static func travel_services(origin: String) -> Array:
+	var entry: Variant = region.get("guides", {}).get(origin, [])
+	return entry if entry is Array else [entry]
+
+static func dungeon_is_open(id: String) -> bool:
+	return meta.get("dungeons_open", true) or id in meta.get("open_dungeons", [])
 
 ## Installs a list of dialogue topics, keeping their order.
 static func set_dialogue(topics: Array) -> void:

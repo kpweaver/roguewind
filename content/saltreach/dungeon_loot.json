@@ -1,0 +1,98 @@
+{
+  "shapes": {
+    "chest": {"glyph": "=", "secured": true},
+    "crate": {"glyph": "■"},
+    "barrel": {"glyph": "○"},
+    "urn": {"glyph": "∩"},
+    "steel keg": {"glyph": "○"},
+    "coffer": {"glyph": "■", "secured": true},
+    "egg sack": {"glyph": "%"}
+  },
+  "profiles": {
+    "cave": {
+      "containers": [
+        {"shape": "crate", "stock": [{"list": "cave_stores", "count": 3}]},
+        {"shape": "barrel", "stock": [{"list": "provisions", "count": 3}]},
+        {"shape": "chest", "stock": [{"list": "coin", "count": 4}, {"list": "equipment", "count": 1}]}
+      ],
+      "reward": {"shape": "chest", "stock": [{"list": "coin", "count": 6}, {"list": "equipment", "count": 1}, {"list": "remedies", "count": 2}]}
+    },
+    "tomb": {
+      "containers": [
+        {"shape": "urn", "stock": [{"list": "tomb_goods", "count": 2}]},
+        {"shape": "coffer", "stock": [{"list": "coin", "count": 3}, {"list": "equipment", "count": 1}]}
+      ],
+      "reward": {"shape": "coffer", "stock": [{"list": "coin", "count": 6}, {"list": "tomb_goods", "count": 3}]}
+    },
+    "ruin": {
+      "containers": [
+        {"shape": "crate", "stock": [{"list": "coin", "count": 3}, {"list": "provisions", "count": 1}]},
+        {"shape": "steel keg", "stock": [{"list": "dwemer_salvage", "count": 2}]},
+        {"shape": "coffer", "stock": [{"list": "ruin_goods", "count": 2}]}
+      ],
+      "reward": {"shape": "coffer", "stock": [{"list": "coin", "count": 5}, {"list": "ruin_goods", "count": 3}]}
+    },
+    "shrine": {
+      "containers": [
+        {"shape": "urn", "stock": [{"list": "shrine_goods", "count": 2}]},
+        {"shape": "coffer", "stock": [{"list": "coin", "count": 4}, {"list": "shrine_goods", "count": 1}]}
+      ],
+      "reward": {"shape": "coffer", "stock": [{"list": "coin", "count": 6}, {"list": "shrine_goods", "count": 3}]}
+    },
+    "egg_mine": {
+      "containers": [
+        {"shape": "egg sack", "stock": [{"list": "kwama_eggs", "count": 2}]},
+        {"shape": "crate", "stock": [{"list": "provisions", "count": 2}, {"list": "coin", "count": 2}]}
+      ],
+      "reward": {"shape": "chest", "stock": [{"list": "coin", "count": 5}, {"list": "kwama_eggs", "count": 4}]}
+    }
+  },
+  "lists": {
+    "coin": {"chance_none": 40, "each": true, "all_levels": true, "entries": [
+      {"level": 1, "item": "gold", "min": 4, "max": 12}
+    ]},
+    "provisions": {"chance_none": 25, "each": true, "all_levels": true, "entries": [
+      {"level": 1, "item": "bread"}, {"level": 1, "item": "torch"}, {"level": 1, "item": "sedge_root"},
+      {"level": 6, "item": "lantern"}
+    ]},
+    "remedies": {"chance_none": 25, "each": true, "entries": [
+      {"level": 1, "item": "potion_mending"}, {"level": 1, "item": "potion_vigor"},
+      {"level": 6, "item": "potion_mending_strong"}, {"level": 6, "item": "potion_clarity"},
+      {"level": 11, "item": "potion_cure_disease"}, {"level": 11, "item": "potion_cure_poison"}
+    ]},
+    "equipment": {"chance_none": 20, "entries": [
+      {"level": 1, "item": "iron_dagger"}, {"level": 1, "item": "iron_helm"},
+      {"level": 6, "item": "steel_dagger"}, {"level": 6, "item": "steel_helm"},
+      {"level": 11, "item": "scale_helm"}, {"level": 11, "item": "silver_stiletto"}
+    ]},
+    "cave_stores": {"chance_none": 20, "each": true, "entries": [
+      {"level": 1, "list": "provisions"}, {"level": 1, "item": "arrow_iron", "min": 3, "max": 8},
+      {"level": 1, "item": "lockpick_crude"},
+      {"level": 6, "list": "remedies"}, {"level": 6, "item": "lockpick_fine"},
+      {"level": 11, "list": "remedies"}, {"level": 11, "item": "mortar_journeyman"}
+    ]},
+    "tomb_goods": {"chance_none": 30, "all_levels": true, "each": true, "entries": [
+      {"level": 1, "item": "bone_meal"}, {"level": 1, "item": "grave_dust"},
+      {"level": 6, "item": "amulet_bone"}, {"level": 6, "list": "remedies"},
+      {"level": 11, "item": "soulgem_common"}
+    ]},
+    "dwemer_salvage": {"chance_none": 10, "all_levels": true, "each": true, "entries": [
+      {"level": 1, "item": "brass_filings"}, {"level": 1, "item": "brass_cog"},
+      {"level": 1, "item": "brass_filings"}, {"level": 6, "item": "silver_cup"},
+      {"level": 11, "item": "amber"}
+    ]},
+    "ruin_goods": {"all_levels": true, "each": true, "entries": [
+      {"level": 1, "list": "dwemer_salvage"}, {"level": 1, "list": "equipment"},
+      {"level": 1, "item": "soulgem_petty"}, {"level": 6, "item": "soulgem_lesser"},
+      {"level": 11, "item": "soulgem_common"}
+    ]},
+    "shrine_goods": {"chance_none": 20, "each": true, "entries": [
+      {"level": 1, "item": "hollow_heart"}, {"level": 1, "item": "pearl"},
+      {"level": 6, "item": "scroll_flame"}, {"level": 6, "item": "scroll_unseen"},
+      {"level": 11, "item": "soulgem_common"}, {"level": 11, "item": "blacksteel_tanto"}
+    ]},
+    "kwama_eggs": {"chance_none": 15, "each": true, "entries": [
+      {"level": 1, "item": "large_kwama_egg"}
+    ]}
+  }
+}

@@ -37,6 +37,9 @@ def pack_rows():
             for town in read(PACK / "towns.json"):
                 for building in town["buildings"]:
                     yield category, f"{town['id']}/{building['name']}", building
+                for district_id, district in town.get("districts", {}).items():
+                    for building in district["buildings"]:
+                        yield category, f"{town['id']}/{district_id}/{building['name']}", building
             continue
         if category == "diseases":
             for key, row in read(PACK / "tables.json")["diseases"].items():
@@ -61,7 +64,8 @@ def audit(index: dict, choices: dict) -> tuple[list[dict], list[str]]:
     specializations = ("combat", "magic", "stealth")
     playable_classes = {row["id"] for row in index["records"]["CLAS"] if row["playable"]}
     mapped_classes = set()
-    effect_ids = {key.split("/", 1)[1]: value["ids"] for key, value in choices.items() if key.startswith("effects/")}
+    effect_ids = {key.split("/", 1)[1]: value["ids"] for key, value in choices.items()
+                  if key.startswith("effects/") and "ids" in value}
     visited = set()
 
     for category, key, row in pack_rows():
@@ -156,6 +160,26 @@ def audit(index: dict, choices: dict) -> tuple[list[dict], list[str]]:
         if category == "items" and row["type"] == "ingredient":
             result["reason"] = "Source ingredient identity. Alchemy effects are tuned for Roguewind's recipes."
         results.append(result)
+
+    roster_file = PACK / "resident_rosters.json"
+    if roster_file.exists():
+        towns = {row["id"]: row["name"] for row in read(PACK / "towns.json")}
+        rosters = defaultdict(list)
+        for resident in read(roster_file)["residents"]:
+            rosters[resident["town"]].append(resident)
+        for town, residents in rosters.items():
+            cells = set(choices[f"towns/{town}"]["ids"])
+            expected = {
+                npc["id"]: npc["name"] for npc in index["records"]["NPC_"]
+                if any(cell in cells or cell.startswith(f"{towns[town]}, ") for cell in npc["cells"])
+            }
+            actual = {resident["source"]: resident["name"] for resident in residents}
+            if actual != expected or len(actual) != len(residents):
+                errors.append(f"resident_rosters.{town}: the resident names and source ids must match the placed roster")
+            for resident in residents:
+                results.append({"pack": f"resident_rosters/{resident['id']}", "name": resident["name"],
+                                "mode": "name and job", "records": [
+                                    {"type": "NPC_", "id": resident["source"], "name": resident["name"]}]})
 
     errors.extend(f"{key}: mapping has no pack entry" for key in sorted(choices.keys() - visited))
     errors.extend(f"classes: missing playable ESM class {key!r}" for key in sorted(playable_classes - mapped_classes))

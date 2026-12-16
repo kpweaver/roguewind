@@ -4,7 +4,7 @@ extends RefCounted
 
 static func take_turn(g: Game, a: Actor) -> void:
 	if a.is_helpless(g.now):
-		g.spend(a, Rules.TPS)
+		g.spend(a, Rules.act("aWaitSeconds"))
 		return
 	var fleeing: bool = a.eff("demoralize") > 0.0 or a.eff("turn_undead") > 0.0
 	if a.side == "hostile" and a.eff("calm") > 0.0:
@@ -35,7 +35,7 @@ static func take_turn(g: Game, a: Actor) -> void:
 		for it: Item in a.inv:
 			if it.type() == "ammo":
 				has_ammo = true
-		if has_ammo and los and d > 1 and d <= 10:
+		if has_ammo and los and d > 1 and d <= Combat.shot_range(a):
 			a.facing = Vector2i(signi(target.x - a.x), signi(target.y - a.y))
 			Combat.shoot(g, a, target.x, target.y)
 			return
@@ -98,7 +98,7 @@ static func _try_cast(g: Game, a: Actor, target: Actor, d: int) -> bool:
 	var need: String = Magic.spell_needs_target(sp["effects"])
 	if need == "touch" and d > 1:
 		return false
-	if need == "target" and d > 12:
+	if need == "target" and d > Magic.range_tiles(sp["effects"]):
 		return false
 	if need == "self":
 		var first: String = sp["effects"][0]["eff"]
@@ -123,14 +123,16 @@ static func _move(g: Game, a: Actor, nx: int, ny: int) -> bool:
 		if int(f.get("lock", 0)) > 0:
 			return false
 		g.map.set_t(nx, ny, GameMap.T.DOOR_OPEN)
-		g.spend(a, Rules.secs(0.5))
+		g.spend(a, Rules.act("aDoorSeconds"))
 		return true
 	if not g.map.walkable(nx, ny) or g.map.actor_at(nx, ny) != null:
 		return false
 	a.facing = Vector2i(signi(nx - a.x), signi(ny - a.y))
 	a.x = nx
 	a.y = ny
-	g.spend(a, int(Rules.move_ticks(a.move_speed()) * g.map.cost_mult(nx, ny)))
+	# A little spread in each step keeps two movers from falling into a fixed rhythm.
+	g.spend(a, Rules.vary_ticks(int(Rules.move_ticks(a.move_speed()) * g.map.cost_mult(nx, ny)), g.rng.unit(),
+		Rules.c("fMoveTimeVariance")))
 	return true
 
 ## Follow the distance field toward the player (or their last known position).
@@ -149,7 +151,7 @@ static func _step_dist(g: Game, a: Actor, _direct: bool) -> void:
 			best_v = v
 			best = dv
 	if best == Vector2i(0, 0) or not _move(g, a, a.x + best.x, a.y + best.y):
-		g.spend(a, Rules.TPS / 2)
+		g.spend(a, Rules.act("aBlockedStepSeconds"))
 
 static func _step_toward(g: Game, a: Actor, tx: int, ty: int) -> void:
 	var dx: int = signi(tx - a.x)
@@ -157,7 +159,7 @@ static func _step_toward(g: Game, a: Actor, tx: int, ty: int) -> void:
 	for opt: Vector2i in [Vector2i(dx, dy), Vector2i(dx, 0), Vector2i(0, dy), Vector2i(dx, -dy), Vector2i(-dx, dy)]:
 		if opt != Vector2i(0, 0) and _move(g, a, a.x + opt.x, a.y + opt.y):
 			return
-	g.spend(a, Rules.TPS / 2)
+	g.spend(a, Rules.act("aBlockedStepSeconds"))
 
 static func _step_away(g: Game, a: Actor, t: Actor) -> void:
 	var dx: int = signi(a.x - t.x)
@@ -165,17 +167,18 @@ static func _step_away(g: Game, a: Actor, t: Actor) -> void:
 	for opt: Vector2i in [Vector2i(dx, dy), Vector2i(dx, 0), Vector2i(0, dy), Vector2i(dy, dx), Vector2i(-dy, -dx)]:
 		if opt != Vector2i(0, 0) and _move(g, a, a.x + opt.x, a.y + opt.y):
 			return
-	if maxi(absi(t.x - a.x), absi(t.y - a.y)) <= 1:
+	var distance: int = maxi(absi(t.x - a.x), absi(t.y - a.y))
+	if distance <= Combat.reach_tiles(a) and (distance == 1 or g.map.los(a.x, a.y, t.x, t.y)):
 		Combat.melee(g, a, t)
 	else:
-		g.spend(a, Rules.TPS)
+		g.spend(a, Rules.act("aWaitSeconds"))
 
 static func _follow(g: Game, a: Actor) -> void:
 	var d: int = maxi(absi(g.player.x - a.x), absi(g.player.y - a.y))
 	if d > 2:
 		_step_dist(g, a, true)
 	else:
-		g.spend(a, Rules.TPS)
+		g.spend(a, Rules.act("aWaitSeconds"))
 
 static func _wander(g: Game, a: Actor) -> void:
 	if g.rng.chance(0.3):
@@ -185,7 +188,7 @@ static func _wander(g: Game, a: Actor) -> void:
 		var default_leash: int = 2 if a.kind == "npc" and a.d.has("services") else 6
 		var leash: int = int(a.d.get("home_radius", default_leash))
 		if a.home.x >= 0 and maxi(absi(nx - a.home.x), absi(ny - a.home.y)) > leash:
-			g.spend(a, Rules.TPS * 2)
+			g.spend(a, Rules.act("aWanderLeashSeconds"))
 			return
 		if g.map.get_t(nx, ny) != GameMap.T.DOOR and g.map.get_t(nx, ny) != GameMap.T.WATER:
 			var save_aware: bool = a.aware
@@ -196,4 +199,4 @@ static func _wander(g: Game, a: Actor) -> void:
 				a.next_tick += g.rng.range_i(50, 250)
 				return
 	a.facing = g.rng.pick(GameMap.DIRS)
-	g.spend(a, Rules.TPS + g.rng.range_i(0, 200))
+	g.spend(a, Rules.act("aWaitSeconds") + g.rng.range_i(0, 200))

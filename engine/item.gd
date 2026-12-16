@@ -81,6 +81,13 @@ func stackable() -> bool:
 func can_stack_with(o: Item) -> bool:
 	return stackable() and o.stackable() and o.d == d and o.stolen == stolen
 
+static func add_to_stacks(stacks: Array, item: Item) -> void:
+	for stack: Item in stacks:
+		if stack.can_stack_with(item):
+			stack.count += item.count
+			return
+	stacks.append(item)
+
 func slot() -> String:
 	var t: String = type()
 	if t == "weapon":
