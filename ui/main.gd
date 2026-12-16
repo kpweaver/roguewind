@@ -6,9 +6,55 @@ const COLS: int = 112
 const ROWS: int = 40
 const MAP_W: int = 78
 const MAP_H: int = 31
+const MAP_ZOOM: float = 1.375
+const MAP_VIEW := Vector2i(56, 22)
 const SIDE_X: int = 79
 const LOG_Y: int = 32
 const T := GameMap.T
+const SETTLEMENT_MARKER: String = "□"
+const SETTLEMENT_GOLD: String = "f5cd73"
+const TERMINAL_FONT: Font = preload("res://ui/fonts/SourceCodePro-Regular.ttf")
+const TERRAIN_ATLAS: Texture2D = preload("res://ui/fonts/Milazzo_CP437_12x12.png")
+const ATLAS_COLUMNS: int = 16
+const ATLAS_TILE_SIZE := Vector2i(12, 12)
+# CP437 in atlas order, including the DOS graphics at 0x01–0x1F.
+const CP437_GLYPHS: String = (
+	"␀☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼"
+	+ " !\"#$%&'()*+,-./0123456789:;<=>?"
+	+ "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_"
+	+ "`abcdefghijklmnopqrstuvwxyz{|}~⌂"
+	+ "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒ"
+	+ "áíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐"
+	+ "└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀"
+	+ "αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0"
+)
+const CELL_SIZE := Vector2(16, 24)
+const REGION_MAP_CORNER := Vector2i(2, 3)
+const LOCAL_FONT_SIZE: int = 22
+const WORLD_FONT_SIZE: int = 19
+const REGION_TERRAIN_GLYPHS: Dictionary[String, String] = {
+	"~": "~~~~~~~≈", ":": "≈≈≈≡",
+	".": "πππ╥", ";": "╓╓╓⌠",
+	"f": "♣♣♣↑", "&": "♣♣♣♠", "s": "╫╫╫╥", "%": "╫╫╫╥",
+	",": "∙", "^": "▲", "#": "###▓",
+	"O": "Θ", "*": "▒▒▒▲", "Y": "♠♠♠↑",
+}
+const SEA_INK := Color("#2b4672")
+const LOCAL_TERRAIN_GLYPHS: Dictionary[int, String] = {
+	T.GRASS: "\"\"\"\"\"\"\"'", T.SWAMP: ",,,,,,,;",
+	T.TREE: "TTT♣", T.REEDS: "|||||||╨",
+	T.SAND: ".......·", T.ROCK: "^^^^^^^▒", T.SNOW: "*******+",
+}
+const TERRAIN_BACKGROUND_DARKEN: float = 0.83
+const FRAME_EDGES: Dictionary = {
+	"─": [Vector2.LEFT, Vector2.RIGHT], "│": [Vector2.UP, Vector2.DOWN],
+	"┌": [Vector2.RIGHT, Vector2.DOWN], "┐": [Vector2.LEFT, Vector2.DOWN],
+	"└": [Vector2.RIGHT, Vector2.UP], "┘": [Vector2.LEFT, Vector2.UP],
+}
+const EDGE_LABELS: Dictionary = {
+	Vector2i.UP: ["North", "↑"], Vector2i.RIGHT: ["East", "→"],
+	Vector2i.DOWN: ["South", "↓"], Vector2i.LEFT: ["West", "←"],
+}
 
 ## Key name -> action. Follows the usual roguelike layout; see draw_help for the
 ## table shown to the player. keys.json in the user data folder overrides entries.
@@ -39,9 +85,11 @@ const DIRV: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "w": Vector
 	"nw": Vector2i(-1, -1), "ne": Vector2i(1, -1), "sw": Vector2i(-1, 1), "se": Vector2i(1, 1)}
 
 var term: Term
-var font: SystemFont
-var font_size: int = 16
-var cell: Vector2 = Vector2(9, 18)
+var map_term := Term.new(MAP_VIEW.x, MAP_VIEW.y)
+var map_drawn: bool = false
+var cell: Vector2 = CELL_SIZE
+var grid_scale: float = 1.0
+var cp437_regions: Dictionary[String, Rect2] = {}
 var origin: Vector2 = Vector2.ZERO
 var keys: Dictionary = {}
 
@@ -56,6 +104,8 @@ var target_label: String = ""
 var dir_cb: Callable
 var last_spell: String = ""
 var hover: Vector2i = Vector2i(-1, -1)
+var world_labels: Dictionary[Vector2i, String] = {}
+var world_pointer := Vector2(-1, -1)
 var fx_frames: Array = []
 var fx_time: float = 0.0
 var build: Dictionary = {}
@@ -71,9 +121,11 @@ var last_cost: int = 0              # ticks the player's last action took
 func _ready() -> void:
 	DB.load_pack()
 	term = Term.new(COLS, ROWS)
-	font = SystemFont.new()
-	font.font_names = PackedStringArray(["Menlo", "Consolas", "DejaVu Sans Mono", "Liberation Mono", "Courier New", "monospace"])
-	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	for i: int in CP437_GLYPHS.length():
+		var at := Vector2i(i % ATLAS_COLUMNS, i / ATLAS_COLUMNS)
+		cp437_regions[CP437_GLYPHS[i]] = Rect2(Vector2(at * ATLAS_TILE_SIZE), Vector2(ATLAS_TILE_SIZE))
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_window().mouse_exited.connect(_clear_world_pointer)
 	keys = DEFAULT_KEYS.duplicate()
 	var f := FileAccess.open("user://keys.json", FileAccess.READ)
 	if f != null:
@@ -87,16 +139,10 @@ func _ready() -> void:
 	title_menu()
 
 func _fit() -> void:
-	var sz: Vector2 = size
-	font_size = 8
-	for s: int in range(40, 7, -1):
-		var cw: float = font.get_char_size("M".unicode_at(0), s).x
-		var chh: float = font.get_height(s)
-		if cw * COLS <= sz.x and chh * ROWS <= sz.y:
-			font_size = s
-			break
-	cell = Vector2(font.get_char_size("M".unicode_at(0), font_size).x, font.get_height(font_size))
-	origin = ((sz - Vector2(cell.x * COLS, cell.y * ROWS)) * 0.5).floor()
+	var grid_pixels: Vector2 = CELL_SIZE * Vector2(term.cols, term.rows)
+	grid_scale = minf(size.x / grid_pixels.x, size.y / grid_pixels.y)
+	cell = CELL_SIZE * grid_scale
+	origin = ((size - grid_pixels * grid_scale) * 0.5).floor()
 	queue_redraw()
 
 func _notification(what: int) -> void:
@@ -123,9 +169,19 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_draw_to_term()
 	_paint()
+	if _is_world_view():
+		_paint_world_label()
+
+func _is_world_view() -> bool:
+	return screen == "region" or (screen == "page" and page_draw == Callable(self, "draw_world_map"))
 
 func _draw_to_term() -> void:
+	var next_rows: int = maxi(ROWS, (DB.region.get("tiles", []) as Array).size() + 6) if _is_world_view() else ROWS
+	if term.rows != next_rows:
+		term = Term.new(COLS, next_rows)
+		_fit()
 	term.clear()
+	map_drawn = false
 	match screen:
 		"play", "target", "dir":
 			draw_play()
@@ -135,6 +191,8 @@ func _draw_to_term() -> void:
 			draw_menu()
 		"page":
 			page_draw.call()
+		"region":
+			draw_world_map()
 		"chargen":
 			draw_chargen()
 		"prompt":
@@ -143,55 +201,157 @@ func _draw_to_term() -> void:
 			draw_dead()
 
 func _paint() -> void:
-	var asc: float = font.get_ascent(font_size)
-	for y: int in ROWS:
-		var x: int = 0
-		while x < COLS:
-			var i: int = y * COLS + x
-			if term.bg[i] != Color.BLACK:
-				draw_rect(Rect2(origin + Vector2(x * cell.x, y * cell.y), cell), term.bg[i])
-			if term.ch[i] == " ":
-				x += 1
+	if grid_scale <= 0.0:
+		return
+	var world_view: bool = _is_world_view()
+	var uses_terrain_atlas: bool = world_view and not DB.region.is_empty()
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if uses_terrain_atlas else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	var native_font_size: int = WORLD_FONT_SIZE if world_view else LOCAL_FONT_SIZE
+	var font_size: int = maxi(1, roundi(native_font_size * grid_scale))
+	if map_drawn:
+		var map_font_size: int = maxi(1, roundi(LOCAL_FONT_SIZE * grid_scale * MAP_ZOOM))
+		_paint_grid(map_term, cell * MAP_ZOOM, map_font_size, false, false)
+	_paint_grid(term, cell, font_size, world_view, uses_terrain_atlas)
+
+func _paint_grid(buffer: Term, tile_size: Vector2, font_size: int, world_view: bool, uses_terrain_atlas: bool) -> void:
+	var text_advance: float = minf(tile_size.x, TERMINAL_FONT.get_char_size("M".unicode_at(0), font_size).x)
+	var glyph_inset: float = (tile_size.x - text_advance) * 0.5
+	var baseline: float = (tile_size.y - TERMINAL_FONT.get_height(font_size)) * 0.5 + TERMINAL_FONT.get_ascent(font_size)
+	var frame_width: float = maxf(1.0, roundf(grid_scale))
+	var canvas: RID = get_canvas_item()
+	for y: int in buffer.rows:
+		var text_start: int = -1
+		var text_left: float = 0.0
+		for x: int in buffer.cols:
+			var i: int = y * buffer.cols + x
+			var rect := Rect2(origin + Vector2(x * tile_size.x, y * tile_size.y), tile_size)
+			var glyph: String = buffer.ch[i]
+			if buffer.bg[i] != Color.BLACK:
+				var fill_rect: Rect2 = rect
+				if world_view and glyph == SETTLEMENT_MARKER:
+					fill_rect.size.y = tile_size.x
+					fill_rect.position.y += (tile_size.y - tile_size.x) * 0.5
+				draw_rect(fill_rect, buffer.bg[i])
+			var glyph_x: float = rect.position.x + glyph_inset
+			if buffer.text_cells[i] != 0:
+				if text_start < 0:
+					text_start = x
+					text_left = rect.position.x
+				glyph_x = text_left + (x - text_start) * text_advance
+			else:
+				text_start = -1
+			if glyph == " ":
 				continue
-			var run: String = term.ch[i]
-			var c: Color = term.fg[i]
-			var x2: int = x + 1
-			while x2 < COLS and term.fg[y * COLS + x2] == c and term.ch[y * COLS + x2] != " " and term.bg[y * COLS + x2] == Color.BLACK \
-					and term.bg[i] == Color.BLACK:
-				run += term.ch[y * COLS + x2]
-				x2 += 1
-			draw_string(font, origin + Vector2(x * cell.x, y * cell.y + asc), run, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, c)
-			x = x2
+			var atlas_symbol: bool = uses_terrain_atlas or (
+				map_drawn and glyph.unicode_at(0) >= 128 and glyph not in FRAME_EDGES)
+			if atlas_symbol and buffer.text_cells[i] == 0 and cp437_regions.has(glyph):
+				draw_texture_rect_region(TERRAIN_ATLAS, rect, cp437_regions[glyph], buffer.fg[i])
+			elif glyph in FRAME_EDGES and buffer.text_cells[i] == 0:
+				var center: Vector2 = rect.get_center()
+				for direction: Vector2 in FRAME_EDGES[glyph]:
+					draw_line(center, center + direction * tile_size * 0.5, buffer.fg[i], frame_width)
+			else:
+				var glyph_origin := Vector2(glyph_x, rect.position.y + baseline).round()
+				TERMINAL_FONT.draw_char(canvas, glyph_origin, glyph.unicode_at(0), font_size, buffer.fg[i])
+
+func _world_label_at(pointer: Vector2) -> String:
+	return world_labels.get(_cell_at(pointer), "")
+
+func _paint_world_label() -> void:
+	var label: String = _world_label_at(world_pointer)
+	if label.is_empty():
+		return
+	var font_size: int = maxi(10, roundi(WORLD_FONT_SIZE * grid_scale))
+	var padding := Vector2(8, 4)
+	var text_size: Vector2 = TERMINAL_FONT.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var box_size: Vector2 = (text_size + padding * 2.0).ceil().min(size)
+	var tile: Vector2 = origin + Vector2(_cell_at(world_pointer)) * cell
+	var left: float = tile.x + cell.x + 4.0
+	var top: float = tile.y - box_size.y - 4.0
+	if top < 0.0:
+		top = tile.y + cell.y + 4.0
+	var box_pos: Vector2 = Vector2(left, top).clamp(Vector2.ZERO, size - box_size).floor()
+	var box := Rect2(box_pos, box_size)
+	draw_rect(box, Term.col("121319"))
+	draw_rect(box, Term.col("8a7a50"), false, 1.0)
+	var text_pos: Vector2 = box_pos + padding + Vector2(0, TERMINAL_FONT.get_ascent(font_size))
+	draw_string(TERMINAL_FONT, text_pos, label, HORIZONTAL_ALIGNMENT_LEFT, maxf(1.0, box_size.x - 2.0 * padding.x), font_size, Term.col(SETTLEMENT_GOLD))
 
 func cam() -> Vector2i:
-	var cx: int = clampi(g.player.x - MAP_W / 2, 0, maxi(0, g.map.w - MAP_W))
-	var cy: int = clampi(g.player.y - MAP_H / 2, 0, maxi(0, g.map.h - MAP_H))
-	return Vector2i(cx, cy)
+	var offset := Vector2i(g.player.x, g.player.y) - MAP_VIEW / 2
+	var bounds := Vector2i(g.map.w, g.map.h)
+	if screen == "target":
+		offset = offset.clamp(cursor - MAP_VIEW + Vector2i.ONE, cursor)
+	return offset.clamp(Vector2i.ZERO, (bounds - MAP_VIEW).max(Vector2i.ZERO))
 
 func draw_play() -> void:
+	map_drawn = true
+	map_term.clear()
 	var m: GameMap = g.map
 	var c: Vector2i = cam()
+	var below: GameMap = null
+	var below_offset := Vector2i.ZERO
+	if m.kind == "local" and WorldGen.local_elevation(m.id) == 1:
+		below = g.maps.get(WorldGen.local_id(WorldGen.local_coords(m.id)))
+		if below != null:
+			below_offset = Vector2i(below.w - m.w, below.h - m.h) / 2
+	var edges: Dictionary = _chunk_edges(m)
+	var exits: Dictionary = {}
+	for direction: Vector2i in edges:
+		var trail_end: Vector2i = WorldGen.trail_edge(direction, Vector2i(m.w, m.h))
+		if edges[direction] and m.walkable(trail_end.x, trail_end.y):
+			exits[trail_end] = EDGE_LABELS[direction][1]
 	var rad: float = g.sight_radius()
 	var dim_light: bool = m.dark or g.is_night()
-	for sy: int in MAP_H:
-		for sx: int in MAP_W:
+	for sy: int in MAP_VIEW.y:
+		for sx: int in MAP_VIEW.x:
 			var x: int = c.x + sx
 			var y: int = c.y + sy
 			if not m.inb(x, y):
 				continue
 			var k: int = m.idx(x, y)
+			if m.tiles[k] == T.VOID and below != null:
+				var ground := Vector2i(x, y) + below_offset
+				if below.inb(ground.x, ground.y) and below.explored[below.idx(ground.x, ground.y)] == 1:
+					var tile: int = below.get_t(ground.x, ground.y)
+					var info_below: Array = GameMap.INFO[T.TRAIL if tile in [T.RAMP_UP, T.RAMP_DOWN] else tile]
+					map_term.put(sx, sy, info_below[0], Term.col(info_below[1]).darkened(0.74))
+				continue
 			if m.explored[k] == 0:
 				continue
 			var info: Array = GameMap.INFO[m.tiles[k]]
 			var glyph: String = info[0]
+			if m.kind == "local" and LOCAL_TERRAIN_GLYPHS.has(m.tiles[k]):
+				var glyphs: String = LOCAL_TERRAIN_GLYPHS[m.tiles[k]]
+				glyph = glyphs[hash(Vector2i(x, y)) % glyphs.length()]
 			var color: Color = Term.col(info[1])
+			var back: Color = Color.BLACK
 			var vis: bool = m.visible[k] == 1
-			var f: Dictionary = m.features.get(k, {})
-			if not f.is_empty():
+			var f: Dictionary = m.feature_at(x, y)
+			if not edges.is_empty() and (x == 0 or y == 0 or x == m.w - 1 or y == m.h - 1):
+				back = Term.col("192e36") if m.walkable(x, y) else Term.col("202940")
+			var exit: String = exits.get(Vector2i(x, y), "")
+			if f.is_empty() and exit != "":
+				glyph = exit
+				color = Term.col("8cf2df")
+			elif not f.is_empty():
 				match str(f["type"]):
 					"chest":
 						glyph = "="
 						color = Term.col("e0b040")
+					"corpse":
+						glyph = "%"
+						color = Term.col("a67e73")
+					"container", "lookout":
+						glyph = f.get("glyph", "%" if f["type"] == "container" else "^")
+						color = Term.col("857966" if f.get("opened", false) and f.get("items", []).is_empty() else "d0b580")
+					"marker":
+						glyph = "!"
+						color = Term.col("d0b580")
+					"plant":
+						var style: Dictionary = DB.tables["plants"][f["item"]]
+						glyph = style["glyph"]
+						color = Term.col(style["color"])
 					"altar":
 						glyph = "_"
 						color = Term.col("80e0ff")
@@ -208,53 +368,67 @@ func draw_play() -> void:
 					color = color.darkened(clampf(d / maxf(rad, 1.0), 0.0, 1.0) * 0.55)
 			else:
 				color = color.darkened(0.68)
-			term.put(sx, sy, glyph, color)
+			map_term.put(sx, sy, glyph, color, back if vis else back.darkened(0.6))
 	for a: Actor in m.actors:
 		if a.dead:
 			continue
 		var sx2: int = a.x - c.x
 		var sy2: int = a.y - c.y
-		if sx2 < 0 or sy2 < 0 or sx2 >= MAP_W or sy2 >= MAP_H:
+		if sx2 < 0 or sy2 < 0 or sx2 >= MAP_VIEW.x or sy2 >= MAP_VIEW.y:
 			continue
 		var seen: bool = m.is_visible(a.x, a.y)
 		if not seen and g.player.eff("detect_life") > 0.0 and Vector2(a.x - g.player.x, a.y - g.player.y).length() * 6.0 <= g.player.eff("detect_life"):
-			term.put(sx2, sy2, "?", Term.col("a040a0"))
+			map_term.put(sx2, sy2, "?", Term.col("a040a0"))
 			continue
 		if not seen:
 			continue
 		var col: Color = Term.col(a.color)
-		var back: Color = Color.BLACK
+		var back: Color = map_term.bg[sy2 * map_term.cols + sx2]
 		if a.side == "hostile" and not a.aware:
 			back = Term.col("202838")
 		if a.is_helpless(g.now):
 			back = Term.col("404010")
 		if a.side == "ally":
 			back = Term.col("103018")
-		term.put(sx2, sy2, a.glyph, col, back)
+		map_term.put(sx2, sy2, a.glyph, col, back)
 	if not fx_frames.is_empty():
 		for cellfx: Array in fx_frames[0]:
 			var p: Vector2i = cellfx[0]
-			term.put(p.x - c.x, p.y - c.y, cellfx[1], Term.col(cellfx[2])) if p.x - c.x < MAP_W and p.y - c.y < MAP_H else null
+			map_term.put(p.x - c.x, p.y - c.y, cellfx[1], Term.col(cellfx[2]))
 	if screen == "target":
 		var tx: int = cursor.x - c.x
 		var ty: int = cursor.y - c.y
-		if tx >= 0 and ty >= 0 and tx < MAP_W and ty < MAP_H:
-			var i: int = ty * COLS + tx
-			term.bg[i] = Term.col("806000")
-			if term.ch[i] == " ":
-				term.ch[i] = "X"
-				term.fg[i] = Term.col("ffff00")
+		if tx >= 0 and ty >= 0 and tx < MAP_VIEW.x and ty < MAP_VIEW.y:
+			var i: int = ty * map_term.cols + tx
+			map_term.bg[i] = Term.col("806000")
+			if map_term.ch[i] == " ":
+				map_term.ch[i] = "X"
+				map_term.fg[i] = Term.col("ffff00")
 	for y: int in ROWS:
 		term.put(MAP_W, y, "|", Term.col("303038"))
 	for x: int in MAP_W:
 		term.put(x, MAP_H, "-", Term.col("303038"))
-	draw_sidebar()
+	draw_sidebar(edges)
 	draw_log()
 
-func draw_sidebar() -> void:
+func _chunk_edges(m: GameMap) -> Dictionary:
+	var edges: Dictionary = {}
+	if m.kind == "local" and WorldGen.local_elevation(m.id) == 0:
+		var chunk: Vector2i = WorldGen.local_coords(m.id)
+		for direction: Vector2i in EDGE_LABELS:
+			edges[direction] = WorldGen.has_local_chunk(chunk + direction)
+	return edges
+
+func _ramp_hint(ramp: Dictionary) -> String:
+	var direction: Array = EDGE_LABELS[WorldGen.coords(ramp["step"])]
+	var up: bool = WorldGen.local_elevation(ramp["to"]) > WorldGen.local_elevation(g.map.id)
+	return "Walk %s to %s" % [str(direction[0]).to_lower(), "climb" if up else "descend"]
+
+func draw_sidebar(edges: Dictionary) -> void:
 	var p: Actor = g.player
 	var x: int = SIDE_X
 	var w: int = COLS - SIDE_X - 1
+	var key_top: int = _draw_collectibles_key(x, 32, w)
 	var y: int = 0
 	term.text(x, y, p.name, "ffffff", w)
 	y += 1
@@ -288,9 +462,15 @@ func draw_sidebar() -> void:
 	y += 1
 	term.text(x, y, "Level progress %d/10" % p.level_progress, "707070", w)
 	y += 2
-	term.text(x, y, g.map.area_name(p.x, p.y), "ffff80", w)
+	var settlement: String = g.current_settlement_name()
+	if settlement != "":
+		term.text(x, y, settlement, "ffff80", w)
 	y += 1
-	term.text(x, y, g.clock() + ("  (night)" if g.is_night() else ""), "a0a0c0", w)
+	var time_label: String = g.clock() + ("  (night)" if g.is_night() else "")
+	if g.map.kind == "local" and not WorldGen.elevation_site(WorldGen.local_coords(g.map.id)).is_empty():
+		var z: int = WorldGen.local_elevation(g.map.id)
+		time_label += "  ·  Z %s%d" % ["+" if z > 0 else "", z]
+	term.text(x, y, time_label, "a0a0c0", w)
 	y += 1
 	# Time in turns (100 units each) and what the last action cost.
 	term.text(x, y, "Turn %.1f  (+%d)" % [Rules.turns(g.now), last_cost], "a0a0c0", w)
@@ -299,6 +479,26 @@ func draw_sidebar() -> void:
 	term.text(x, y, "Move %s  Swing %d  Cast %d" % [str(step) if step < 100 * Rules.TPS else "-",
 		Combat.swing_ticks(p, Rules.swing_charge(p.swing)), Rules.act("aCastSeconds")], "808090", w)
 	y += 2
+	var size_in_tiles := Vector2i(g.map.w, g.map.h)
+	var position_on_map := Vector2i(p.x, p.y)
+	var underfoot: Dictionary = g.map.feature_at(p.x, p.y)
+	if underfoot.get("type") == "ramp":
+		term.text(x, y, _ramp_hint(underfoot), "dfc999", w)
+		y += 1
+	for direction: Vector2i in edges:
+		var trail_end: Vector2i = WorldGen.trail_edge(direction, size_in_tiles)
+		var offset: Vector2i = position_on_map - trail_end
+		var distance: int = absi(offset.x if direction.x != 0 else offset.y)
+		if distance > 2:
+			continue
+		var label: Array = EDGE_LABELS[direction]
+		if not edges[direction]:
+			term.text(x, y, "%s edge · open water" % label[0], "8bacd3", w)
+		elif position_on_map == trail_end:
+			term.text(x, y, "%s Step %s to cross" % [label[1], str(label[0]).to_lower()], "8cf2df", w)
+		else:
+			term.text(x, y, "%s edge · %s marks the trail" % [label[0], label[1]], "8cf2df", w)
+		y += 1
 	var shown: Dictionary = {}
 	for e: Dictionary in p.effects:
 		if int(e["left"]) < 0 and str(e.get("src", "")) == "ability":
@@ -306,14 +506,14 @@ func draw_sidebar() -> void:
 		var lbl: String = DB.effect_label({"eff": e["eff"], "arg": e.get("arg", ""), "mag": int(e["mag"])})
 		if int(e["left"]) >= 0:
 			lbl += " %ds" % int(e["left"])
-		if shown.has(lbl) or y > 24:
+		if shown.has(lbl) or y > 24 or y >= key_top:
 			continue
 		shown[lbl] = true
 		term.text(x, y, lbl, "ff80a0" if DB.effects[e["eff"]].get("harmful", false) else "80c0ff", w)
 		y += 1
 	y = maxi(y + 1, 20)
 	for a: Actor in g.map.actors:
-		if a.is_player or a.dead or not g.map.is_visible(a.x, a.y) or y > 30:
+		if a.is_player or a.dead or not g.map.is_visible(a.x, a.y) or y > 30 or y >= key_top - 1:
 			continue
 		var frac: float = a.hp / a.max_hp()
 		var state: String = "unhurt"
@@ -338,6 +538,38 @@ func draw_sidebar() -> void:
 			term.text(x, 33 + i, lines[i], "909090", w)
 	term.text(x, ROWS - 1, "? keys   Esc menu", "505050", w)
 
+func _draw_collectibles_key(x: int, bottom: int, width: int) -> int:
+	if g.map.kind != "local":
+		return bottom + 1
+	var available: Dictionary[String, bool] = {}
+	for feature: Dictionary in g.map.features.values():
+		if feature.get("type") == "plant":
+			available[feature["item"]] = true
+	var styles: Dictionary = DB.tables.get("plants", {})
+	var entries: Array[Dictionary] = []
+	var offset := Vector2i.ZERO
+	for id: String in styles:
+		if not available.has(id):
+			continue
+		var style: Dictionary = styles[id]
+		var label: String = str(style.get("name", DB.items[id]["name"])).left(width - 2)
+		var length: int = label.length() + 2
+		if offset.x + length > width:
+			offset = Vector2i(0, offset.y + 1)
+		entries.append({"pos": offset, "label": label, "style": style})
+		offset.x += length + 3
+	var top: int = bottom
+	if not entries.is_empty():
+		top -= offset.y + 1
+	var prompt_text: String = "g to pick up" if entries.is_empty() else "[Enter/g] harvest"
+	term.text(x, top, "Collectibles · " + prompt_text, "a0a0b0", width)
+	for entry: Dictionary in entries:
+		var pos: Vector2i = entry["pos"] + Vector2i(x, top + 1)
+		var style: Dictionary = entry["style"]
+		term.put(pos.x, pos.y, style["glyph"], Term.col(style["color"]))
+		term.text(pos.x + 2, pos.y, entry["label"], "c8c8c8")
+	return top
+
 func draw_log() -> void:
 	var lines: Array = []
 	var i: int = g.log.size() - 1
@@ -355,7 +587,7 @@ func draw_log() -> void:
 		if int(l[2]) < g.log.size() - 4:
 			colr = colr.darkened(0.45)
 		for k: int in str(l[0]).length():
-			term.put(k, y, str(l[0])[k], colr)
+			term.put(k, y, str(l[0])[k], colr, Color.BLACK, true)
 		y += 1
 	if screen == "target":
 		term.fill(0, MAP_H, MAP_W, 1)
@@ -384,14 +616,24 @@ func describe(x: int, y: int) -> String:
 			parts.append(it.label())
 	var f: Dictionary = m.feature_at(x, y)
 	if not f.is_empty():
+		if f["type"] == "ramp":
+			parts.append("%s · %s" % [f["name"], _ramp_hint(f)])
+			return ", ".join(parts)
 		var fs: String = str(f.get("name", f["type"]))
+		if f.get("opened", false) and f.get("items", []).is_empty():
+			fs += " (empty)"
 		if int(f.get("lock", 0)) > 0:
 			fs += " (locked %d)" % int(f["lock"])
+		if f["type"] == "dungeon_entrance" or (
+				f["type"] == "stairs" and not f.get("town_floor", false) and m.get_t(x, y) == T.DOWN
+				and not DB.dungeon_is_open(str(f["to"]).get_slice(":", 0))):
+			fs += " (closed)"
 		parts.append(fs)
 	var names: Dictionary = {T.FLOOR: "floor", T.WALL: "wall", T.DOOR: "closed door", T.DOOR_OPEN: "open door", T.WATER: "shallows",
 		T.DEEP: "deep water", T.GRASS: "grass", T.TREE: "tree", T.SWAMP: "Bitter Coast swamp", T.ROAD: "road", T.SAND: "mudflat", T.ASH: "ashland",
 		T.ROCK: "rock", T.DOWN: "way down", T.UP: "way up", T.REEDS: "reeds", T.BRIDGE: "bridge", T.LAVA: "lava",
-		T.WOOD_WALL: "timber wall", T.PLANK: "plank floor"}
+		T.WOOD_WALL: "timber wall", T.PLANK: "plank floor", T.SNOW: "snow", T.FIELD: "field",
+		T.HIGHROAD: "highroad", T.TRAIL: "trail"}
 	parts.append(str(names.get(m.get_t(x, y), "ground")))
 	return ", ".join(parts)
 
@@ -467,6 +709,9 @@ func draw_menu() -> void:
 	if m["style"] == "talk":
 		draw_talk(m)
 		return
+	if m["style"] == "loot":
+		draw_loot(m)
+		return
 	var lay: Dictionary = _menu_layout(m)
 	var pages: Array = lay["pages"]
 	m["page"] = clampi(int(m["page"]), 0, pages.size() - 1)
@@ -513,7 +758,7 @@ func draw_menu() -> void:
 
 # ---------------------------------------------------------------- conversation window
 const TALK_KEYS: String = "123456789abcdefghijklmnopqrstuvwxyz"
-const TALK_W: int = 78
+const TALK_W: int = MAP_W - 4
 
 ## A framed conversation box over the map: speaker in the top border, what was
 ## said in the body with known topics picked out, numbered replies below.
@@ -533,21 +778,10 @@ func draw_talk(m: Dictionary) -> void:
 	var count: int = mini(per_page, picks.size() - from)
 	m["sel"] = clampi(int(m["sel"]), 0, maxi(0, count - 1))
 	var hgt: int = head + count + 5
-	var x0: int = (COLS - TALK_W) / 2
+	var x0: int = (MAP_W - TALK_W) / 2
 	var y0: int = maxi(0, (ROWS - hgt) / 2)
 	var back: Color = Term.col("0c0c14")
-	var edge: Color = Term.col("8a7a50")
-	term.fill(x0, y0, TALK_W, hgt, back)
-	for x: int in range(x0 + 1, x0 + TALK_W - 1):
-		term.put(x, y0, "─", edge, back)
-		term.put(x, y0 + hgt - 1, "─", edge, back)
-	for y: int in range(y0 + 1, y0 + hgt - 1):
-		term.put(x0, y, "│", edge, back)
-		term.put(x0 + TALK_W - 1, y, "│", edge, back)
-	term.put(x0, y0, "┌", edge, back)
-	term.put(x0 + TALK_W - 1, y0, "┐", edge, back)
-	term.put(x0, y0 + hgt - 1, "└", edge, back)
-	term.put(x0 + TALK_W - 1, y0 + hgt - 1, "┘", edge, back)
+	_draw_menu_frame(Rect2i(x0, y0, TALK_W, hgt), back)
 	_talk_text(x0 + 2, y0, "[ %s ]" % str(m["title"]), "ffff80", back)
 	var status: String = str(m["status"])
 	if status != "":
@@ -595,16 +829,79 @@ func draw_talk(m: Dictionary) -> void:
 	m["shown"] = shown
 
 func _talk_text(x: int, y: int, s: String, hex: String, back: Color) -> void:
-	var c: Color = Term.col(hex)
-	for i: int in s.length():
-		term.put(x + i, y, s[i], c, back)
+	term.text(x, y, s, hex, -1, back)
+
+func _draw_menu_frame(bounds: Rect2i, back: Color) -> void:
+	var edge: Color = Term.col("8a7a50")
+	var left: int = bounds.position.x
+	var top: int = bounds.position.y
+	var right: int = bounds.end.x - 1
+	var bottom: int = bounds.end.y - 1
+	term.fill(left, top, bounds.size.x, bounds.size.y, back)
+	for x: int in range(left + 1, right):
+		term.put(x, top, "─", edge, back)
+		term.put(x, bottom, "─", edge, back)
+	for y: int in range(top + 1, bottom):
+		term.put(left, y, "│", edge, back)
+		term.put(right, y, "│", edge, back)
+	term.put(left, top, "┌", edge, back)
+	term.put(right, top, "┐", edge, back)
+	term.put(left, bottom, "└", edge, back)
+	term.put(right, bottom, "┘", edge, back)
+
+func draw_loot(m: Dictionary) -> void:
+	const WIDTH := 59
+	const PAGE_SIZE := 10
+	var entries: Array = m["entries"]
+	var item_count: int = maxi(0, entries.size() - 1) # The last entry takes all remaining items.
+	var pages: int = maxi(1, ceili(float(item_count) / PAGE_SIZE))
+	m["page"] = clampi(int(m["page"]), 0, pages - 1)
+	var first: int = int(m["page"]) * PAGE_SIZE
+	var count: int = mini(PAGE_SIZE, item_count - first)
+	m["sel"] = clampi(int(m["sel"]), 0, maxi(0, count - 1))
+	var left: int = (MAP_W - WIDTH) / 2
+	var top: int = 2
+	var commands: int = top + maxi(1, count) + 3
+	var back: Color = Term.col("0c0c14")
+	_draw_menu_frame(Rect2i(left, top, WIDTH, commands - top + 3), back)
+	term.text(left + 2, top, " " + str(m["title"]) + " ", "ffff80", WIDTH - 4, back)
+	var shown: Array[String] = []
+	m["keymap"] = {}
+	m["rows"] = {}
+	m["span"] = Vector2i(left + 1, left + WIDTH - 1)
+	if count == 0:
+		term.text(left + 3, top + 2, "Empty", "9090a0", -1, back)
+	else:
+		for i: int in count:
+			var entry: Dictionary = entries[first + i]
+			var key: String = TALK_KEYS[i]
+			var y: int = top + 2 + i
+			var selected: bool = i == int(m["sel"])
+			var row_back: Color = Term.col("26263a") if selected else back
+			var weight: String = entry["weight"]
+			m["keymap"][key] = entry
+			m["rows"][y] = key
+			shown.append(key)
+			term.fill(left + 1, y, WIDTH - 2, 1, row_back)
+			term.text(left + 2, y, ("> " if selected else "  ") + key, "e0c040", -1, row_back)
+			term.put(left + 7, y, entry["glyph"], Term.col(entry["c"]), row_back)
+			term.text(left + 9, y, entry["t"], entry["c"], WIDTH - 13 - weight.length(), row_back)
+			term.text(left + WIDTH - 3 - weight.length(), y, weight, "a0a0b0", -1, row_back)
+		if pages > 1:
+			term.text(left + 3, commands - 1, "Page %d/%d  [PgUp/PgDn]" % [int(m["page"]) + 1, pages], "9090a0", -1, back)
+		m["keymap"]["Tab"] = entries.back()
+		m["rows"][commands] = "Tab"
+		term.text(left + 3, commands, "[Tab] Take all", "e0c040", -1, back)
+		term.text(left + 3, commands + 2, " [Enter] Take selected ", "b0b0c0", -1, back)
+	term.text(left + WIDTH - 15, commands + 2, " [Esc] Close ", "9090a0", -1, back)
+	m["shown"] = shown
 
 func menu_input(key: String) -> void:
 	var m: Dictionary = menus[menus.size() - 1]
 	if key == "Escape":
 		close_menu()
 		return
-	if m["style"] == "talk":
+	if m["style"] in ["talk", "loot"]:
 		var shown: Array = m.get("shown", [])
 		if (key == "Up" or key == "KP 8") and not shown.is_empty():
 			m["sel"] = posmod(int(m["sel"]) - 1, shown.size())
@@ -616,7 +913,7 @@ func menu_input(key: String) -> void:
 			return
 		if key == "Enter" and int(m["sel"]) < shown.size():
 			key = str(shown[int(m["sel"])])
-		if (m.get("keymap", {}) as Dictionary).has(key):
+		if m["style"] == "talk" and (m.get("keymap", {}) as Dictionary).has(key):
 			m["sel"] = 0
 	if key == "PageDown" or key == "Right" or key == "Space":
 		m["page"] = int(m["page"]) + 1
@@ -681,13 +978,23 @@ func key_name(ev: InputEventKey) -> String:
 	return ""
 
 ## Screen cell under a window position.
-func _cell_at(pos: Vector2) -> Vector2i:
-	var mp: Vector2 = (pos - origin) / cell
+func _cell_at(pos: Vector2, zoom: float = 1.0) -> Vector2i:
+	if grid_scale <= 0.0:
+		return Vector2i(-1, -1)
+	var mp: Vector2 = (pos - origin) / (cell * zoom)
 	return Vector2i(int(floor(mp.x)), int(floor(mp.y)))
 
 func _unhandled_input(ev: InputEvent) -> void:
+	var zoom: float = MAP_ZOOM if screen in ["play", "target", "dir"] else 1.0
 	if ev is InputEventMouseMotion:
-		mouse_moved(_cell_at((ev as InputEventMouseMotion).position))
+		var previous: Vector2i = _cell_at(world_pointer)
+		world_pointer = (ev as InputEventMouseMotion).position
+		var at: Vector2i = _cell_at(world_pointer, zoom)
+		if _is_world_view():
+			if at != previous:
+				queue_redraw()
+		else:
+			mouse_moved(at)
 		return
 	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
@@ -696,7 +1003,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 				stop_auto()
 				return
 			fx_frames.clear()
-			mouse_pressed(_cell_at(mb.position), mb.button_index)
+			mouse_pressed(_cell_at(mb.position, zoom), mb.button_index)
 		return
 	if not (ev is InputEventKey) or not (ev as InputEventKey).pressed:
 		return
@@ -709,12 +1016,19 @@ func _unhandled_input(ev: InputEvent) -> void:
 	fx_frames.clear()
 	key_pressed(key)
 
+func _clear_world_pointer() -> void:
+	world_pointer = Vector2(-1, -1)
+	if _is_world_view():
+		queue_redraw()
+
 func key_pressed(key: String) -> void:
 	match screen:
 		"menu": menu_input(key)
 		"page":
 			screen = "play" if menus.is_empty() else "menu"
 			queue_redraw()
+		"region":
+			region_input(key)
 		"prompt": prompt_input(key)
 		"chargen": chargen_input(key)
 		"dead":
@@ -734,7 +1048,7 @@ func key_pressed(key: String) -> void:
 
 # ---------------------------------------------------------------- mouse
 func _map_cell(c: Vector2i) -> Vector2i:
-	if g == null or c.x < 0 or c.y < 0 or c.x >= MAP_W or c.y >= MAP_H:
+	if g == null or c.x < 0 or c.y < 0 or c.x >= MAP_VIEW.x or c.y >= MAP_VIEW.y:
 		return Vector2i(-1, -1)
 	var v: Vector2i = c + cam()
 	return v if g.map.inb(v.x, v.y) else Vector2i(-1, -1)
@@ -778,6 +1092,9 @@ func mouse_pressed(c: Vector2i, button: int) -> void:
 		"page":
 			if button == MOUSE_BUTTON_LEFT or button == MOUSE_BUTTON_RIGHT:
 				key_pressed("Escape")
+		"region":
+			if button == MOUSE_BUTTON_RIGHT:
+				region_input("Escape")
 		"dead":
 			if button == MOUSE_BUTTON_LEFT:
 				key_pressed("Enter")
@@ -917,7 +1234,12 @@ func play_input(key: String) -> void:
 		"journal": journal_menu()
 		"alchemy": alchemy_menu()
 		"help": show_page(draw_help)
-		"map": show_page(draw_world_map)
+		"map":
+			if DB.region.is_empty():
+				show_page(draw_world_map)
+			else:
+				screen = "region"
+				region_notice = ""
 		"effects": show_page(draw_effects)
 		"messages": show_page(draw_messages)
 		"game_menu":
@@ -1125,6 +1447,7 @@ func after_action() -> void:
 	if not req.is_empty():
 		match str(req["type"]):
 			"talk": talk_menu(req["actor"])
+			"loot": loot_menu(req["container"])
 			"levelup": levelup_menu()
 			"alchemy": alchemy_menu()
 			"altar": altar_menu()
@@ -1297,7 +1620,7 @@ func cast_item(it: Item) -> void:
 			Progression.use_skill(g, g.player, "enchant", "use_item")
 		g.msg("You invoke the %s." % label, "a0a0ff")
 		Magic.deliver(g, g.player, effs, x, y, label)
-		g.spend(g.player, Rules.secs(Rules.c("aCastSeconds")))
+		g.spend(g.player, Rules.act("aCastSeconds"))
 		g.run()
 	var need: String = Magic.spell_needs_target(effs)
 	close_all_menus()
@@ -1743,6 +2066,26 @@ func pickup_menu() -> void:
 		return {"entries": es}
 	open_menu("Pick up", rebuild.call()["entries"], {"rebuild": rebuild})
 
+func loot_menu(container: Dictionary) -> void:
+	var rebuild: Callable = func() -> Dictionary:
+		var entries: Array = []
+		for it: Item in container["items"]:
+			entries.append({"t": it.label(), "glyph": it.glyph(), "c": it.color(),
+				"weight": "%.1f wt" % (it.weight() * it.count),
+				"f": func() -> void: _take_loot(container, it)})
+		if not entries.is_empty():
+			entries.append({"f": func() -> void: _take_loot(container)})
+		return {"entries": entries}
+	open_menu(str(container.get("name", "container")).capitalize(), rebuild.call()["entries"],
+		{"overlay": true, "style": "loot", "rebuild": rebuild})
+
+func _take_loot(container: Dictionary, item: Item = null) -> void:
+	g.act_take_from_container(container, item)
+	if container["items"].is_empty():
+		close_menu()
+	else:
+		after_item()
+
 # ================================================================= magic
 func magic_menu() -> void:
 	var p: Actor = g.player
@@ -1824,6 +2167,8 @@ func talk_menu(npc: Actor) -> void:
 		var es: Array = []
 		var sv: Array = npc.d.get("services", [])
 		var status: String = "Disposition %d - Gold %d" % [Social.disposition(g, npc), g.player.gold]
+		if npc.d.has("job"):
+			status = "%s · %s" % [npc.d["job"], status]
 		if conv.get("mark", false):
 			conv["mark"] = false
 			conv["for"] = str(said[0])
@@ -1910,6 +2255,23 @@ func talk_menu(npc: Actor) -> void:
 			es.append({"t": "Pay your bounty (%d gold)" % g.player.bounty, "c": "ff8060", "f": func() -> void:
 				Social.pay_bounty(g)
 				said[0] = str(g.log[g.log.size() - 1][0])})
+		var origin: String = WorldGen.regional_town(g.regional_position())
+		for guide: Dictionary in DB.travel_services(origin):
+			if guide["npc"] != npc.def_id:
+				continue
+			for destination: String in guide["routes"]:
+				var fare: int = int(guide["routes"][destination])
+				var town_name: String = DB.towns[destination]["name"]
+				var mode: String = {
+					"guild": "Teleport", "silt_strider": "Take a silt strider",
+				}.get(guide.get("mode"), "Take a boat" if guide.get("boat", false) else "Travel with a guide")
+				es.append({"t": "%s to %s (%d gold)" % [mode, town_name, fare], "f": func() -> void:
+					if g.player.gold < fare:
+						said[0] = "You'll need enough gold for the fare."
+						return
+					close_all_menus()
+					g.guided_journey(origin, destination, npc.def_id)
+					after_action()})
 		es.append({"t": "Persuade...", "f": func() -> void:
 			var ps: Array = []
 			for mode: Array in [["admire", "Admire"], ["intimidate", "Intimidate"], ["taunt", "Taunt"], ["bribe10", "Bribe 10 gold"],
@@ -1933,7 +2295,7 @@ func talk_menu(npc: Actor) -> void:
 	open_menu(res["title"], res["entries"], {"rebuild": rebuild, "body": res["body"], "style": "talk", "overlay": true,
 			"status": res["status"], "on_close": func() -> void:
 		if g != null and not g.game_over:
-			g.spend(g.player, Rules.secs(1.0))
+			g.spend(g.player, Rules.act("aInteractSeconds"))
 			g.run()})
 
 func trade_menu(npc: Actor, buying: bool) -> void:
@@ -2283,7 +2645,27 @@ func draw_effects() -> void:
 		y += 1
 	term.text(2, ROWS - 1, "[any key] back", "606070")
 
+var region_notice: String = ""
+var region_preview: bool = false
+
+func region_input(key: String) -> void:
+	if key in ["Escape", "Enter"] or keys.get(key) == "map":
+		screen = "play"
+		queue_redraw()
+		return
+	var action: String = keys.get(key, "")
+	if not DIRV.has(action):
+		return
+	region_notice = g.regional_step(DIRV[action])
+	if region_notice == "encounter" or g.game_over:
+		screen = "play"
+	after_action()
+
 func draw_world_map() -> void:
+	if not DB.region.is_empty():
+		draw_region(region_preview)
+		return
+	world_labels.clear()
 	var m: GameMap = g.maps["overworld"]
 	term.text(2, 0, "%s  (explored)" % m.name, "ffff80")
 	var sx: float = float(m.w) / (COLS - 4)
@@ -2293,18 +2675,125 @@ func draw_world_map() -> void:
 			var mx: int = int(x * sx)
 			var my: int = int(y * sy)
 			if m.explored[m.idx(mx, my)] == 1:
-				var info: Array = GameMap.INFO[m.get_t(mx, my)]
+				var tile: int = m.get_t(mx, my)
+				var info: Array = GameMap.INFO[T.GRASS if tile in [T.ROAD, T.HIGHROAD] else tile]
 				term.put(x + 2, y + 2, info[0], Term.col(info[1]).darkened(0.3))
 	for l: Dictionary in m.labels:
-		if DB.towns.has(l.get("town", "")) and int(l["w"]) > 20:
-			term.text(int(float(l["x"]) / sx) + 2, int(float(l["y"]) / sy) + 2, "[" + str(l["name"]) + "]", "ffffff")
+		if g.discovered_towns.has(l.get("town", "")) and int(l["w"]) > 20:
+			var at := Vector2i(int(float(l["x"]) / sx) + 2, int(float(l["y"]) / sy) + 2)
+			_put_world_location(at, l["name"], SETTLEMENT_MARKER, SETTLEMENT_GOLD, "49391d")
 	for did: String in DB.dungeons:
 		var dd: Dictionary = DB.dungeons[did]
 		if m.explored[m.idx(int(dd["x"]), int(dd["y"]))] == 1:
-			term.text(int(float(dd["x"]) / sx) + 2, int(float(dd["y"]) / sy) + 2, ">" + str(dd["name"]), "ff8060")
+			var at := Vector2i(int(float(dd["x"]) / sx) + 2, int(float(dd["y"]) / sy) + 2)
+			if not world_labels.has(at):
+				_put_world_location(at, dd["name"], ">", "ff8060")
 	if g.map.id == "overworld":
 		term.put(int(g.player.x / sx) + 2, int(g.player.y / sy) + 2, "@", Color.WHITE, Term.col("804000"))
 	term.text(2, ROWS - 1, "[any key] back", "606070")
+
+func _put_world_location(pos: Vector2i, label: String, glyph: String, color: String, background: String = "000000") -> void:
+	world_labels[pos] = label
+	term.put(pos.x, pos.y, glyph, Term.col(color), Term.col(background))
+
+func _region_terrain_glyph(terrain: String, at: Vector2i) -> String:
+	var glyphs: String = REGION_TERRAIN_GLYPHS[terrain]
+	return glyphs[hash(at) % glyphs.length()]
+
+func _region_terrain_ink(terrain: String) -> Color:
+	return SEA_INK if terrain == "~" else Term.col(WorldGen.REGIONAL_TERRAIN[terrain][1])
+
+func _region_display_terrain(terrain: String) -> String:
+	match terrain:
+		"=":
+			return "."
+		"n":
+			return "^"
+	return terrain
+
+func draw_region(reveal_settlements: bool = false) -> void:
+	world_labels.clear()
+	var rows: Array = DB.region["tiles"]
+	var map_corner := REGION_MAP_CORNER
+	var region_origin: Vector2i = WorldGen.region_origin()
+	var map_offset: Vector2i = map_corner - region_origin
+	var sidebar: int = map_corner.x + str(rows[0]).length() + 4
+	term.text(map_corner.x, 1, str(DB.meta["region"]), "ffff80")
+	if reveal_settlements:
+		term.text(sidebar, 1, "Location footprints · test view", SETTLEMENT_GOLD)
+	term.put(sidebar, 4, SETTLEMENT_MARKER, Term.col(SETTLEMENT_GOLD))
+	term.text(sidebar + 3, 4, "Location  ·  hover for name", SETTLEMENT_GOLD)
+	for y: int in rows.size():
+		var row: String = rows[y]
+		for x: int in row.length():
+			var terrain: String = _region_display_terrain(row[x])
+			var glyph: String = _region_terrain_glyph(terrain, region_origin + Vector2i(x, y))
+			var ink: Color = _region_terrain_ink(terrain)
+			term.put(x + map_corner.x, y + map_corner.y, glyph, ink, ink.darkened(TERRAIN_BACKGROUND_DARKEN))
+	for sites: Dictionary in [DB.region["towns"], DB.region.get("map_locations", {})]:
+		for id: String in sites:
+			if not reveal_settlements and not g.discovered_towns.has(id):
+				continue
+			var site: Dictionary = sites[id]
+			var is_town: bool = DB.towns.has(id)
+			var name: String = DB.towns[id]["name"] if is_town else site["name"]
+			var anchor: Vector2i = WorldGen.coords(site["at"]) + map_offset
+			_put_world_location(anchor, name, SETTLEMENT_MARKER, SETTLEMENT_GOLD, "49391d")
+			for district: Dictionary in site.get("districts", []):
+				if not district.get("map_marker", true):
+					continue
+				var pos: Vector2i = WorldGen.coords(district["at"]) + map_offset
+				var district_name: String = name if is_town else district.get("name", name)
+				_put_world_location(pos, district_name, SETTLEMENT_MARKER, SETTLEMENT_GOLD, "49391d")
+	for id: String in DB.region["dungeons"]:
+		var site: Dictionary = DB.region["dungeons"][id]
+		if not g.maps.has(WorldGen.local_id(WorldGen.site_chunk(site))):
+			continue
+		var pos: Vector2i = WorldGen.coords(site["at"]) + map_offset
+		if not world_labels.has(pos):
+			_put_world_location(pos, DB.dungeons[id]["name"], ">", "ffaf76")
+	for landmark: Dictionary in DB.region.get("landmarks", []):
+		if landmark.has("area_name") and g.maps.has(WorldGen.local_id(WorldGen.site_chunk(landmark))):
+			var pos: Vector2i = WorldGen.coords(landmark["at"]) + map_offset
+			if not world_labels.has(pos):
+				_put_world_location(pos, landmark["area_name"], "!", "d0b580")
+	for label: Dictionary in DB.region.get("labels", []):
+		var pos: Vector2i = WorldGen.coords(label["at"]) + map_offset
+		if not world_labels.has(pos):
+			world_labels[pos] = label["name"]
+	var here: Vector2i = g.regional_position()
+	var player_pos: Vector2i = here + map_offset
+	if WorldGen.terrain_at(here) != "~" and not reveal_settlements:
+		term.put(player_pos.x, player_pos.y, "@", Color.WHITE, Term.col("804000"))
+	var line: int = 8
+	var glyphs: Array[String] = ["~", ":", "*", "Y", ".", "&", "%", ";", ",", "^", "#", "O"]
+	for i: int in glyphs.size():
+		var terrain: String = glyphs[i]
+		var style: Array = WorldGen.REGIONAL_TERRAIN[terrain]
+		var ink: Color = _region_terrain_ink(terrain)
+		var x: int = sidebar + (i % 2) * 22
+		var y: int = line + i / 2
+		term.put(x, y, REGION_TERRAIN_GLYPHS[terrain][0], ink, ink.darkened(TERRAIN_BACKGROUND_DARKEN))
+		term.text(x + 3, y, style[0], style[1])
+	line += (glyphs.size() + 1) / 2 + 2
+	term.text(sidebar, line, "%s    Fatigue %d/%d" % [g.clock(), int(g.player.fp), int(g.player.max_fp())], "ffffff")
+	line += 2
+	var directions: Array[String] = ["North", "East", "South", "West"]
+	for i: int in directions.size():
+		var destination: Vector2i = here + GameMap.DIRS[i]
+		var ground: String = _region_display_terrain(WorldGen.terrain_at(destination))
+		if ground == "~":
+			term.text(sidebar, line + i, "%-5s  Open sea" % directions[i], "6090bb")
+		else:
+			var label: String = WorldGen.REGIONAL_TERRAIN[ground][0]
+			var travel: Array = WorldGen.REGIONAL_TERRAIN[WorldGen.travel_terrain_at(destination)]
+			var cost: int = ceili(float(travel[3]) * (1.0 + g.player.enc_ratio() * 0.5))
+			term.text(sidebar, line + i, "%-5s  %-16s %2d min   %2d Fatigue" % [directions[i], label, int(travel[2]), cost], "d4b683")
+	if screen == "region":
+		term.text(2, term.rows - 3, region_notice, "ff9060")
+		term.text(2, term.rows - 1, "Move N/E/S/W to journey    [Enter or Esc] return to local view", "a0a0b0")
+	else:
+		term.text(2, term.rows - 1, "[any key] back", "606070")
 
 func draw_messages() -> void:
 	term.text(2, 1, "MESSAGE HISTORY", "ffff80")
@@ -2329,6 +2818,7 @@ const HELP_LEFT: Array = [
 	["h j k l y u b n", "people to talk, doors to open"],
 	["Shift + direction", "keep going until something turns up"],
 	["0", "explore unseen ground"],
+	["Chunk edges", "arrows mark trails into the next area"],
 	["G  or  _", "travel to a place you pick"],
 	["<  >", "use stairs, or walk to the nearest"],
 	["5  or  .", "wait a moment"],
@@ -2365,7 +2855,7 @@ const HELP_RIGHT: Array = [
 	["", ""],
 	["INFORMATION", ""],
 	["x", "look around"],
-	["X  or  M", "region map"],
+	["X  or  M", "region map and overland travel"],
 	["@  or  C", "character sheet"],
 	["E", "active effects"],
 	["Q", "journal"],

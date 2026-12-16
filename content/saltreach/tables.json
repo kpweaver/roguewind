@@ -630,6 +630,20 @@
 0
 ]
 ],
+"egg_mine": [
+[
+"marsh_hopper",
+0
+],
+[
+"bog_strider",
+0
+],
+[
+"bog_strider",
+2
+]
+],
 "tomb": [
 [
 "mud_rat",
@@ -723,11 +737,16 @@
 "swamp": [
 "marsh_lily",
 "sedge_root",
-"saltcap"
+"saltcap",
+"glowcap",
+"kresh_fiber"
 ],
 "grass": [
 "gullwort",
-"sedge_root"
+"sedge_root",
+"kresh_fiber",
+"saltcap",
+"glowcap"
 ],
 "sand": [
 "gullwort"
@@ -741,7 +760,45 @@
 "saltcap"
 ]
 },
+"plants": {
+"marsh_lily": {"glyph": "╨", "color": "9ec78c"},
+"sedge_root": {"glyph": "╥", "color": "d6c27c"},
+"gullwort": {"glyph": "¥", "color": "a0bb57"},
+"kresh_fiber": {"name": "Kreshweed", "glyph": "╫", "color": "6dcc93"},
+"saltcap": {"glyph": "♠", "color": "caa2dc"},
+"glowcap": {"glyph": "♠", "color": "a4d9d3"},
+"ashmoss": {"glyph": "¥", "color": "bbad74"},
+"emberbloom": {"name": "Fire Fern", "glyph": "☼", "color": "e48c48"},
+"eel_oil": {"name": "Muckspunge", "glyph": "╫", "color": "9eaa72"},
+"pearl": {"name": "Kollop", "glyph": "○", "color": "d9c7ed", "water": true},
+"ampoule_pod": {"glyph": "♣", "color": "86bfac", "name": "Draggle-Tail (Ampoule Pod)"},
+"ash_yam": {"glyph": "♥", "color": "d69b78"},
+"bittergreen_petals": {"glyph": "♣", "color": "a6c878", "name": "Bittergreen Plant"},
+"black_anther": {"glyph": "♣", "color": "ba83cc", "name": "Black Anther Plant"},
+"black_lichen": {"glyph": "▓", "color": "9c79ae"},
+"bunglers_bane": {"glyph": "♠", "color": "d8a36f"},
+"coda_flower": {"glyph": "♣", "color": "f1a98d", "name": "Draggle-Tail (Coda Flower)"},
+"comberry": {"glyph": "♣", "color": "e6838b"},
+"corkbulb_root": {"glyph": "♥", "color": "c0ae78", "name": "Corkbulb"},
+"gold_kanet": {"glyph": "☼", "color": "f1d463", "name": "Gold Kanet Flower"},
+"green_lichen": {"glyph": "▓", "color": "97b074"},
+"hackle_lo_leaf": {"glyph": "╨", "color": "b6cd72", "name": "Hackle-lo"},
+"heather": {"glyph": "☼", "color": "dc9bdc"},
+"hypha_facia": {"glyph": "♠", "color": "f1cf9f"},
+"red_lichen": {"glyph": "▓", "color": "ce766b"},
+"rolands_tear": {"glyph": "☼", "color": "ffec9f", "name": "Gold Kanet Flower", "rare": true},
+"roobrush": {"glyph": "♣", "color": "c9a665"},
+"spore_pod": {"glyph": "╬", "color": "a0d472", "name": "Slough Fern"},
+"stoneflower_petals": {"glyph": "☼", "color": "9daddf", "name": "Stoneflower"},
+"trama_root": {"glyph": "¥", "color": "d3a67c", "name": "Trama Shrub"},
+"wickwheat": {"glyph": "╥", "color": "f0cd85"},
+"willow_anther": {"glyph": "☼", "color": "b1c4e4", "name": "Willow Flower"}
+},
 "shops": {
+"clothing": ["robe_common:5", "robe_fine:2"],
+"books": ["book_mercantile", "book_speechcraft", "book_alchemy"],
+"secondhand": ["ring_copper", "amulet_bone", "lantern", "lockpick_crude:3", "silver_stiletto"],
+"coastal": ["bread:8", "torch:5", "potion_mending:2", "potion_vigor:2", "mortar_apprentice", "crab_meat:5"],
 "general": [
 "bread:8",
 "torch:5",
@@ -762,7 +819,8 @@
 "potion_vigor:3",
 "hammer_apprentice:2",
 "mortar_apprentice",
-"robe_common"
+"robe_common",
+"scroll_wayshrine"
 ],
 "general2": [
 "bread:8",

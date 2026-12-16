@@ -121,9 +121,8 @@ animations and I have not measured them.
 
 - `Rules.TURN`, `Rules.turns()`, `Rules.act()` and `Rules.vary_ticks()`.
 - Fixed durations that were written into the code are now constants
-  (`aDoorSeconds`, `aLockpickSeconds`, `aBrewSeconds` and so on). A few in
-  `engine/game.gd` (doors, chests, stairs, reading a book) are still literals;
-  see Open questions.
+  (`aDoorSeconds`, `aLockpickSeconds`, `aBrewSeconds` and so on). Doors, chests, stairs and
+  reading use `aDoorSeconds`, `aInteractSeconds` and `aReadSeconds`.
 - Creatures and NPCs vary each step by plus or minus 10% (`fMoveTimeVariance`),
   so a pursuer and its quarry do not fall into a fixed rhythm. The player's own
   costs are exact.
@@ -178,5 +177,5 @@ not.
    of a more complicated turn.
 7. **Exact enemy numbers on look.** They could be words ("quick", "slow")
    instead.
-8. **Remaining literals** in `engine/game.gd` were left alone because that file
-   was being edited by other work at the same time.
+8. **Remaining literals.** Settled: every fixed action cost in the engine is a
+   named constant.

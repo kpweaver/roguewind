@@ -1,0 +1,33 @@
+Source Code Pro Regular and Bold
+By Adobe. Licensed under the SIL Open Font License 1.1.
+Source: https://github.com/adobe-fonts/source-code-pro/tree/803b7e23ec97ae58b6232ea76519a76d428ba268
+See SourceCodePro-OFL.txt for the full license.
+
+Square CP437 font (12x12)
+By Adam Milazzo
+Source and permission: https://www.adammil.net/blog/v127_Square_CP437_fonts.html#c582
+The magenta background was converted to transparency for in-game tinting.
+
+DejaVu Wide 12x12 bitmap (ASCII preview)
+Bitmap by Dominik 'Mingos' Marczuk, from libtcod's dejavu_wide12x12_gs_tc.png.
+Source: https://github.com/libtcod/libtcod/blob/763ed83ce6f1528449f74e1e7e5206b28ae4699b/data/fonts/dejavu_wide12x12_gs_tc.png
+The printable ASCII glyphs were reordered and converted to white with alpha.
+The 11x12 and 10x12 previews were re-centered with the widest glyphs narrowed
+to maintain a pixel of spacing between characters.
+See libtcod-LICENSE.txt and DejaVu-LICENSE.txt.
+
+Square by Wouter van Oortmerssen (ASCII preview)
+Source: https://www.strlen.com/square/
+Rasterized as printable ASCII in a 12x12 bitmap atlas.
+Licensed under Creative Commons Attribution 3.0 Unported.
+https://creativecommons.org/licenses/by/3.0/
+See CC-BY-3.0.txt for the full license.
+
+PxPlus IBM BIOS
+By VileR, The Ultimate Oldschool PC Font Pack v2.2
+Source: https://int10h.org/oldschool-pc-fonts/
+
+The font file is unmodified and licensed under Creative Commons
+Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+See CC-BY-SA-4.0.txt for the full license.

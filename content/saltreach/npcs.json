@@ -128,7 +128,7 @@
 "name": "Sellus Gravius",
 "race": "dalesman",
 "cls": "reaver",
-"level": 8,
+"level": 17,
 "glyph": "@",
 "color": "80a0ff",
 "disp": 50,
@@ -151,18 +151,137 @@
 }
 },
 {
+"id": "socucius_ergalla",
+"name": "Socucius Ergalla",
+"race": "breton",
+"cls": "factor",
+"level": 14,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"gear": [
+"steel_dagger",
+"robe_common"
+],
+"greet": "This is the Census and Excise Office. What can I do for you?"
+},
+{
+"id": "ganciele_douar",
+"name": "Ganciele Douar",
+"race": "dalesman",
+"cls": "reaver",
+"level": 15,
+"glyph": "@",
+"color": "80a0ff",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"guard": true,
+"gear": [
+"steel_longsword",
+"steel_cuirass",
+"steel_helm",
+"steel_shield"
+],
+"greet": "Move along, citizen."
+},
+{
+"id": "adraria_vandacia",
+"name": "Adraria Vandacia",
+"race": "dalesman",
+"cls": "factor",
+"level": 11,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"gear": [
+"silver_stiletto",
+"robe_fine"
+],
+"greet": "The warehouse is Imperial property."
+},
+{
+"id": "imperial_guard",
+"name": "Guard",
+"race": "dalesman",
+"cls": "reaver",
+"level": 20,
+"glyph": "@",
+"color": "80a0ff",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"guard": true,
+"generic": true,
+"gear": [
+"steel_longsword",
+"steel_cuirass",
+"steel_helm",
+"steel_shield"
+],
+"greet": "Move along, citizen."
+},
+{
+"id": "chargen_dock_guard",
+"name": "Guard",
+"race": "dalesman",
+"cls": "reaver",
+"level": 15,
+"glyph": "@",
+"color": "80a0ff",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"guard": true,
+"generic": true,
+"gear": [
+"steel_longsword",
+"steel_cuirass",
+"steel_helm",
+"steel_shield"
+],
+"greet": "Move along, citizen."
+},
+{
+"id": "chargen_boat_guard",
+"name": "Guard",
+"race": "saltborn",
+"cls": "reaver",
+"level": 15,
+"glyph": "@",
+"color": "80a0ff",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"guard": true,
+"generic": true,
+"gear": [
+"steel_longsword",
+"steel_cuirass",
+"steel_helm",
+"steel_shield"
+],
+"greet": "Move along, citizen."
+},
+{
 "id": "trader_mirelle",
 "name": "Arrille",
 "race": "varnic",
 "cls": "factor",
-"level": 5,
+"level": 15,
 "glyph": "@",
 "color": "e0c060",
 "disp": 45,
 "gold": 450,
+"sex": "male",
 "services": [
 "barter",
-"repair"
+"repair",
+"rest"
 ],
 "sells": "general",
 "greet": "This is Arrille's Tradehouse. I have a little of everything an outlander needs, and beds upstairs.",
@@ -171,15 +290,73 @@
 }
 },
 {
+"id": "elone",
+"name": "Elone",
+"race": "saltborn",
+"cls": "marshwarden",
+"level": 9,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"gear": [
+"steel_longsword",
+"leather_cuirass"
+],
+"greet": "Welcome to Seyda Neen, outlander."
+},
+{
+"id": "old_brann",
+"name": "Raflod the Braggart",
+"race": "gravelborn",
+"cls": "marshwarden",
+"level": 7,
+"glyph": "@",
+"color": "c0c0c0",
+"disp": 40,
+"gold": 120,
+"sex": "male",
+"services": [
+"training"
+],
+"trains": [
+"long_blade",
+"block",
+"athletics"
+],
+"gear": [
+"steel_longsword"
+],
+"greet": "You look soft, outlander. Pay attention and I may teach you how to stay alive on these roads."
+},
+{
+"id": "tandram_andalen",
+"name": "Tandram Andalen",
+"race": "cindermarked",
+"cls": "bard",
+"level": 3,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"gear": [
+"iron_dagger"
+],
+"greet": "Arrille keeps a respectable tradehouse."
+},
+{
 "id": "fen_asha",
 "name": "Tolvise Othralen",
 "race": "cindermarked",
-"cls": "wayfarer",
-"level": 6,
+"cls": "factor",
+"level": 3,
 "glyph": "@",
 "color": "60e0a0",
 "disp": 45,
 "gold": 200,
+"sex": "female",
 "services": [
 "barter",
 "training"
@@ -196,39 +373,204 @@
 }
 },
 {
-"id": "old_brann",
-"name": "Raflod the Braggart",
-"race": "gravelborn",
-"cls": "reaver",
-"level": 9,
+"id": "albecius_colollius",
+"name": "Albecius Colollius",
+"race": "dalesman",
+"cls": "kilnmage",
+"level": 6,
 "glyph": "@",
-"color": "c0c0c0",
+"color": "d0c0a0",
 "disp": 40,
-"gold": 120,
-"services": [
-"training"
+"gold": 30,
+"sex": "male",
+"gear": [
+"steel_war_axe",
+"iron_boots",
+"iron_greaves"
 ],
-"trains": [
-"long_blade",
-"block",
-"athletics"
+"greet": "Mind your business, outlander."
+},
+{
+"id": "hrisskar_flat_foot",
+"name": "Hrisskar Flat-Foot",
+"race": "gravelborn",
+"cls": "rogue",
+"level": 8,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"gear": [
+"longbow",
+"arrow_iron:30",
+"steel_longsword",
+"ring_shield",
+"ring_cuirass"
 ],
-"greet": "You look soft, outlander. Pay attention and I may teach you how to stay alive on these roads."
+"greet": "You look like someone who knows the value of a little coin."
+},
+{
+"id": "thavere_vedrano",
+"name": "Thavere Vedrano",
+"race": "cindermarked",
+"cls": "factor",
+"level": 5,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"greet": "The lighthouse must be kept burning through every Bitter Coast fog."
 },
 {
 "id": "fisher_tull",
 "name": "Fargoth",
 "race": "hollin",
-"cls": "marshwarden",
+"cls": "factor",
 "level": 2,
 "glyph": "@",
 "color": "a0b0c0",
 "disp": 40,
 "gold": 30,
+"sex": "male",
 "greet": "Fresh off the ship? Keep an eye on your pockets around the tradehouse.",
 "topics": {
 "rumors": "Addamasartus lies north of town. Everyone knows it is a smuggler den, but the guards do nothing."
 }
+},
+{
+"id": "eldafire",
+"name": "Eldafire",
+"race": "varnic",
+"cls": "factor",
+"level": 5,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"greet": "This swamp air does nothing for one's complexion."
+},
+{
+"id": "vodunius_nuccius",
+"name": "Vodunius Nuccius",
+"race": "dalesman",
+"cls": "factor",
+"level": 4,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"greet": "I have had my fill of Seyda Neen."
+},
+{
+"id": "teruise_girvayne",
+"name": "Teruise Girvayne",
+"race": "cindermarked",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"greet": "What do you want, outlander?"
+},
+{
+"id": "draren_thiralas",
+"name": "Draren Thiralas",
+"race": "cindermarked",
+"cls": "factor",
+"level": 4,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"greet": "What do you want, outlander?"
+},
+{
+"id": "indrele_rathryon",
+"name": "Indrele Rathryon",
+"race": "cindermarked",
+"cls": "factor",
+"level": 1,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"greet": "Wealth beyond measure, outlander."
+},
+{
+"id": "foryn_gilnith",
+"name": "Foryn Gilnith",
+"race": "cindermarked",
+"cls": "factor",
+"level": 5,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"gear": [
+"processus_ring"
+],
+"greet": "What do you want?"
+},
+{
+"id": "erene_llenim",
+"name": "Erene Llenim",
+"race": "cindermarked",
+"cls": "factor",
+"level": 3,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"greet": "Wealth beyond measure, outlander."
+},
+{
+"id": "fine_mouth",
+"name": "Fine-Mouth",
+"race": "fenwalker",
+"cls": "factor",
+"level": 2,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "male",
+"greet": "The warm sun is welcome here."
+},
+{
+"id": "teleri_helvi",
+"name": "Teleri Helvi",
+"race": "cindermarked",
+"cls": "factor",
+"level": 4,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"greet": "Wealth beyond measure, outlander."
+},
+{
+"id": "darvame_hleran",
+"name": "Darvame Hleran",
+"race": "cindermarked",
+"cls": "marshwarden",
+"level": 1,
+"glyph": "@",
+"color": "d0c0a0",
+"disp": 40,
+"gold": 30,
+"sex": "female",
+"greet": "The silt strider can carry you to the larger towns of Vvardenfell."
 },
 {
 "id": "smith_dorga",
@@ -343,7 +685,7 @@
 "color": "a0c080",
 "disp": 40,
 "gold": 30,
-"greet": "The creatures from Dry Reed Cave have been prowling too close to my house. No one in Pelagiad seems willing to deal with them."
+"greet": "The creatures from a nearby cave have been prowling too close to my house. No one in Pelagiad seems willing to deal with them."
 },
 {
 "id": "tide_priest",
@@ -590,5 +932,35 @@
 "topics": {
 "rumors": "The roads near Balmora are safer than the Bitter Coast, but tombs, caves, and old ruins are best avoided."
 }
+},
+{
+  "id": "boatmaster",
+  "name": "Boatmaster",
+  "race": "cindermarked",
+  "cls": "factor",
+  "level": 3,
+  "glyph": "@",
+  "color": "75b6c7",
+  "disp": 50,
+  "gold": 35,
+  "generic": true,
+  "greet": "I can take you up or down the coast. Ask about the fare."
+},
+{
+  "id": "coastal_trader",
+  "name": "Trader",
+  "race": "cindermarked",
+  "cls": "factor",
+  "level": 3,
+  "glyph": "@",
+  "color": "e0b080",
+  "disp": 50,
+  "gold": 140,
+  "generic": true,
+  "services": [
+    "barter"
+  ],
+  "sells": "coastal",
+  "greet": "I sell provisions and goods for the road."
 }
 ]

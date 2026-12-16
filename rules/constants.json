@@ -150,6 +150,8 @@
  "aFeetPerTile": 6,
  "aSneakCheckSeconds": 1.0,
  "aDoorSeconds": 0.5,
+ "aInteractSeconds": 1.0,
+ "aReadSeconds": 5.0,
  "aTrapSprungSeconds": 1.0,
  "aDisarmSeconds": 2.0,
  "aLockpickSeconds": 2.0,

@@ -17,7 +17,8 @@ func near(a: float, b: float, what: String, eps: float = 0.01) -> void:
 func _init() -> void:
 	DB.load_pack()
 	for t: String in ["formulas", "scheduler", "progression", "chargen", "racial_powers", "birthsigns", "combat_stats", "magic", "world", "playthrough",
-			"economy", "crafting", "dialogue", "scripting", "acrobatics", "routes", "save_load", "determinism"]:
+			"economy", "crafting", "dialogue", "scripting", "seyda_neen", "harbor_watch", "region", "settlements", "highroad",
+			"large_chunks", "town_floors", "elevation", "balmora", "entrance_preview", "dungeon_layout", "dungeon_loot", "acrobatics", "routes", "save_load", "determinism"]:
 		print("== ", t)
 		call("test_" + t)
 	print("\n%d passed, %d failed" % [passed, failed])
@@ -318,11 +319,16 @@ func test_magic() -> void:
 
 func test_world() -> void:
 	var g: Game = Game.new_game(21, build())
-	var m: GameMap = g.map
-	var df: PackedInt32Array = m.distance_field(g.player.x, g.player.y, 9999)
-	for did: String in DB.dungeons:
+	for did: String in DB.region["dungeons"]:
 		var dd: Dictionary = DB.dungeons[did]
-		check(df[m.idx(int(dd["x"]), int(dd["y"]))] < 9999, "dungeon %s reachable overland" % did)
+		var chunk: Vector2i = WorldGen.site_chunk(DB.region["dungeons"][did])
+		var exterior: GameMap = g.get_map(WorldGen.local_id(chunk))
+		var gate: Vector2i = WorldGen.TRAILHEAD + Vector2i(4, -4)
+		var df: PackedInt32Array = exterior.distance_field(WorldGen.TRAILHEAD.x, WorldGen.TRAILHEAD.y, 9999)
+		check(not WorldGen.in_town(exterior, gate.x, gate.y), "dungeon %s does not overwrite a settlement" % did)
+		check(exterior.get_t(gate.x, gate.y) == GameMap.T.DOWN
+			and exterior.feature_at(gate.x, gate.y).get("to") == did + ":1" and df[exterior.idx(gate.x, gate.y)] < 9999,
+			"dungeon %s has a visible, reachable surface entrance" % did)
 		for depth: int in range(1, int(dd["levels"]) + 1):
 			var dm: GameMap = g.get_map("%s:%d" % [did, depth])
 			var up := Vector2i(-1, -1)
@@ -334,6 +340,8 @@ func test_world() -> void:
 					else:
 						down = Vector2i(k % dm.w, k / dm.w)
 			check(up.x >= 0, "%s:%d has a way up" % [did, depth])
+			if depth == 1:
+				check(dm.feature_at(up.x, up.y).get("to") == exterior.id, "%s exits into its own local chunk" % did)
 			var ddf: PackedInt32Array = dm.distance_field(up.x, up.y, 9999)
 			if depth < int(dd["levels"]):
 				check(down.x >= 0 and ddf[dm.idx(down.x, down.y)] < 9999, "%s:%d way down reachable" % [did, depth])
@@ -343,26 +351,882 @@ func test_world() -> void:
 					if a.boss:
 						boss = a
 				check(boss != null and ddf[dm.idx(boss.x, boss.y)] < 9999, "%s boss reachable" % did)
-	var npcs: int = 0
-	for a: Actor in m.actors:
-		if a.kind == "npc":
-			npcs += 1
-			check(m.walkable(a.x, a.y), "npc %s stands on walkable ground" % a.name)
-	check(npcs >= 20, "settlements are populated (%d)" % npcs)
+	for id: String in DB.region["towns"]:
+		var m: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(DB.region["towns"][id])))
+		var residents: Array = DB.towns[id].get("outdoor", []).duplicate()
+		for building: Dictionary in DB.towns[id]["buildings"]:
+			residents.append_array(building["npcs"])
+		for post: Dictionary in DB.towns[id].get("posts", []):
+			residents.append(post["npc"])
+		var actual: Array = []
+		var occupied: Dictionary = {}
+		for a: Actor in m.actors:
+			if a.kind == "npc":
+				actual.append(a.def_id)
+				var pos := Vector2i(a.x, a.y)
+				check(m.walkable(a.x, a.y) and not occupied.has(pos), "%s has a free, walkable home" % a.name)
+				occupied[pos] = true
+		residents.sort()
+		actual.sort()
+		check(actual == residents, "%s contains all %d configured residents" % [m.name, residents.size()])
 
-## A simple bot plays: walks to the first dungeon and fights through it.
+func test_seyda_neen() -> void:
+	var td: Dictionary = DB.towns["gulls_rest"]
+	var building_names: Array = []
+	var resident_ids: Array = td.get("outdoor", []).duplicate()
+	for b: Dictionary in td["buildings"]:
+		building_names.append(str(b["name"]))
+		resident_ids.append_array(b.get("npcs", []))
+	var wanted_buildings: Array = ["Census and Excise Office", "Census and Excise Warehouse", "Arrille's Tradehouse", "Lighthouse",
+		"Draren Thiralas' House", "Eldafire's House", "Erene Llenim's Shack", "Fargoth's House", "Fine-Mouth's Shack",
+		"Foryn Gilnith's Shack", "Indrele Rathryon's Shack", "Terurise Girvayne's House", "Vodunius Nuccius' House"]
+	check(building_names.size() == wanted_buildings.size() and wanted_buildings.all(func(n: String) -> bool: return building_names.has(n)),
+		"Seyda Neen has all 13 canonical interiors")
+	var resident_names: Array = []
+	for id: String in resident_ids:
+		var nm: String = str(DB.npcs[id]["name"])
+		if not resident_names.has(nm):
+			resident_names.append(nm)
+	var wanted_residents: Array = ["Adraria Vandacia", "Albecius Colollius", "Arrille", "Darvame Hleran", "Draren Thiralas", "Eldafire",
+		"Elone", "Erene Llenim", "Fargoth", "Fine-Mouth", "Foryn Gilnith", "Ganciele Douar", "Hrisskar Flat-Foot",
+		"Indrele Rathryon", "Raflod the Braggart", "Sellus Gravius", "Socucius Ergalla", "Tandram Andalen", "Teleri Helvi",
+		"Teruise Girvayne", "Thavere Vedrano", "Tolvise Othralen", "Vodunius Nuccius"]
+	check(wanted_residents.all(func(n: String) -> bool: return resident_names.has(n)), "Seyda Neen has every named vanilla resident")
+
+	# Honest/spare branch, including the corpse, tax money, ring and healing potions.
+	var g: Game = Game.new_game(57, build())
+	var body_at := Vector2i(-1, -1)
+	for k: int in g.map.features:
+		if str(g.map.features[k].get("event", "")) == "processus_body":
+			body_at = Vector2i(k % g.map.w, k / g.map.w)
+	check(body_at.x >= 0, "Processus' searchable body is placed near Seyda Neen")
+	g.player.x = body_at.x
+	g.player.y = body_at.y
+	g.act_interact()
+	check(int(g.journal.get("mv_deadtaxman", 0)) == 10 and g.topics.has("murder_processus"), "searching Processus starts Death of a Taxman")
+	g.act_take_from_container(g.ui_request.get("container", {}))
+	g.ui_request = {}
+	check(g.player.count_item("seyda_neen_tax_record") == 1 and g.player.gold >= 290, "Processus carries the Tax Record and 200 gold")
+	var actors: Dictionary = {}
+	for a: Actor in g.map.actors:
+		actors[a.def_id] = a
+	var r: Dictionary = Dialogue.ask(g, actors["socucius_ergalla"], "murder_processus")
+	check((r["choices"] as Array).size() == 2 and int(g.journal["mv_deadtaxman"]) == 20, "Socucius asks about the tax money")
+	Dialogue.ask(g, actors["socucius_ergalla"], "murder_processus", 1)
+	check(int(g.journal["mv_deadtaxman"]) == 48 and g.player.gold == 90, "returning the 200 gold opens the murder inquiry")
+	Dialogue.ask(g, actors["eldafire"], "murder_processus")
+	Dialogue.ask(g, actors["thavere_vedrano"], "murder_processus")
+	Dialogue.ask(g, actors["thavere_vedrano"], "seen_anger")
+	check(int(g.journal["mv_deadtaxman"]) == 60, "residents and Thavere identify Foryn as the suspect")
+	Dialogue.ask(g, actors["foryn_gilnith"], "murder_processus")
+	Dialogue.ask(g, actors["foryn_gilnith"], "murder_processus", 5)
+	check(int(g.journal["mv_deadtaxman"]) == 80 and g.player.count_item("processus_ring") == 1, "sparing Foryn yields Processus' ring")
+	var potions: int = g.player.count_item("potion_mending_strong")
+	Dialogue.ask(g, actors["thavere_vedrano"], "processus_ring")
+	check(int(g.journal["mv_deadtaxman"]) == 90 and g.player.count_item("processus_ring") == 0 \
+		and g.player.count_item("potion_mending_strong") == potions + 2, "Thavere exchanges the ring for two healing potions")
+
+	# Justice branch and the promised 500-gold reward.
+	var g2: Game = Game.new_game(58, build())
+	var actors2: Dictionary = {}
+	for a: Actor in g2.map.actors:
+		actors2[a.def_id] = a
+	Dialogue.set_journal(g2, "mv_deadtaxman", 60)
+	Dialogue.ask(g2, actors2["foryn_gilnith"], "murder_processus")
+	Dialogue.ask(g2, actors2["foryn_gilnith"], "murder_processus", 6)
+	check(actors2["foryn_gilnith"].side == "hostile" and int(g2.journal["mv_deadtaxman"]) == 85 and g2.player.bounty == 0,
+		"condemning Foryn makes him attack without charging the player with assault")
+	g2.kill(actors2["foryn_gilnith"], g2.player)
+	var before_reward: int = g2.player.gold
+	Dialogue.ask(g2, actors2["socucius_ergalla"], "murder_processus")
+	check(int(g2.journal["mv_deadtaxman"]) == 100 and g2.player.gold == before_reward + 500, "Socucius pays 500 gold after Foryn is killed")
+
+func test_harbor_watch() -> void:
+	var g: Game = Game.new_game(72, build())
+	var fargoth: Actor = Scripting.find(g, "fisher_tull")[0][1]
+	var hrisskar: Actor = Scripting.find(g, "hrisskar_flat_foot")[0][1]
+	check(fargoth.name == "Fargoth" and hrisskar.name == "Hrisskar Flat-Foot", "the harbor quests use the existing town residents")
+	var places: Dictionary = {}
+	for k: int in g.map.features:
+		places[g.map.features[k].get("event", "")] = Vector2i(k % g.map.w, k / g.map.w)
+	var cache: Vector2i = places["beacon_cache"]
+	check(g.map.feature_at(cache.x, cache.y).is_empty(), "the cache is hidden before using the lookout")
+	Dialogue.ask(g, fargoth, "bell_ring")
+	_take_named_loot(g, places["freight_box"], "bell_ring")
+	Dialogue.ask(g, fargoth, "bell_ring")
+	check(g.journal_done.has("bell_ring") and g.player.count_item("scroll_wayshrine") == 1, "returning the ring pays out once")
+	Dialogue.ask(g, hrisskar, "beacon_oil")
+	var lookout: Vector2i = places["harbor_watch"]
+	g.player.x = lookout.x
+	g.player.y = lookout.y
+	g.act_interact()
+	check(int(g.journal["beacon_oil"]) == 10, "daylight observation does not reveal the cache")
+	g.act_rest(13)
+	g.act_interact()
+	check(int(g.journal["beacon_oil"]) == 20 and not g.map.feature_at(cache.x, cache.y).is_empty(),
+		"night watch reveals the hatch")
+	_take_named_loot(g, cache, "beacon_oil")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	for retired_id: String in ["copper_jori", "runa_vane"]:
+		var old_npc: Dictionary = fargoth.to_dict()
+		old_npc["def_id"] = retired_id
+		saved["maps"][g.map.id]["actors"].append(old_npc)
+	var resumed: Game = SaveGame.from_dict(saved)
+	var resumed_fargoth: Actor = Scripting.find(resumed, "fisher_tull")[0][1]
+	check(Scripting.find(resumed, "copper_jori").is_empty() and Scripting.find(resumed, "runa_vane").is_empty(),
+		"loading a prior harbor quest save removes the duplicate quest givers")
+	Dialogue.ask(resumed, resumed_fargoth, "beacon_oil")
+	Dialogue.ask(resumed, resumed_fargoth, "beacon_oil", 1)
+	check(int(resumed.journal["beacon_oil"]) == 110 and resumed.player.count_item("beacon_oil") == 0,
+		"Fargoth can take the oil to Thavere after resuming the quest")
+
+func _take_named_loot(g: Game, pos: Vector2i, id: String) -> void:
+	g.player.x = pos.x
+	g.player.y = pos.y
+	g.act_interact()
+	var container: Dictionary = g.ui_request.get("container", {})
+	g.ui_request = {}
+	for it: Item in container.get("items", []):
+		if it.id() == id:
+			g.act_take_from_container(container, it)
+			break
+
+func test_region() -> void:
+	var g: Game = Game.new_game(99, build())
+	var start_id: String = g.map.id
+	var start_tile: Vector2i = g.regional_position()
+	var g2: Game = Game.new_game(100, build())
+	var sites: Dictionary = DB.region["towns"]
+	check(DB.region["tiles"].size() == 40 and str(DB.region["tiles"][0]).length() == 56, "world map uses the expanded 56×40 grid")
+	var northwest := Vector2i(-6, -17)
+	var cold_chunk: Vector2i = northwest * WorldGen.CHUNKS_PER_TILE + WorldGen.CENTER_CHUNK
+	check(WorldGen.region_for_chunk(cold_chunk) == northwest and WorldGen.has_local_chunk(cold_chunk),
+		"negative chunk coordinates resolve to the snowy northwest")
+	var cold_ground: GameMap = g.get_map(WorldGen.local_id(cold_chunk))
+	check(WorldGen.terrain_at(northwest) == "*" and cold_ground.tiles.has(GameMap.T.SNOW), "snowfields produce snowy local terrain")
+	check(WorldGen.travel_terrain_at(start_tile + Vector2i.RIGHT) == "=" and WorldGen.terrain_at(start_tile + Vector2i.RIGHT) == "%",
+		"coastal roads reduce regional travel costs while retaining the underlying marsh")
+	var former_farm := Vector2i(12, 10)
+	var grass_chunk: Vector2i = former_farm * WorldGen.CHUNKS_PER_TILE + WorldGen.CENTER_CHUNK
+	var grassland: GameMap = g.get_map(WorldGen.local_id(grass_chunk))
+	check(WorldGen.terrain_at(former_farm) == "." and grassland.tiles.has(GameMap.T.GRASS)
+		and not grassland.tiles.has(GameMap.T.FIELD) and grassland.walkable(WorldGen.TRAILHEAD.x, WorldGen.TRAILHEAD.y),
+		"former farmland generates grassland and keeps a walkable trailhead")
+	check(WorldGen.terrain_at(start_tile + Vector2i.LEFT) == "~"
+		and WorldGen.terrain_at(start_tile + Vector2i(-1, 1)) == "~"
+		and WorldGen.terrain_at(start_tile + Vector2i.DOWN) == ":",
+		"both Seyda Neen cells open directly onto the harbor")
+	check(start_tile - WorldGen.region_origin() == Vector2i(25, 34)
+		and WorldGen.terrain_at(Vector2i(16, -2)) == "O",
+		"the calibrated map places the harbor and volcanic center on their reference cells")
+	check(WorldGen.terrain_at(Vector2i(16, -18)) == "n" and WorldGen.terrain_at(Vector2i(16, -13)) == "~"
+		and WorldGen.terrain_at(Vector2i(31, 2)) == "n" and WorldGen.terrain_at(Vector2i(27, 2)) == "~"
+		and WorldGen.terrain_at(Vector2i(32, 1)) == ":",
+		"northern and eastern islands have rocky land, open channels and tidal flats")
+	var island := Vector2i(31, 2) * WorldGen.CHUNKS_PER_TILE + WorldGen.CENTER_CHUNK
+	var rocky_ground: GameMap = g.get_map(WorldGen.local_id(island))
+	check(rocky_ground.tiles.has(GameMap.T.ROCK) and rocky_ground.tiles.has(GameMap.T.GRASS)
+		and not rocky_ground.tiles.has(GameMap.T.ASH), "rocky islands generate grassy ridges")
+	check(WorldGen.town_cells(sites["gulls_rest"]) == [Vector2i(11, 15), Vector2i(11, 16)], "Seyda Neen has a north–south footprint")
+	check(WorldGen.town_cells(sites["harrowmead"]) == [Vector2i(13, 13), Vector2i(13, 14)], "Pelagiad has a north–south footprint")
+	check(WorldGen.town_cells(sites["caldwick"]) == [Vector2i(10, 8), Vector2i(9, 8), Vector2i(11, 8), Vector2i(10, 9)],
+		"Balmora's footprint forms a T")
+	check(g.discovered_towns.keys() == ["gulls_rest"], "only the starting settlement is known")
+	var district: Dictionary = sites["harrowmead"]["districts"][0]
+	var district_id: String = WorldGen.local_id(WorldGen.site_chunk(district))
+	g.get_map(district_id)
+	check(not g.discovered_towns.has("harrowmead"), "generating a district does not discover the town")
+	g.travel(district_id, "")
+	check(g.discovered_towns.has("harrowmead") and g.map.name == district["name"], "visiting a district discovers the settlement")
+	var rediscovered: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	check(rediscovered.discovered_towns == g.discovered_towns, "settlement discoveries persist across saves")
+	g.town_arrival("gulls_rest")
+	check(g.map.tiles == g2.map.tiles and start_tile == g2.regional_position(), "settlement and regional coordinates are fixed across seeds")
+	var before_dungeon: int = g.rng.get_state()
+	check(g.get_map("wreckers_grotto:1").tiles != g2.get_map("wreckers_grotto:1").tiles
+		and g.rng.get_state() == before_dungeon, "dungeons vary between runs without using the simulation RNG")
+	var chunk: Vector2i = WorldGen.local_coords(start_id) + Vector2i(0, -1)
+	var local_id: String = WorldGen.local_id(chunk)
+	var rng_before: int = g.rng.get_state()
+	check(g.get_map(local_id).tiles == g2.get_map(local_id).tiles and g.rng.get_state() == rng_before,
+		"wilderness terrain is fixed across runs without consuming the simulation RNG")
+	g.player.x = WorldGen.TRAILHEAD.x
+	g.player.y = 0
+	g.act_move(0, -1)
+	check(g.map.id == local_id and g.player.y == g.map.h - 1 and g.regional_position() == start_tile,
+		"crossing a seam enters one of the nine local chunks in the same region tile")
+	g.act_move(0, 1)
+	check(g.map.id == start_id and g.player.y == 0, "returning over the seam preserves the original town")
+	var time: int = g.game_minutes()
+	var fatigue: float = g.player.fp
+	var encounter_seed: int = 1
+	while Rng.new(encounter_seed).roll100() >= 6:
+		encounter_seed += 1
+	g.rng = Rng.new(encounter_seed)
+	var travel_result: String = g.regional_step(Vector2i.RIGHT)
+	check(travel_result == "encounter" and g.regional_position() == start_tile + Vector2i.RIGHT
+		and g.game_minutes() >= time + 35 and g.player.fp < fatigue, "regional walking spends time and fatigue and can be interrupted")
+	check(g.regional_step(Vector2i.RIGHT).contains("clear route"), "an encounter blocks immediate further regional travel")
+	var saved: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	check(saved.map.id == g.map.id and saved.regional_position() == g.regional_position() and saved.maps.has(start_id),
+		"regional location and visited chunks survive a save")
+	g2.guided_journey("gulls_rest", "caldwick")
+	check(g2.map.name == "Balmora" and g2.player.gold == 55 and g2.player.fp == g2.player.max_fp(),
+		"guided travel charges the fare and avoids fatigue and encounters")
+	var legacy: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g2)))
+	var old_balmora: String = WorldGen.local_id(WorldGen.site_chunk({"at": [12, 10]}))
+	legacy.erase("region_layout")
+	legacy["maps"][old_balmora] = legacy["maps"][g2.map.id]
+	legacy["maps"].erase(g2.map.id)
+	legacy["map"] = old_balmora
+	var migrated: Game = SaveGame.from_dict(legacy)
+	check(migrated.map.name == "Balmora" and migrated.regional_position() == Vector2i(10, 8),
+		"saved Balmora relocates without resetting its local map")
+	g.town_arrival("gulls_rest")
+	Magic.apply_effect(g, g.player, g.player, {"eff": "shrine_passage"}, "test", g.player.x, g.player.y)
+	check(g.map.name == "Pelagiad" and g.map.feature_at(g.player.x, g.player.y).get("name") == "wayshrine",
+		"wayshrine magic lands at the nearest sanctuary")
+	var ald_ruhn: Dictionary = DB.region["map_locations"]["ald_ruhn"]
+	var district_chunk: Vector2i = WorldGen.site_chunk(ald_ruhn["districts"][0])
+	var location_id: String = WorldGen.local_id(district_chunk)
+	var wilderness: GameMap = g.get_map(location_id)
+	check(not g.discovered_towns.has("ald_ruhn"), "generating a map location does not discover its footprint")
+	g.travel(location_id, "", wilderness.free_near(WorldGen.TRAILHEAD.x, WorldGen.TRAILHEAD.y, 30))
+	check(g.discovered_towns.has("ald_ruhn"), "visiting one location cell discovers its footprint")
+	g.town_arrival("gulls_rest")
+	var older: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	older["discovered_towns"].erase("ald_ruhn")
+	check(SaveGame.from_dict(older).discovered_towns.has("ald_ruhn"), "older saves discover location cells already explored")
+	var submerged := Vector2i(10, -17) * WorldGen.CHUNKS_PER_TILE + WorldGen.CENTER_CHUNK
+	var submerged_id: String = WorldGen.local_id(submerged)
+	var coast_save: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	coast_save["maps"][submerged_id] = coast_save["maps"][coast_save["map"]].duplicate(true)
+	coast_save["map"] = submerged_id
+	var rescued: Game = SaveGame.from_dict(coast_save)
+	check(WorldGen.terrain_at(rescued.regional_position()) != "~" and rescued.map.id != submerged_id
+		and rescued.maps.has(submerged_id), "older saves leave submerged cells with the cached chunk intact")
+
+func test_settlements() -> void:
+	var g: Game = Game.new_game(65, build())
+	var sites: Dictionary = DB.region["towns"]
+	var pelagiad: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(sites["harrowmead"])))
+	var fort_names: Array = pelagiad.labels.map(func(label: Dictionary) -> String: return label["name"])
+	check(fort_names.has("Fort Pelagiad") and fort_names.has("Halfway Tavern") and fort_names.has("Guard Tower"),
+		"Pelagiad has a fort, tower, and working tavern in its northern chunk")
+	var district: Dictionary = sites["harrowmead"]["districts"][0]
+	var south: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(district)))
+	check(south.labels.any(func(label: Dictionary) -> bool: return label["name"] == "Farmhouse")
+		and south.actors.size() == 4, "Pelagiad's southern chunk has four named residents")
+	var hla_id: String = WorldGen.local_id(WorldGen.site_chunk(sites["hla_oad"]))
+	var old := GameMap.new()
+	old.id = hla_id
+	old.kind = "local"
+	old.name = "Marsh"
+	old.setup(WorldGen.CHUNK_SIZE.x, WorldGen.CHUNK_SIZE.y, GameMap.T.GRASS)
+	var cache_spot := Vector2i(5, 28)
+	old.add_item(cache_spot.x, cache_spot.y, Item.make("bread"))
+	g.maps[old.id] = old
+	g.travel(old.id, "", cache_spot)
+	g = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	var hla: GameMap = g.map
+	check(hla.id == hla_id and hla.name == "Hla Oad" and hla.items_at(cache_spot.x, cache_spot.y).size() == 1
+		and hla.walkable(g.player.x, g.player.y), "an explored harbor gets the new settlement and keeps the player and saved loot")
+	g = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	hla = g.map
+	var boatmasters: Array = hla.actors.filter(func(a: Actor) -> bool: return a.def_id == "baleni_salavel")
+	check(boatmasters.size() == 1, "loading an upgraded harbor keeps a single Baleni Salavel")
+	if boatmasters.size() != 1:
+		return
+	var boatmaster: Actor = boatmasters[0]
+	check(boatmaster.name == "Baleni Salavel" and boatmaster.d.get("job") == "Shipmaster",
+		"Hla Oad's ferry operator uses the verified name and job")
+	var east: Vector2i = WorldGen.trail_edge(Vector2i.RIGHT, Vector2i(hla.w, hla.h))
+	check(hla.distance_field(east.x, east.y, 9999)[hla.idx(boatmaster.x, boatmaster.y)] < 9999,
+		"the inland road reaches Hla Oad's dock")
+	check(not g.discovered_towns.has("gnaar_mok"), "Gnaar Mok starts undiscovered")
+	var before: int = g.game_minutes()
+	var fatigue: float = g.player.fp
+	g.player.gold = 12
+	g.guided_journey("hla_oad", "gnaar_mok")
+	check(g.map == hla and g.player.gold == 12 and g.game_minutes() == before, "a short fare leaves the player at the dock")
+	g.player.gold = 100
+	g.guided_journey("hla_oad", "gnaar_mok")
+	check(g.map.name == "Gnaar Mok" and g.discovered_towns.has("gnaar_mok")
+		and g.game_minutes() == before + 240 and g.player.gold == 87 and g.player.fp == fatigue,
+		"a boat trip discovers Gnaar Mok after charging the fare and travel time")
+	g.guided_journey("gnaar_mok", "hla_oad")
+	check(g.map == hla and g.player.gold == 71, "the return boat lands at Hla Oad's dock")
+	var prior: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g)))
+	prior.erase("roster_version")
+	for actor: Dictionary in prior["maps"][hla.id]["actors"]:
+		if actor["def_id"] == "baleni_salavel":
+			actor["def_id"] = "boatmaster"
+			actor["name"] = "Boatmaster"
+			actor["gold"] = 99
+	var upgraded: Game = SaveGame.from_dict(prior)
+	var upgraded_boat: Array = upgraded.map.actors.filter(func(a: Actor) -> bool: return a.def_id == "baleni_salavel")
+	check(upgraded_boat.size() == 1 and upgraded_boat[0].name == "Baleni Salavel" and upgraded_boat[0].gold == 99,
+		"an older boatmaster keeps his saved purse and takes on the verified name and service")
+	var totals: Dictionary = {"harrowmead": 24, "hla_oad": 19, "gnaar_mok": 20}
+	for town: String in totals:
+		var maps: Array = [WorldGen.local_id(WorldGen.site_chunk(sites[town]))]
+		for area: Dictionary in sites[town].get("districts", []):
+			maps.append(WorldGen.local_id(WorldGen.site_chunk(area)))
+		for floor_def: Dictionary in DB.town_floors.values():
+			if floor_def["town"] == town:
+				maps.append(floor_def["id"])
+		var names: Dictionary = {}
+		var count: int = 0
+		for map_id: String in maps:
+			for actor: Actor in g.get_map(map_id).actors:
+				if actor.kind == "npc":
+					count += 1
+					if actor.d.has("job"):
+						names[actor.name] = true
+		check(count == totals[town] and names.size() == count,
+			"%s has all %d verified residents with distinct display names and job labels" % [town, totals[town]])
+	for shop: Array in [["harrowmead", "mebestian_ence", "bread"], ["harrowmead", "tide_priest", "marsh_lily"],
+			["hla_oad", "trasteve", "bread"], ["gnaar_mok", "hinald", "ring_copper"]]:
+		var market: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(sites[shop[0]])))
+		var merchants: Array = market.actors.filter(func(a: Actor) -> bool: return a.def_id == shop[1])
+		if merchants.size() != 1:
+			check(false, "%s is placed at the market" % shop[1])
+			continue
+		var merchant: Actor = merchants[0]
+		Social.restock(g, merchant)
+		check(merchant.d["services"].has("barter") and merchant.stock.any(func(item: Item) -> bool:
+			return item.d["id"] == shop[2]), "%s offers stock appropriate to the shop" % merchant.name)
+
+func test_town_floors() -> void:
+	var g: Game = Game.new_game(65, build())
+	g.town_arrival("harrowmead")
+	var street: GameMap = g.map
+	var saved_dungeons: bool = DB.meta.get("dungeons_open", true)
+	DB.meta["dungeons_open"] = false
+	for target: String in ["interior:halfway_tavern_upper", "interior:fort_pelagiad_lower"]:
+		var def: Dictionary = DB.town_floors[target]
+		var stairs_out: int = -1
+		for k: int in street.features:
+			if street.features[k].get("to") == target:
+				stairs_out = k
+				break
+		check(stairs_out >= 0 and street.tiles[stairs_out] == (GameMap.T.UP if int(def["z"]) > 0 else GameMap.T.DOWN),
+			"%s has stairs facing the correct direction" % def["name"])
+		if stairs_out < 0:
+			continue
+		var out := Vector2i(stairs_out % street.w, stairs_out / street.w)
+		g.player.x = out.x
+		g.player.y = out.y
+		g.act_interact()
+		var landing: Vector2i = WorldGen.coords(def["landing"])
+		check(g.map.id == target and Vector2i(g.player.x, g.player.y) == landing
+			and g.regional_position() == Vector2i(13, 13), "stairs enter the planned Pelagiad floor while dungeons are closed")
+		if g.map.id != target:
+			continue
+		check(g.regional_step(Vector2i.RIGHT).contains("clear route"), "regional walking requires leaving the interior")
+		g.map.add_item(landing.x, landing.y, Item.make("bread"))
+		var restored: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+		check(restored.map.id == target and restored.map.items_at(landing.x, landing.y).size() == 1,
+			"a save preserves the interior location and dropped items")
+		restored.act_interact()
+		check(restored.map.id == street.id and Vector2i(restored.player.x, restored.player.y) == out,
+			"the return stairs lead to the ground-floor stair that was used")
+		g.act_interact()
+	DB.meta["dungeons_open"] = saved_dungeons
+	for label: Dictionary in street.labels:
+		if label["name"] == "Fort Pelagiad":
+			label["name"] = "Fighters Guild"
+	for k: int in street.features.keys():
+		if street.features[k].get("town_floor", false):
+			street.features.erase(k)
+			street.tiles[k] = GameMap.T.PLANK
+	var older: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	check(older.map.features.values().any(func(f: Dictionary) -> bool:
+		return f.get("to") == "interior:fort_pelagiad_lower"), "older cached Pelagiad gains access through its existing building")
+
+func test_elevation() -> void:
+	var site: Dictionary = DB.region["elevation"][0]
+	var chunk: Vector2i = WorldGen.site_chunk(site)
+	var lower_id: String = WorldGen.local_id(chunk)
+	var upper_id: String = WorldGen.local_id(chunk, 1)
+	var g: Game = Game.new_game(99, build())
+	g.town_arrival("harrowmead")
+	g.player.x = g.map.w - 1
+	g.player.y = g.map.h / 2
+	g.act_move(1, 0)
+	check(g.map.id == lower_id, "walking east from Pelagiad reaches the hillside on the surface")
+	var surface: GameMap = g.get_map(lower_id)
+	var first: Dictionary = site["ramps"][0]
+	var second: Dictionary = site["ramps"][1]
+	var foot: Vector2i = WorldGen.authored_tile(WorldGen.coords(first["lower"]))
+	var landing: Vector2i = WorldGen.authored_tile(WorldGen.coords(first["upper"]))
+	var other_landing: Vector2i = WorldGen.authored_tile(WorldGen.coords(second["upper"]))
+	var other_foot: Vector2i = WorldGen.authored_tile(WorldGen.coords(second["lower"]))
+	var route: PackedInt32Array = surface.distance_field(0, surface.h / 2, 9999)
+	check(route[surface.idx(foot.x, foot.y)] < 9999 and route[surface.idx(other_foot.x, other_foot.y)] < 9999,
+		"both ramp feet are reachable from the road")
+	check(surface.get_t(foot.x, foot.y) == GameMap.T.RAMP_UP and not surface.walkable(landing.x, landing.y),
+		"the uphill ramp is walkable beside the solid cliff")
+	check(surface.get_t(foot.x - 1, foot.y) == GameMap.T.RAMP_UP
+		and surface.get_t(foot.x + 1, foot.y) == GameMap.T.RAMP_UP
+		and surface.get_t(other_foot.x, other_foot.y - 1) == GameMap.T.RAMP_UP,
+		"both ledge approaches have neighboring walkable slope tiles")
+	g.travel(lower_id, "", foot + Vector2i.DOWN)
+	g.act_move(0, -1)
+	check(g.map.id == lower_id and Vector2i(g.player.x, g.player.y) == foot, "the player can stand at the foot of the ramp")
+	var time: int = g.now
+	g.act_move(0, -1)
+	check(g.map.id == upper_id and Vector2i(g.player.x, g.player.y) == landing and g.now > time,
+		"walking north over the ramp shifts one tile and one elevation in a movement turn")
+	check(g.regional_position() == WorldGen.coords(site["at"]) and g.regional_step(Vector2i.LEFT).contains("Descend"),
+		"the ledge retains its regional position and requires descent before overland travel")
+	var upper: GameMap = g.map
+	check(upper.get_t(landing.x, landing.y) == GameMap.T.RAMP_DOWN and upper.get_t(foot.x, foot.y) == GameMap.T.VOID,
+		"the downhill ramp sits beside the open edge of the ledge")
+	check(upper.get_t(landing.x - 1, landing.y) == GameMap.T.RAMP_DOWN
+		and upper.get_t(landing.x + 1, landing.y) == GameMap.T.RAMP_DOWN,
+		"the upper lip has the same continuous downhill band")
+	upper.explored.fill(1)
+	var walk: Array[Vector2i] = upper.find_path(landing.x, landing.y, upper.idx(other_landing.x, other_landing.y))
+	check(not walk.is_empty(), "the upper pathfinder can route between the two ramp landings")
+	for pos: Vector2i in walk:
+		g.act_move(pos.x - g.player.x, pos.y - g.player.y)
+	check(g.map == upper and Vector2i(g.player.x, g.player.y) == other_landing, "the alternate ramp is reachable on foot")
+	g.act_move(1, -1)
+	check(g.map == upper and Vector2i(g.player.x, g.player.y) == other_landing, "the upper edge blocks a step off the ramp axis")
+	var blocker: Actor = g.spawn("mud_rat", surface, other_foot.x, other_foot.y)
+	g.act_move(1, 0)
+	check(g.map == upper, "an occupied ramp landing blocks descent")
+	surface.actors.erase(blocker)
+	upper.add_item(other_landing.x, other_landing.y, Item.make("bread"))
+	var saved: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	check(saved.map.id == upper_id and saved.map.items_at(other_landing.x, other_landing.y).size() == 1,
+		"saving on the upper ledge preserves its elevation and items")
+	saved.act_move(1, 0)
+	check(saved.map.id == lower_id and Vector2i(saved.player.x, saved.player.y) == other_foot,
+		"walking east returns down the alternate ramp after a reload")
+	check(saved.maps[upper_id].items_at(other_landing.x, other_landing.y).size() == 1
+		and saved.map.items_at(other_foot.x, other_foot.y).is_empty(), "item placement is independent on each elevation")
+	var old := GameMap.new()
+	old.id = lower_id
+	old.name = "Grassland"
+	old.kind = "local"
+	old.setup(WorldGen.AUTHORING_SIZE.x, WorldGen.AUTHORING_SIZE.y, GameMap.T.GRASS)
+	var old_cliff: Vector2i = WorldGen.coords(first["upper"])
+	old.add_item(old_cliff.x, old_cliff.y, Item.make("bread"))
+	old.features[old.idx(old_cliff.x, old_cliff.y)] = {"type": "plant", "item": "heather", "name": "Heather"}
+	saved.maps[lower_id] = old
+	saved.travel(lower_id, "", old_cliff)
+	saved.maps.erase(upper_id)
+	var upgraded: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(saved))))
+	var old_foot: Vector2i = WorldGen.coords(first["lower"])
+	check(upgraded.map.get_t(old_foot.x, old_foot.y) == GameMap.T.RAMP_UP
+		and upgraded.map.walkable(upgraded.player.x, upgraded.player.y)
+		and upgraded.map.items.size() == 1 and upgraded.map.features.values().any(func(f: Dictionary) -> bool:
+			return f.get("item") == "heather"), "an older cached chunk gains ramps and keeps displaced contents reachable")
+	upgraded.player.x = old_foot.x
+	upgraded.player.y = old_foot.y
+	upgraded.act_move(0, -1)
+	upgraded.act_move(0, 1)
+	check(upgraded.map.id == lower_id and Vector2i(upgraded.player.x, upgraded.player.y) == old_foot,
+		"ramp coordinates round-trip between old surface dimensions and the enlarged upper chunk")
+
+func test_balmora() -> void:
+	var g: Game = Game.new_game(102, build())
+	var sites: Dictionary = DB.region["towns"]
+	var balmora: Dictionary = sites["caldwick"]
+	var center: Vector2i = WorldGen.site_chunk(balmora)
+	var core: GameMap = g.get_map(WorldGen.local_id(center))
+	var record_counts: Dictionary = {"caldwick": 96, "caldera": 37, "moonmoth_legion_fort": 13}
+	for id: String in record_counts:
+		var represented: Dictionary = {}
+		var blocks: Array = [sites[id]] + sites[id].get("districts", [])
+		for block: Dictionary in blocks:
+			var m: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(block)))
+			for actor: Actor in m.actors:
+				if actor.kind == "npc":
+					represented[actor.def_id] = int(represented.get(actor.def_id, 0)) + 1
+					check(m.walkable(actor.x, actor.y) and actor.d.has("job"), "%s has a walkable post and a job" % actor.name)
+			for feature: Dictionary in m.features.values():
+				if feature.get("type") == "corpse":
+					represented[feature["resident"]] = 1
+		check(represented.size() == record_counts[id] and represented.values().all(func(n: int) -> bool: return n == 1),
+			"%s represents all %d source NPC records once" % [DB.towns[id]["name"], record_counts[id]])
+	for id: String in ["ralen_hlaalo", "balyn_omavel_dead"]:
+		check(g.maps.values().any(func(m: GameMap) -> bool:
+			return m.features.values().any(func(f: Dictionary) -> bool: return f.get("resident") == id)),
+			"%s is represented as a body" % DB.npcs[id]["name"])
+	var river_north: GameMap = g.get_map(WorldGen.local_id(center + Vector2i.UP))
+	var depth: int = 0
+	for x: int in core.w:
+		if core.get_t(x, 0) == GameMap.T.DEEP and river_north.get_t(x, river_north.h - 1) == GameMap.T.DEEP:
+			depth += 1
+	check(depth == 5 and core.tiles.count(GameMap.T.BRIDGE) >= 15, "the Odai crosses chunk seams and has city bridges")
+	g.town_arrival("caldwick")
+	check(g.current_settlement_name() == "Balmora", "arriving in the center identifies Balmora as a settlement")
+	var purse: int = g.player.gold
+	g.guided_journey("caldwick", "caldera", "masalinie_merian")
+	check(g.current_settlement_name() == "Caldera" and g.player.gold == purse - 10, "Masalinie offers guild travel to Caldera")
+	g.guided_journey("caldera", "caldwick", "emelia_duronia")
+	check(g.map == core and g.player.gold == purse - 20, "Emelia offers the return guild connection")
+	var g_old: Game = Game.new_game(102, build())
+	var old := GameMap.new()
+	old.id = core.id
+	old.kind = "local"
+	old.name = "Balmora"
+	old.setup(core.w, core.h, GameMap.T.GRASS)
+	old.labels.append({"x": 22, "y": 15, "w": 36, "h": 22, "town": "caldwick", "name": "Balmora"})
+	var steward: Actor = g_old.spawn("npc:steward_caul", old, 29, 24)
+	steward.gold = 321
+	g_old.maps[old.id] = old
+	g_old.travel(old.id, "", Vector2i(27, 26))
+	var prior: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.to_dict(g_old)))
+	prior["roster_version"] = 1
+	var updated: Game = SaveGame.from_dict(prior)
+	var west: GameMap = updated.get_map(WorldGen.local_id(WorldGen.site_chunk(balmora["districts"][0])))
+	var stewards: Array = west.actors.filter(func(a: Actor) -> bool: return a.def_id == "steward_caul")
+	check(updated.map.id == core.id and updated.map.tiles.count(GameMap.T.BRIDGE) >= 15,
+		"an older Balmora keeps the current chunk while adopting the new city layout")
+	var shrine: Vector2i = WorldGen.authored_tile(WorldGen.coords(DB.region["sanctuaries"]["caldwick"]))
+	check(updated.map.feature_at(shrine.x, shrine.y).get("name") == "wayshrine",
+		"the rebuilt city has a usable wayshrine at its current arrival point")
+	check(stewards.size() == 1 and stewards[0].id == steward.id and stewards[0].gold == 321
+		and not updated.map.actors.any(func(a: Actor) -> bool: return a.def_id == "steward_caul"),
+		"saved council contacts move to their district without losing state or duplicating")
+
+func test_highroad() -> void:
+	var g: Game = Game.new_game(99, build())
+	var size: Vector2i = WorldGen.CHUNK_SIZE
+	var checked: Dictionary = {}
+	for road: Array in DB.region["local_roads"]:
+		for i: int in range(1, road.size()):
+			var at: Vector2i = WorldGen.site_chunk({"at": road[i - 1]})
+			var finish: Vector2i = WorldGen.site_chunk({"at": road[i]})
+			var direction: Vector2i = (finish - at).sign()
+			while at != finish:
+				var next: Vector2i = at + direction
+				var exterior: GameMap = g.get_map(WorldGen.local_id(at))
+				var neighbor: GameMap = g.get_map(WorldGen.local_id(next))
+				var depart: Vector2i = WorldGen.trail_edge(direction, size)
+				var arrive: Vector2i = WorldGen.trail_edge(-direction, size)
+				check(exterior.get_t(depart.x, depart.y) in [GameMap.T.HIGHROAD, GameMap.T.BRIDGE]
+					and neighbor.get_t(arrive.x, arrive.y) in [GameMap.T.HIGHROAD, GameMap.T.BRIDGE],
+					"highroad crosses seam at %s toward %s" % [at, next])
+				checked[at] = true
+				checked[next] = true
+				at = next
+	for at: Vector2i in checked:
+		var exterior: GameMap = g.get_map(WorldGen.local_id(at))
+		var exits: Array[Vector2i] = WorldGen.local_road_exits(at)
+		var entry: Vector2i = WorldGen.trail_edge(exits[0], size)
+		var distances: PackedInt32Array = exterior.distance_field(entry.x, entry.y, 9999)
+		for direction: Vector2i in exits.slice(1):
+			var edge: Vector2i = WorldGen.trail_edge(direction, size)
+			check(distances[exterior.idx(edge.x, edge.y)] < 9999, "highroad continues through %s" % at)
+	var crossing: Vector2i = WorldGen.site_chunk({"at": [10, 10]})
+	var river: GameMap = g.get_map(WorldGen.local_id(crossing))
+	var road_bends: bool = false
+	for index: int in river.tiles.size():
+		if river.tiles[index] == GameMap.T.HIGHROAD and absi(index % river.w - river.w / 2) >= 5:
+			road_bends = true
+			break
+	check(road_bends, "the Odai highroad bends away from the line between the two crossings")
+	for landmark: Dictionary in DB.region["landmarks"]:
+		var exterior: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(landmark)))
+		var sign_at: Vector2i = WorldGen.authored_tile(WorldGen.coords(landmark["pos"])) if landmark.has("pos") else WorldGen.TRAILHEAD
+		check(exterior.feature_at(sign_at.x, sign_at.y).get("name") == landmark["name"],
+			"%s has a readable sign" % landmark["name"])
+		var biome_name: String = WorldGen.REGIONAL_TERRAIN[WorldGen.terrain_at(WorldGen.coords(landmark["at"]))][0]
+		check(exterior.name == landmark.get("area_name", biome_name),
+			"%s keeps its landmark title or falls back to the terrain" % landmark["name"])
+		for resident: Dictionary in landmark.get("npcs", []):
+			var home: Vector2i = WorldGen.authored_tile(WorldGen.coords(resident["pos"]))
+			var actor: Actor = exterior.actor_at(home.x, home.y)
+			check(actor != null and actor.def_id == resident["id"], "%s has its configured resident" % landmark["name"])
+	var low: Array = WorldGen.regional_wildlife(".", Vector2i(10, 9), 1)
+	var high: Array = WorldGen.regional_wildlife(".", Vector2i(10, 9), 5)
+	check(low.has("mud_rat") and not low.has("ash_boar") and high.has("ash_boar"),
+		"inland wildlife pools expand with character level")
+	var coast: Array = WorldGen.regional_wildlife("%", Vector2i(12, 15), 5)
+	check(coast.has("marsh_hopper") and not coast.has("bog_strider"), "the starting coast keeps its wildlife cap")
+	var mine_site: Dictionary = DB.region["dungeons"]["stonevein_mine"]
+	var mine: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(mine_site)))
+	var gate: Vector2i = WorldGen.TRAILHEAD + Vector2i(4, -4)
+	mine.features.erase(mine.idx(gate.x, gate.y))
+	mine.set_t(gate.x, gate.y, GameMap.T.GRASS)
+	var former_site: Vector2i = WorldGen.site_chunk({"at": [11, 11], "slot": [0, 1]})
+	var old_surface: GameMap = g.get_map(WorldGen.local_id(former_site))
+	old_surface.set_t(gate.x, gate.y, GameMap.T.DOWN)
+	old_surface.features[old_surface.idx(gate.x, gate.y)] = {"type": "stairs", "to": "stonevein_mine:1"}
+	var mine_floor: GameMap = g.get_map("stonevein_mine:1")
+	var up: int = mine_floor.tiles.find(GameMap.T.UP)
+	mine_floor.features[up]["to"] = old_surface.id
+	var fork_id: String = WorldGen.local_id(WorldGen.site_chunk({"at": [10, 11]}))
+	g.maps[fork_id].name = "Fork in the road"
+	var loaded: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	check(loaded.maps[fork_id].name != "Fork in the road"
+		and loaded.maps[fork_id].feature_at(WorldGen.TRAILHEAD.x, WorldGen.TRAILHEAD.y).get("name") == "Fork in the road",
+		"saved route signs retain their text without becoming chunk titles")
+	var entrance: Dictionary = loaded.maps[mine.id].feature_at(gate.x, gate.y)
+	check(entrance.get("to") == "stonevein_mine:1" and entrance.get("name") == "Shulk Egg Mine"
+		and loaded.maps[old_surface.id].get_t(gate.x, gate.y) != GameMap.T.DOWN
+		and loaded.maps[mine_floor.id].features[up].get("to") == mine.id,
+		"an older save uses the renamed mine entrance and returns to its new surface chunk")
+
+func test_large_chunks() -> void:
+	var g: Game = Game.new_game(99, build())
+	var newest: GameMap = g.map
+	var wide := Vector2i(newest.w, newest.h)
+	var old: Vector2i = WorldGen.AUTHORING_SIZE
+	var previous := GameMap.new()
+	previous.id = WorldGen.local_id(WorldGen.local_coords(newest.id) + Vector2i.RIGHT)
+	previous.kind = "local"
+	previous.setup(old.x, old.y, GameMap.T.GRASS)
+	g.maps[previous.id] = previous
+	g.player.x = wide.x - 1
+	g.player.y = wide.y / 2
+	g.act_move(1, 0)
+	check(g.map == previous and Vector2i(g.player.x, g.player.y) == Vector2i(0, old.y / 2),
+		"an enlarged chunk joins the center crossing of an older chunk")
+	g.act_move(-1, 0)
+	check(g.map == newest and Vector2i(g.player.x, g.player.y) == Vector2i(wide.x - 1, wide.y / 2),
+		"returning from an older chunk enters at the far edge of the enlarged chunk")
+
+	var at := Vector2i(11, 14)
+	var coast: String = WorldGen.local_id(WorldGen.site_chunk({"at": [11, 14]}))
+	var coast_map: GameMap = g.get_map(coast)
+	var other: Game = Game.new_game(127, build())
+	var other_coast: GameMap = other.get_map(coast)
+	var plants: Dictionary = {}
+	for index: int in coast_map.features:
+		var feature: Dictionary = coast_map.features[index]
+		if feature.get("type") == "plant":
+			plants[feature["item"]] = index
+	check(coast_map.features == other_coast.features, "plant locations and ingredients are seed-independent")
+	var found: Dictionary = {}
+	for y: int in WorldGen.CHUNKS_PER_TILE:
+		for x: int in WorldGen.CHUNKS_PER_TILE:
+			var chunk: Vector2i = at * WorldGen.CHUNKS_PER_TILE + Vector2i(x, y)
+			for feature: Dictionary in g.get_map(WorldGen.local_id(chunk)).features.values():
+				if feature.get("type") == "plant":
+					found[feature["item"]] = true
+	var bitter_coast: Array = ["ampoule_pod", "bunglers_bane", "coda_flower", "glowcap", "hypha_facia", "saltcap", "spore_pod"]
+	check(found.size() == bitter_coast.size() and bitter_coast.all(func(id: String) -> bool: return found.has(id)),
+		"outdoor chunks north of Seyda Neen grow all and only their verified Bitter Coast ingredients")
+	var river: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk({"at": [10, 10]})))
+	var inland_flora: Array = river.features.values().filter(func(f: Dictionary) -> bool: return f.get("type") == "plant")
+	check(not inland_flora.is_empty() and inland_flora.all(func(f: Dictionary) -> bool:
+		return f["item"] in ["comberry", "corkbulb_root", "heather", "willow_anther"]),
+		"the Odai crossing uses its inland flora")
+	check(plants.has("ampoule_pod"), "Draggle-Tail can be harvested near Seyda Neen")
+	if not plants.has("ampoule_pod"):
+		return
+	var harvest: int = plants["ampoule_pod"]
+	var pos := Vector2i(harvest % coast_map.w, harvest / coast_map.w)
+	g.travel(coast, "", pos)
+	var before: int = g.player.count_item("ampoule_pod")
+	g.act_interact()
+	g.act_interact()
+	check(g.player.count_item("ampoule_pod") == before + 1 and g.map.feature_at(pos.x, pos.y).is_empty(),
+		"harvesting gives one ingredient and removes the plant")
+	var restored: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(g))))
+	check(restored.map.feature_at(pos.x, pos.y).is_empty() and restored.player.count_item("ampoule_pod") == before + 1
+		and restored.maps[previous.id].w == old.x, "older chunk dimensions and the harvest survive a save")
+
+## A simple bot plays: crosses a local seam, walks to the first dungeon and fights.
+func test_entrance_preview() -> void:
+	var g: Game = Game.new_game(23, build())
+	var catalogued: int = 0
+	var marked: int = 0
+	for chunk: Vector2i in DB.surface_entrances:
+		var exterior: GameMap = g.get_map(WorldGen.local_id(chunk))
+		var local: Dictionary = {}
+		for index: int in exterior.features:
+			var feature: Dictionary = exterior.features[index]
+			if feature.get("type") == "dungeon_entrance" and exterior.tiles[index] == GameMap.T.DOWN:
+				local[feature["name"]] = index
+		for site: Dictionary in DB.surface_entrances[chunk]:
+			catalogued += 1
+			if local.has(site["name"]):
+				marked += 1
+	check(marked == catalogued and catalogued > 0, "all %d catalogued entrances render as > on local chunks" % catalogued)
+	var known: GameMap = g.get_map(WorldGen.local_id(WorldGen.site_chunk(DB.region["dungeons"]["sedge_barrow"])))
+	var gate: Vector2i = WorldGen.TRAILHEAD + Vector2i(4, -4)
+	g.travel(known.id, "", gate)
+	g.act_interact()
+	check(g.map == known and not g.maps.has("sedge_barrow:1") and str(g.log.back()[0]).contains("closed"),
+		"another authored dungeon remains closed without generating any floors")
+	check(DB.dungeons.keys().filter(func(id: String) -> bool: return DB.dungeon_is_open(id)) == ["wreckers_grotto"],
+		"only Addamasartus is enabled in the standard pack")
+	var approach: String = WorldGen.local_id(WorldGen.site_chunk(DB.region["dungeons"]["wreckers_grotto"]))
+	g.travel(approach, "", gate)
+	g.act_interact()
+	if g.map.id == "wreckers_grotto:1":
+		var stairs: int = g.map.tiles.find(GameMap.T.DOWN)
+		g.player.x = stairs % g.map.w
+		g.player.y = stairs / g.map.w
+		g.act_interact()
+		check(g.map.id == "wreckers_grotto:2", "the second Addamasartus floor is open too")
+		if g.map.id == "wreckers_grotto:2":
+			g.act_interact()
+			stairs = g.map.tiles.find(GameMap.T.UP)
+			g.player.x = stairs % g.map.w
+			g.player.y = stairs / g.map.w
+			g.act_interact()
+			check(g.map.id == approach and Vector2i(g.player.x, g.player.y) == gate,
+				"Addamasartus return stairs lead back to the surface entrance")
+	else:
+		check(false, "Addamasartus can be entered from its existing surface marker")
+	var sample: Vector2i = DB.surface_entrances.keys()[0]
+	var exterior: GameMap = g.get_map(WorldGen.local_id(sample))
+	for index: int in exterior.features:
+		if exterior.features[index].get("type") == "dungeon_entrance":
+			g.travel(exterior.id, "", Vector2i(index % exterior.w, index / exterior.w))
+			g.act_interact()
+			check(g.map == exterior and str(g.log.back()[0]).contains("closed"),
+				"a catalogued entrance can be inspected but cannot be entered")
+			break
+	for tile: int in [GameMap.T.ROAD, GameMap.T.HIGHROAD, GameMap.T.BRIDGE]:
+		check(GameMap.INFO[tile][0] == "=", "paved roads and bridges all use =")
+
+func test_dungeon_layout() -> void:
+	for seed: int in [7, 42, 81]:
+		var g: Game = Game.new_game(seed, build())
+		for depth: int in [1, 2]:
+			var m: GameMap = g.get_map("wreckers_grotto:%d" % depth)
+			var floors: int = 0
+			var narrow: int = 0
+			var roomy: int = 0
+			for y: int in range(1, m.h - 1):
+				for x: int in range(1, m.w - 1):
+					if not m.walkable(x, y):
+						continue
+					floors += 1
+					var across: bool = m.walkable(x - 1, y) and m.walkable(x + 1, y)
+					var along: bool = m.walkable(x, y - 1) and m.walkable(x, y + 1)
+					if across and not m.walkable(x, y - 1) and not m.walkable(x, y + 1) \
+							or along and not m.walkable(x - 1, y) and not m.walkable(x + 1, y):
+						narrow += 1
+					if across and along and GameMap.DIRS.slice(4).all(func(d: Vector2i) -> bool:
+						return m.walkable(x + d.x, y + d.y)):
+						roomy += 1
+			check(narrow >= 20 and roomy >= 90 and floors < m.tiles.size() * 0.4,
+				"Addamasartus seed %d floor %d has separated rooms and narrow corridors" % [seed, depth])
+			var up: int = m.tiles.find(GameMap.T.UP)
+			var reachable: PackedInt32Array = m.distance_field(up % m.w, up / m.w, 9999)
+			check(reachable.count(9999) + floors == m.tiles.size(), "all cave rooms connect to the entrance")
+
+func test_dungeon_loot() -> void:
+	var entries: Array = [{"item": "bread", "level": 1}, {"item": "steel_dagger", "level": 5}]
+	var lists: Dictionary = {
+		"tiered": {"entries": entries},
+		"all": {"all_levels": true, "entries": entries},
+		"nested": {"entries": [{"list": "tiered", "level": 1}]},
+		"empty": {"chance_none": 100, "entries": entries},
+		"shared": {"chance_none": 50, "entries": entries},
+		"each": {"chance_none": 50, "each": true, "entries": entries},
+	}
+	var rng := Rng.new(34)
+	check(DungeonLoot.draw(lists, "tiered", 0, 1, rng).is_empty(), "a list with no eligible entries gives nothing")
+	check(DungeonLoot.draw(lists, "tiered", 4, 1, rng)[0].d["id"] == "bread"
+		and DungeonLoot.draw(lists, "nested", 9, 1, rng)[0].d["id"] == "steel_dagger",
+		"highest eligible tiers and nested lists resolve at the player's level")
+	check(DungeonLoot.draw(lists, "empty", 99, 1, rng).is_empty(), "chance none can suppress a fully eligible list")
+	var found: Dictionary = {}
+	var partial: bool = false
+	var shared_stacks: bool = true
+	for i: int in 40:
+		found[DungeonLoot.draw(lists, "all", 10, 1, rng)[0].d["id"]] = true
+		var shared: Array[Item] = DungeonLoot.draw(lists, "shared", 5, 4, rng)
+		shared_stacks = shared_stacks and (shared.is_empty() or (shared.size() == 1 and shared[0].count == 4))
+		var separate: Array[Item] = DungeonLoot.draw(lists, "each", 5, 4, rng)
+		partial = partial or (separate.size() > 0 and separate.size() < 4)
+	check(found.size() == 2 and shared_stacks and partial, "all-tier and per-item flags preserve their different outcomes")
+
+	var fixture: Dictionary = {
+		"sedge_barrow": ["skull_of_llevule_andrano", "dagger_of_judgement"],
+		"wight_barrow": ["mentors_ring", "ashes_of_lord_brinne"],
+		"undervault_kesh": ["resonator"],
+	}
+	for seed: int in [7, 81, 192]:
+		var g: Game = Game.new_game(seed, build())
+		for site: String in fixture:
+			var levels: int = int(DB.dungeons[site]["levels"])
+			for floor_number: int in range(1, levels + 1):
+				var m: GameMap = g.get_map("%s:%d" % [site, floor_number])
+				var start: int = m.tiles.find(GameMap.T.UP)
+				var sought: int = m.tiles.find(GameMap.T.DOWN)
+				var counts: Dictionary = {}
+				for pos: int in m.features:
+					for item: Item in m.features[pos].get("items", []):
+						if item.d["id"] in fixture[site]:
+							counts[item.d["id"]] = int(counts.get(item.d["id"], 0)) + item.count
+							sought = pos
+				var expected: int = fixture[site].size() if floor_number == levels else 0
+				check(counts.size() == expected and counts.values().all(func(n: int) -> bool: return n == 1),
+					"%s puts each verified find only on its deepest floor" % m.id)
+				m.explored.fill(1)
+				check(sought >= 0 and not m.find_path(start % m.w, start / m.w, sought).is_empty(),
+					"%s has a route to the stairs or final cache without a locked door" % m.id)
+
+	var low: Game = Game.new_game(37, build())
+	var high: Game = Game.new_game(37, build())
+	high.player.level = 12
+	var first: GameMap = low.get_map("wreckers_grotto:1")
+	var last: GameMap = high.get_map("wreckers_grotto:1")
+	check(first.tiles == last.tiles and first.features.keys() == last.features.keys(),
+		"player level changes loot without reshuffling the layout or prop positions")
+	var mine: GameMap = low.get_map("stonevein_mine:1")
+	check(mine.features.values().any(func(f: Dictionary) -> bool:
+		return f.get("name") in ["egg sack", "crate"] and f.get("persistent", false)),
+		"procedural mine supplies use persistent container features")
+	var target: GameMap = low.get_map("wight_barrow:2")
+	for index: int in target.features:
+		var cache: Dictionary = target.features[index]
+		if not cache.get("items", []).any(func(it: Item) -> bool: return it.d["id"] == "mentors_ring"):
+			continue
+		var p := Vector2i(index % target.w, index / target.w)
+		low.travel(target.id, "", p)
+		low.act_interact()
+		check(low.ui_request.get("type") == "loot" and target.items_at(p.x, p.y).is_empty(),
+			"opening a chest shows its contents without dropping any items")
+		var ring: Item = cache["items"].filter(func(it: Item) -> bool: return it.id() == "mentors_ring")[0]
+		low.ui_request = {}
+		low.act_take_from_container(cache, ring)
+		low.act_take_from_container(cache, ring)
+		var restored: Game = SaveGame.from_dict(JSON.parse_string(JSON.stringify(SaveGame.to_dict(low))))
+		check(restored.player.count_item("mentors_ring") == 1 and restored.player.count_item("ashes_of_lord_brinne") == 0
+			and restored.map.tiles == target.tiles, "the chosen item and the generated floor persist in the save")
+		restored.act_interact()
+		var remaining: Dictionary = restored.ui_request.get("container", {})
+		check(remaining.get("items", []).any(func(it: Item) -> bool: return it.id() == "ashes_of_lord_brinne"),
+			"unclaimed items stay in the container across saves")
+		restored.ui_request = {}
+		restored.act_take_from_container(remaining)
+		restored.act_interact()
+		check(restored.ui_request.get("container", {}).get("items", [null]).is_empty()
+			and restored.player.count_item("mentors_ring") == 1 and restored.player.count_item("ashes_of_lord_brinne") == 1,
+			"take all empties the container without duplicating fixed loot when reopened")
+		return
+	check(false, "Samarys has an accessible Mentor's Ring cache")
+
 func test_playthrough() -> void:
 	var g: Game = Game.new_game(42, build())
 	var p: Actor = g.player
 	p.running = true
-	var dd: Dictionary = DB.dungeons["wreckers_grotto"]
-	var steps: int = 0
 	var t0: int = g.now
-	while not g.game_over and steps < 3000 and g.map.id == "overworld":
+	g.player.x = WorldGen.TRAILHEAD.x
+	g.player.y = 0
+	g.act_move(0, -1)
+	var exterior: String = WorldGen.local_id(WorldGen.site_chunk(DB.region["dungeons"]["wreckers_grotto"]))
+	g.travel(exterior, "")
+	var gate: Vector2i = WorldGen.TRAILHEAD + Vector2i(4, -4)
+	var steps: int = 0
+	while not g.game_over and steps < 3000 and g.map.id == exterior:
 		steps += 1
-		if not _bot_step(g, Vector2i(int(dd["x"]), int(dd["y"]))):
+		if not _bot_step(g, gate):
 			break
-		if p.x == int(dd["x"]) and p.y == int(dd["y"]):
+		if Vector2i(p.x, p.y) == gate:
 			g.act_interact()
 	check(g.map.id == "wreckers_grotto:1" or g.game_over, "bot reached the grotto (%s after %d steps)" % [g.map.id, steps])
 	check(g.now > t0, "time advanced (%s)" % g.clock())
@@ -403,6 +1267,8 @@ func _bot_step(g: Game, goal: Vector2i) -> bool:
 		best = Vector2i(signi(goal.x - p.x), signi(goal.y - p.y))
 	else:
 		for dv: Vector2i in GameMap.DIRS:
+			if not g.map.inb(p.x + dv.x, p.y + dv.y):
+				continue
 			var v: int = df[g.map.idx(p.x + dv.x, p.y + dv.y)]
 			if v < bv:
 				bv = v
@@ -449,6 +1315,7 @@ func test_economy() -> void:
 		if a.def_id == "warden_hesk":
 			hesk = a
 	Social.join_or_advance(g, "reach_wardens")
+	check(Social.quest_for(g, hesk).get("id") == "q_wreckers", "the open dungeon offers its existing job")
 	Social.quest_talk(g, hesk)
 	check(g.quests.get("q_wreckers", "") == "active", "quest accepted")
 	g.kills["wrecker_chief"] = 1
@@ -580,6 +1447,8 @@ func test_scripting() -> void:
 	var saved_d: Dictionary = DB.dialogue
 	var saved_o: Array = DB.dialogue_order
 	var saved_j: Dictionary = DB.journal
+	var saved_s: Dictionary = DB.scripts
+	var saved_so: Array = DB.scripts_order
 	var cid: String = DB.creatures.keys()[0]
 	var cid2: String = DB.creatures.keys()[1]
 	var item_id: String = "pearl" if DB.items.has("pearl") else str(DB.items.keys()[0])
@@ -711,7 +1580,8 @@ func test_scripting() -> void:
 	DB.dialogue = saved_d
 	DB.dialogue_order = saved_o
 	DB.journal = saved_j
-	DB.set_scripts([])
+	DB.scripts = saved_s
+	DB.scripts_order = saved_so
 
 func test_routes() -> void:
 	var m := GameMap.new()

@@ -8,7 +8,7 @@ extends RefCounted
 ## (`Dialogue.check`, `Dialogue.run`); the commands that change the world are
 ## implemented here.
 
-const EVENTS: Array[String] = ["start", "kill", "pickup", "use", "enter", "journal", "talk", "attacked", "timer", "tick"]
+const EVENTS: Array[String] = ["start", "kill", "pickup", "use", "activate", "enter", "journal", "talk", "attacked", "timer", "tick"]
 const MAX_DEPTH: int = 8
 static var _depth: int = 0
 
@@ -144,9 +144,14 @@ static func place(g: Game, where: Variant, subject: Actor = null) -> Array:
 			return []
 		return [found[0][0], Vector2i((found[0][1] as Actor).x, (found[0][1] as Actor).y)]
 	if w.begins_with("town:") and DB.towns.has(w.substr(5)):
-		var td: Dictionary = DB.towns[w.substr(5)]
+		var town_id: String = w.substr(5)
+		var map_id: String = "overworld"
+		if not DB.region.is_empty():
+			map_id = WorldGen.local_id(WorldGen.site_chunk(DB.region["towns"][town_id]))
+		var destination: GameMap = g.get_map(map_id)
+		var td: Dictionary = WorldGen.town_layout(town_id, Vector2i(destination.w, destination.h))
 		var st: Array = td.get("start", [int(td["w"]) / 2, int(td["h"]) / 2])
-		return [g.get_map("overworld"), Vector2i(int(td["x"]) + int(st[0]), int(td["y"]) + int(st[1]))]
+		return [destination, Vector2i(int(td["x"]) + int(st[0]), int(td["y"]) + int(st[1]))]
 	return []
 
 static func _spec(id: String) -> String:
@@ -256,6 +261,10 @@ static func command(g: Game, subject: Actor, r: Array) -> bool:
 			var where: Array = place(g, r[3] if r.size() > 3 else "player", subject)
 			if not where.is_empty() and DB.items.has(str(r[1])):
 				(where[0] as GameMap).add_item((where[1] as Vector2i).x, (where[1] as Vector2i).y, Item.make(str(r[1]), int(r[2]) if r.size() > 2 else 1))
+		"reveal":
+			for feature: Dictionary in g.map.features.values():
+				if str(feature.get("event", "")) == str(r[1]):
+					feature["hidden"] = false
 		"lock", "unlock":
 			var where: Array = place(g, r[1], subject)
 			if where.is_empty():

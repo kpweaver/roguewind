@@ -1,0 +1,385 @@
+{
+  "layout_version": 2,
+  "roster_version": 2,
+  "legacy_town_anchors": {"harrowmead": [15, 14], "caldwick": [12, 10]},
+  "origin": [-14, -19],
+  "tiles": [
+    "~*********~~~~~~~~~~~~~~~:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~*********:~~~~~~~~~~~~~~n~:~~n~~:~~~~~~~~~~~~~~~~~~~~~~",
+    ":Y*******:~~~~~~~~~~~~~~~~~~~~;nn~n~~~~~~~~~~~~~~~~~~~~~",
+    "YYY****Y**~~~~~~~~~~~~~n~~::~:nnnnnn~~~~~~~~~~~~~~~~~~~~",
+    ":YYY*YYYYY~~~~~~~~~~~~~nn;~:nnnnnnnn~~:~~~~~~~~~~~~~~~~~",
+    "~YYYYYYYY~~~~~~~~~~~~~~~:;n;~:nnnnn::~nn~~~~~~~~~~~~~~~~",
+    "~YYYYYYYY~~~~~~~~~~~~~~~~;n~nn~nnnn:::~~~~~~~~~~~~~~~~~~",
+    "~::*YYYYY~~~~~~~~~~~nnn,,,,,n:~:nnn::n~~~~~~~~~~~~~~~~~~",
+    "~~~Y*Y::Y~~~~~~~~~:;n,,,,,,,,:n:~~::~::~~~~~~~~~~~~~~~~~",
+    "~~~Y*:~~~~~~~~~~~:..n,,,,,,,,,,,:::..n;:~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~;...n,,,,,,,,,,,,,,....n::~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~:;;n;;..nn,,,,,,,^^^^^,....:nn~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~;;;;;:.;n,,^^^^^^^^^^^....n:~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~:;n;;...n,,^^^^^^^^^^^.....;n:~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~;;.n;..n,,^^^^###^^^^n....;nn~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~;.;;..n,,^^^#####^^,.....nn:~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~:;..n.n,,^^^##O##^^,.....nnnn:~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~:;nnnn,^^^##OOO##^^......n:;:~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~nn.nn,^^^##O###^^n.....nn:~~:~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~:nnnnn,,^^#####^^^n...::::~n:~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~;;;.nn,^^^###^^^,nn...n~n:nn::~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~:~%n.nnn,^^,^,,^^#^^:n:~;:;nn:~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~%~%&..nn,,^^,,^^#,,,;:~:::nn:~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~:~::&n;;n,^^,,,^^#,,,,:;::::;:~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~:%%nnnn,,,,,,^^^^,,,,nn~::n;~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~::%%nnn;,,,,^^^^,,,,,,,nn;;:~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~::&%&n;n,,,^^,^,,,,#,,^^n::~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~::%%;;;;^,,,:,^,,,^##,#^nn:~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~:%%;;;;^,^,,,^,,^##,^#^n:n:~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~:%%..n.nnnn^^^,,^^###^^nn:n~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~%&....::~..n,^,,^^^^^^nnn::~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~:%%&n..:~.....^^^^^^^^,nnnn~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~:&&nn........^,,,,^^,,nnnn:~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~:%%n.~:....,,n~n,::nnnnnn~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~::~%%..:.:..::nnnnnnnn:::~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~:~%.:::..~n~;nnn:nn~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~:::::::...~:~;n::~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~..:::...n:::n;:~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~.:::~.:~:~~~:nn~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.::::~~~~~~~nn~~~~~~~~~~~~~"
+  ],
+  "roads": [
+    [11,-1], [11,0], [11,1], [11,2], [15,2],
+    [11,3], [14,3], [15,3], [11,4], [14,4],
+    [10,5], [11,5], [14,5], [10,6], [13,6],
+    [14,6], [10,7], [13,7], [10,8], [13,8],
+    [10,9], [11,9], [12,9], [13,9], [10,10],
+    [12,10], [13,10], [14,10], [15,10], [16,10],
+    [7,11], [8,11], [9,11], [10,11], [12,11],
+    [13,11], [14,11], [16,11], [17,11], [18,11],
+    [19,11], [12,12], [19,12], [12,13], [13,13],
+    [14,13], [15,13], [11,14], [12,14], [13,14],
+    [15,14], [16,14], [11,15], [12,15], [16,15],
+    [16,16], [14,17], [15,17], [16,17], [14,18],
+    [14,19]
+  ],
+  "local_roads": [
+    [[11,15], [11,14], [12,14], [12,13], [13,13]],
+    [[12,14], [12,15]],
+    [[12,14], [13,14], [13,13]],
+    [[13,13], [12,13], [12,11], [13,11], [13,10], [12,10], [12,9], [10,9], [10,8]],
+    [[10,9], [10,11], [7,11]],
+    [[9,8], [11,8]],
+    [[10,8], [10,5], [11,5], [11,4], [11,-1]],
+    [[12,9], [13,9], [13,6], [14,6], [14,3], [15,3], [15,2]],
+    [[13,11], [14,11], [14,10], [16,10], [16,11], [19,11], [19,12]],
+    [[13,13], [15,13], [15,14], [16,14], [16,17], [14,17], [14,19]],
+    [[16,14], [16,15]]
+  ],
+  "rivers": [
+    {
+      "start": {"at": [10,7]},
+      "end": {"at": [10,10]},
+      "channel": 31,
+      "width": 5,
+      "end_row": 14,
+      "bridges": [
+        {"at": [10,8], "rows": [10,19,28]},
+        {"at": [10,9], "rows": [13,24]}
+      ]
+    }
+  ],
+  "elevation": [
+    {
+      "at": [13, 13],
+      "slot": [2, 1],
+      "offset": [22, 1],
+      "ledge": [
+        "          .....^....       ",
+        "     ......^........^..    ",
+        "   ..^^...........^......  ",
+        "  .^..............^^...,.. ",
+        " .......^^.......^...,,.,..",
+        " ..^..........,,,,,,,,,^,,,",
+        "  ..^.^^.....,,..........  ",
+        "     ....^..,,......^...   ",
+        "      ..^...,......^...    ",
+        "        .^..,.....^..      ",
+        "         ...,.......       "
+      ],
+      "ramps": [
+        {"lower": [34, 12], "upper": [34, 11]},
+        {"lower": [49, 6], "upper": [48, 6]},
+        {"lower": [31, 12], "upper": [31, 11]},
+        {"lower": [32, 12], "upper": [32, 11]},
+        {"lower": [33, 12], "upper": [33, 11]},
+        {"lower": [35, 12], "upper": [35, 11]},
+        {"lower": [36, 12], "upper": [36, 11]},
+        {"lower": [37, 12], "upper": [37, 11]},
+        {"lower": [38, 12], "upper": [38, 11]},
+        {"lower": [39, 12], "upper": [39, 11]},
+        {"lower": [40, 12], "upper": [40, 11]},
+        {"lower": [41, 12], "upper": [41, 11]},
+        {"lower": [30, 11], "upper": [30, 10]},
+        {"lower": [42, 11], "upper": [42, 10]},
+        {"lower": [49, 5], "upper": [48, 5]}
+      ]
+    }
+  ],
+  "labels": [
+    {"at": [-7, -17], "name": "Solstheim"}
+  ],
+  "towns": {
+    "gulls_rest": {
+      "at": [
+        11,
+        15
+      ],
+      "districts": [
+        {"at":[11,16],"name":"Seyda Neen"}
+      ],
+      "offset": [
+        6,
+        5
+      ]
+    },
+    "harrowmead": {
+      "roster_version": 1,
+      "at": [
+        13,
+        13
+      ],
+      "districts": [
+        {"at":[13,14],"name":"Pelagiad","layout":"south","offset":[13,10],"upgrade":true}
+      ],
+      "offset": [
+        10,
+        8
+      ]
+    },
+    "caldwick": {
+      "at": [
+        10,
+        8
+      ],
+      "roster_version": 2,
+      "rebuild_before_roster": 2,
+      "relocate_npcs": {"steward_caul": "west", "brawler_kott": "east"},
+      "districts": [
+        {"at":[9,8],"name":"Balmora","layout":"west","offset":[5,2],"upgrade":true},
+        {"at":[11,8],"name":"Balmora","layout":"east","offset":[7,2],"upgrade":true},
+        {"at":[10,9],"name":"Balmora","layout":"south","offset":[0,3],"upgrade":true}
+      ],
+      "offset": [1,1]
+    },
+    "moonmoth_legion_fort": {
+      "at": [12,9], "offset": [3,5], "upgrade": true, "roster_version": 2
+    },
+    "caldera": {
+      "at": [11,4], "offset": [2,1], "upgrade": true, "roster_version": 2,
+      "districts": [
+        {"at": [10,5], "slot": [0,1], "name": "Caldera Mine", "layout": "mine", "offset": [10,8], "upgrade": true, "map_marker": false}
+      ]
+    },
+    "hla_oad": {
+      "roster_version": 1,
+      "at": [7, 11],
+      "upgrade": true,
+      "offset": [19, 7],
+      "ground": [
+        {"tile": "water", "at": [0, 0], "size": [16, 38], "extend": "west_shore"},
+        {"tile": "water", "at": [15, 12], "size": [4, 13]},
+        {"tile": "water", "at": [15, 28], "size": [2, 10]},
+        {"tile": "deep", "at": [0, 0], "size": [10, 38], "extend": "west_shore"},
+        {"tile": "reeds", "at": [15, 3], "size": [4, 11]},
+        {"tile": "reeds", "at": [16, 23], "size": [4, 12]},
+        {"tile": "bridge", "at": [10, 17], "size": [10, 3]}
+      ]
+    },
+    "gnaar_mok": {
+      "roster_version": 1,
+      "at": [5, 3],
+      "upgrade": true,
+      "offset": [15, 7],
+      "ground": [
+        {"tile": "water", "at": [0, 0], "size": [13, 38], "extend": "west_shore"},
+        {"tile": "water", "at": [12, 18], "size": [3, 12]},
+        {"tile": "water", "at": [12, 29], "size": [5, 9]},
+        {"tile": "deep", "at": [0, 0], "size": [7, 38], "extend": "west_shore"},
+        {"tile": "reeds", "at": [14, 1], "size": [2, 18]},
+        {"tile": "bridge", "at": [6, 25], "size": [10, 3]},
+        {"tile": "bridge", "at": [6, 20], "size": [2, 5]}
+      ]
+    }
+  },
+  "map_locations": {
+    "ahemmusa_camp": {"name": "Ahemmusa Camp", "at": [24, -10]},
+    "ald_daedroth": {"name": "Ald Daedroth", "at": [24, -14]},
+    "ald_redaynia": {"name": "Ald Redaynia", "at": [9, -15]},
+    "ald_sotha": {"name": "Ald Sotha", "at": [19, 15]},
+    "ald_velothi": {"name": "Ald Velothi", "at": [2, -9]},
+    "ald_ruhn": {"name": "Ald-ruhn", "at": [11, -1], "districts": [{"at": [10, 0]}, {"at": [11, 0]}]},
+    "andasreth": {"name": "Andasreth", "at": [4, 1]},
+    "arvel_plantation": {"name": "Arvel Plantation", "at": [15, 12]},
+    "ashalmawia": {"name": "Ashalmawia", "at": [3, -9]},
+    "ashurnabitashpi": {"name": "Ashurnabitashpi", "at": [8, -12]},
+    "ashurnibibi": {"name": "Ashurnibibi", "at": [6, 10]},
+    "bal_fell": {"name": "Bal Fell", "at": [21, 18], "districts": [{"at": [22, 18]}]},
+    "bal_isra": {"name": "Bal Isra", "at": [8, -3]},
+    "bal_ur": {"name": "Bal Ur", "at": [19, 11]},
+    "berandas": {"name": "Berandas", "at": [3, -3]},
+    "buckmoth_legion_fort": {"name": "Buckmoth Legion Fort", "at": [11, 1]},
+    "dagon_fel": {"name": "Dagon Fel", "at": [20, -16]},
+    "dagoth_ur": {"name": "Dagoth Ur", "at": [15, -2]},
+    "dren_plantation": {"name": "Dren Plantation", "at": [15, 13]},
+    "ebonheart": {"name": "Ebonheart", "at": [14, 19], "districts": [{"at": [15, 19]}]},
+    "erabenimsun_camp": {"name": "Erabenimsun Camp", "at": [26, 7]},
+    "falensarano": {"name": "Falensarano", "at": [22, 0]},
+    "fields_of_kummu": {"name": "Fields of Kummu", "at": [14, 11]},
+    "ghostgate": {"name": "Ghostgate", "at": [15, 2]},
+    "gnisis": {"name": "Gnisis", "at": [2, -5], "districts": [{"at": [3, -5]}, {"at": [2, -4]}]},
+    "hlormaren": {"name": "Hlormaren", "at": [7, 7]},
+    "holamayan": {"name": "Holamayan", "at": [32, 10]},
+    "khartag_point": {"name": "Khartag Point", "at": [4, 2]},
+    "khuul": {"name": "Khuul", "at": [4, -11], "districts": [{"at": [4, -10]}]},
+    "koal_cave_entrance": {"name": "Koal Cave Entrance", "at": [2, -3]},
+    "kogoruhn": {"name": "Kogoruhn", "at": [13, -8]},
+    "maar_gan": {"name": "Maar Gan", "at": [10, -6]},
+    "marandus": {"name": "Marandus", "at": [17, 9]},
+    "molag_mar": {"name": "Molag Mar", "at": [25, 14], "districts": [{"at": [26, 14]}]},
+    "mount_assarnibibi": {"name": "Mount Assarnibibi", "at": [27, 10]},
+    "mount_kand": {"name": "Mount Kand", "at": [24, 11]},
+    "mzuleft_ruin": {"name": "Mzuleft Ruin", "at": [19, -15]},
+    "nchuleft_ruin": {"name": "Nchuleft Ruin", "at": [21, -6]},
+    "nchuleftingth": {"name": "Nchuleftingth", "at": [23, 9]},
+    "nchurdamz": {"name": "Nchurdamz", "at": [30, 12]},
+    "odai_plateau": {"name": "Odai Plateau", "at": [8, 11]},
+    "odrosal": {"name": "Odrosal", "at": [16, -1]},
+    "rotheran": {"name": "Rotheran", "at": [19, -12]},
+    "sadrith_mora": {"name": "Sadrith Mora", "at": [30, 1], "districts": [{"at": [30, 2]}, {"at": [31, 2]}]},
+    "sanctus_shrine": {"name": "Sanctus Shrine", "at": [14, -15]},
+    "suran": {"name": "Suran", "at": [19, 12], "districts": [{"at": [19, 13]}]},
+    "tel_aruhn": {"name": "Tel Aruhn", "at": [28, 1]},
+    "tel_branora": {"name": "Tel Branora", "at": [27, 19], "districts": [{"at": [28, 19]}]},
+    "tel_fyr": {"name": "Tel Fyr", "at": [28, 5]},
+    "tel_mora": {"name": "Tel Mora", "at": [26, -8]},
+    "tel_vos": {"name": "Tel Vos", "at": [23, -8]},
+    "telasero": {"name": "Telasero", "at": [22, 13]},
+    "tureynulal": {"name": "Tureynulal", "at": [17, -3]},
+    "urshilaku_camp": {"name": "Urshilaku Camp", "at": [9, -12]},
+    "vas": {"name": "Vas", "at": [13, -16]},
+    "vemynal": {"name": "Vemynal", "at": [13, -4]},
+    "vivec": {"name": "Vivec", "at": [16, 15], "districts": [{"at": [15, 16]}, {"at": [18, 16]}, {"at": [16, 16], "name": "Vivec, Foreign Quarter"}, {"at": [17, 16], "name": "Vivec, Foreign Quarter"}, {"at": [15, 17], "name": "Vivec, Hlaalu"}, {"at": [16, 17], "name": "Vivec, Redoran"}, {"at": [17, 17], "name": "Vivec, Arena"}, {"at": [18, 17], "name": "Vivec, Telvanni"}, {"at": [16, 18], "name": "Vivec, St. Delyn"}, {"at": [17, 18], "name": "Vivec, St. Olms"}, {"at": [16, 19], "name": "Vivec, Temple"}, {"at": [17, 19], "name": "Vivec, Temple"}, {"at": [16, 20], "name": "Vivec, Temple"}, {"at": [17, 20], "name": "Vivec, Temple"}]},
+    "vos": {"name": "Vos", "at": [24, -8], "districts": [{"at": [25, -7]}]},
+    "wolverine_hall": {"name": "Wolverine Hall", "at": [31, 3]},
+    "yansirramus": {"name": "Yansirramus", "at": [25, 2]},
+    "zainab_camp": {"name": "Zainab Camp", "at": [22, -4]},
+    "zergonipal": {"name": "Zergonipal", "at": [18, -9]}
+  },
+  "dungeons": {
+    "hollow_shrine": {"at": [6, 10], "slot": [0, 1]},
+    "sedge_barrow": {"at": [12, 15], "slot": [2, 0]},
+    "stonevein_mine": {"at": [9, 10], "slot": [2, 1]},
+    "undervault_kesh": {"at": [13, 8], "slot": [1, 2]},
+    "wight_barrow": {"at": [9, 14], "slot": [2, 1]},
+    "wreckers_grotto": {"at": [12, 15], "slot": [0, 0]}
+  },
+  "landmarks": [
+    {
+      "name": "Causeway",
+      "at": [12, 15],
+      "text": "Follow the causeway north to the main road. The west turn returns to Seyda Neen, and Pelagiad lies inland.",
+      "ground": [
+        {"tile": "water", "at": [12, 5], "size": [7, 29]},
+        {"tile": "reeds", "at": [11, 5], "size": [1, 29]},
+        {"tile": "reeds", "at": [19, 5], "size": [1, 29]}
+      ]
+    },
+    {
+      "name": "Milestone",
+      "at": [12, 14],
+      "text": "The eastbound road climbs to Pelagiad's south gate. The causeway lies to the south.",
+      "ground": [
+        {"tile": "sand", "at": [34, 13], "size": [4, 4]},
+        {"tile": "rock", "at": [35, 14], "size": [1, 1]}
+      ]
+    },
+    {
+      "name": "Roadside cairns",
+      "at": [12, 12],
+      "text": "Take the north road for Foyada Mamaea and Moonmoth Legion Fort. The south road returns to Pelagiad.",
+      "ground": [
+        {"tile": "rock", "at": [33, 12], "size": [1, 1]},
+        {"tile": "rock", "at": [36, 12], "size": [1, 1]},
+        {"tile": "rock", "at": [39, 12], "size": [1, 1]}
+      ]
+    },
+    {
+      "name": "Fork in the road",
+      "at": [10, 11],
+      "text": "Shulk Egg Mine lies northwest on the west bank of the Odai River. Follow the road north to Balmora.",
+      "ground": [
+        {"tile": "rock", "at": [35, 13], "size": [7, 2]}
+      ]
+    },
+    {
+      "name": "Foyada Mamaea",
+      "area_name": "Foyada Mamaea",
+      "at": [13, 10],
+      "text": "The road follows the ravine toward Moonmoth Legion Fort. Take the eastern road for the Fields of Kummu.",
+      "ground": [
+        {"tile": "rock", "at": [19, 8], "size": [3, 12]},
+        {"tile": "rock", "at": [34, 17], "size": [3, 11]}
+      ]
+    },
+    {
+      "name": "Moonmoth Legion Fort",
+      "area_name": "Moonmoth Legion Fort",
+      "at": [12, 9],
+      "text": "Balmora lies west across the Odai. The north trail leads toward Ghostgate."
+    },
+    {
+      "name": "Odai River",
+      "area_name": "Odai River",
+      "at": [10, 10],
+      "text": "Balmora lies upriver. The track downstream leads toward Hla Oad.",
+      "ground": [
+        {"tile": "water", "at": [1, 12], "size": [12, 5], "extend": "west"},
+        {"tile": "water", "at": [11, 10], "size": [10, 6]},
+        {"tile": "water", "at": [19, 8], "size": [12, 6]},
+        {"tile": "water", "at": [29, 9], "size": [9, 5]},
+        {"tile": "water", "at": [36, 11], "size": [10, 5]},
+        {"tile": "water", "at": [44, 13], "size": [11, 4], "extend": "east"},
+        {"tile": "reeds", "at": [4, 11], "size": [5, 1]},
+        {"tile": "reeds", "at": [19, 14], "size": [6, 1]},
+        {"tile": "reeds", "at": [37, 16], "size": [6, 1]}
+      ],
+      "npcs": [{"id": "town_guard", "pos": [31, 17]}]
+    }
+  ],
+  "guides": {
+    "hla_oad": {"npc": "baleni_salavel", "boat": true, "minutes": 240, "routes": {"gnaar_mok": 13}},
+    "gnaar_mok": {"npc": "valveli_arelas", "boat": true, "minutes": 240, "routes": {"hla_oad": 16}},
+    "gulls_rest": {
+      "npc": "darvame_hleran",
+      "routes": {
+        "harrowmead": 18,
+        "caldwick": 35
+      }
+    },
+    "harrowmead": {
+      "npc": "innkeep_pol",
+      "routes": {
+        "gulls_rest": 18,
+        "caldwick": 25
+      }
+    },
+    "caldwick": [
+      {"npc": "lantern_magister", "routes": {"harrowmead": 25}},
+      {"npc": "selvil_sareloth", "mode": "silt_strider", "routes": {"gulls_rest": 35}},
+      {"npc": "masalinie_merian", "mode": "guild", "minutes": 1, "routes": {"caldera": 10}}
+    ],
+    "caldera": {"npc": "emelia_duronia", "mode": "guild", "minutes": 1, "routes": {"caldwick": 10}}
+  },
+  "sanctuaries": {
+    "harrowmead": [26, 26],
+    "caldwick": [26, 19]
+  }
+}
