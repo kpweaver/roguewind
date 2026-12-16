@@ -10,6 +10,33 @@ intentional deviations from the reference ruleset.
 - Game clock runs at the reference timescale (30 game seconds per simulated second). Resting advances whole hours.
 - Only the current map is simulated; other maps are frozen until you return.
 
+## Overland travel
+- The local landscape and surveyed roads are fixed across campaigns. A newly
+  visited chunk rolls wildlife from its biome's weighted list, filtered by
+  creature level. The starting coast caps wildlife at level two.
+- Dungeon interiors roll from the campaign seed and floor ID. Their exterior
+  entrances and the explored floors stay fixed within a campaign.
+
+## Building floors and terrain elevation
+
+The Halfway Tavern and Fort Pelagiad use original floor plans with independent
+map state for exploration, items, doors, and residents. `<` leads up and `>`
+leads down. A round trip returns to the linked landing. The building links
+also work in saves with an older ground-floor layout.
+
+The hillside immediately east of Pelagiad pilots outdoor elevation. The
+surface is at Z 0 and the ledge is at Z +1. The sidebar shows the active level.
+`▲` marks the foot of a ramp and `▼` marks its upper landing. Stand on the
+ramp and walk in the direction shown in the sidebar. The step advances one
+tile horizontally and one level. This follows the layered map approach of
+Dwarf Fortress. [Bay 12 Games feature description](https://www.bay12games.com/dwarves/features.html)
+
+The south and east slopes are continuous bands. Any marked tile on a slope
+connects to the ledge, and unmarked cliff tiles block walking. From above,
+explored surface terrain is drawn faintly through the space around the ledge.
+Sight, combat, and route planning use the active layer. Items and exploration
+persist independently on each layer. Descend either slope to reach the road.
+
 ## Combat
 - Attack wind-up: the reference damage is `min + (max-min) * charge`. The player chooses between **power** swings (charge 1.0, full swing time) and **quick** jabs (charge 0, half the time). NPCs use a random charge with proportional time. Swing time = 1.0 s / weapon speed (`aAttackBaseSeconds`).
 - Attack type (chop/slash/thrust) is always the weapon's best (the reference "always use best attack" option).

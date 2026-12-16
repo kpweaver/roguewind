@@ -534,6 +534,15 @@
 "no_dur": true
 },
 {
+"id": "shrine_passage",
+"name": "Wayshrine Passage",
+"school": "mysticism",
+"cost": 400,
+"kind": "special",
+"no_mag": true,
+"no_dur": true
+},
+{
 "id": "bound_item",
 "name": "Bound Weapon",
 "school": "conjuration",

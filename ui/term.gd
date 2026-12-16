@@ -1,13 +1,13 @@
 class_name Term
 extends RefCounted
-## A character-cell buffer: the whole interface is drawn into this, then the
-## Control paints it with a monospaced system font. No image assets are used.
+## A character-cell buffer shared by the text and bitmap renderers.
 
 var cols: int
 var rows: int
 var ch: PackedStringArray
 var fg: PackedColorArray
 var bg: PackedColorArray
+var text_cells: PackedByteArray
 static var _cache: Dictionary = {}
 
 func _init(c: int, r: int) -> void:
@@ -16,6 +16,7 @@ func _init(c: int, r: int) -> void:
 	ch.resize(c * r)
 	fg.resize(c * r)
 	bg.resize(c * r)
+	text_cells.resize(c * r)
 	clear()
 
 static func col(hex: String) -> Color:
@@ -24,24 +25,26 @@ static func col(hex: String) -> Color:
 	return _cache[hex]
 
 func clear() -> void:
+	text_cells.fill(0)
 	for i: int in cols * rows:
 		ch[i] = " "
 		fg[i] = Color.WHITE
 		bg[i] = Color.BLACK
 
-func put(x: int, y: int, c: String, color: Color, back: Color = Color.BLACK) -> void:
+func put(x: int, y: int, c: String, color: Color, back: Color = Color.BLACK, is_text: bool = false) -> void:
 	if x < 0 or y < 0 or x >= cols or y >= rows:
 		return
 	var i: int = y * cols + x
 	ch[i] = c
 	fg[i] = color
 	bg[i] = back
+	text_cells[i] = int(is_text)
 
-func text(x: int, y: int, s: String, hex: String = "c8c8c8", max_w: int = -1) -> void:
+func text(x: int, y: int, s: String, hex: String = "c8c8c8", max_w: int = -1, back: Color = Color.BLACK) -> void:
 	var color: Color = col(hex)
 	var n: int = s.length() if max_w < 0 else mini(s.length(), max_w)
 	for i: int in n:
-		put(x + i, y, s[i], color)
+		put(x + i, y, s[i], color, back, true)
 
 func fill(x: int, y: int, w: int, h: int, back: Color = Color.BLACK) -> void:
 	for yy: int in range(y, y + h):
@@ -53,7 +56,7 @@ func bar(x: int, y: int, w: int, frac: float, hex: String, label: String) -> voi
 	var c: Color = col(hex)
 	for i: int in w:
 		var chr: String = label[i] if i < label.length() else " "
-		put(x + i, y, chr, Color.WHITE if i < filled else c.lightened(0.3), c.darkened(0.25) if i < filled else c.darkened(0.8))
+		put(x + i, y, chr, Color.WHITE if i < filled else c.lightened(0.3), c.darkened(0.25) if i < filled else c.darkened(0.8), true)
 
 static func wrap(s: String, width: int) -> PackedStringArray:
 	var out: PackedStringArray = []

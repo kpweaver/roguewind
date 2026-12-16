@@ -15,17 +15,18 @@
 "id": "sedge_barrow",
 "name": "Andrano Ancestral Tomb",
 "type": "tomb",
-"x": 50,
+"x": 68,
 "y": 66,
 "levels": 2,
 "table": "tomb",
 "boss": "barrow_king",
 "relic": "barrow_seal",
+"fixed_loot": ["skull_of_llevule_andrano", "dagger_of_judgement"],
 "min_level": 3
 },
 {
 "id": "boar_den",
-"name": "Dry Reed Cave",
+"name": "Cave",
 "type": "cave",
 "x": 70,
 "y": 24,
@@ -45,6 +46,7 @@
 "table": "ruin",
 "boss": "kesh_warden",
 "relic": "resonator",
+"fixed_loot": ["resonator"],
 "min_level": 6
 },
 {
@@ -57,6 +59,7 @@
 "table": "tomb",
 "boss": "pale_shade",
 "relic": "tax_ledger",
+"fixed_loot": ["mentors_ring", "ashes_of_lord_brinne"],
 "min_level": 4
 },
 {
@@ -70,5 +73,18 @@
 "boss": "hollow_herald",
 "relic": "hollow_idol",
 "min_level": 9
+},
+{
+"id": "stonevein_mine",
+"name": "Shulk Egg Mine",
+"type": "cave",
+"x": 60,
+"y": 38,
+"levels": 2,
+"table": "egg_mine",
+"loot_profile": "egg_mine",
+"boss": "bog_strider",
+"relic": "bog_strider_gland",
+"min_level": 3
 }
 ]

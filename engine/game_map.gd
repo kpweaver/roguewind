@@ -3,7 +3,8 @@ extends RefCounted
 ## A single persistent level: terrain, features, items and actors.
 
 enum T { VOID, FLOOR, WALL, DOOR, DOOR_OPEN, WATER, DEEP, GRASS, TREE, SWAMP, ROAD, SAND, ASH, ROCK,
-	DOWN, UP, CAVE_FLOOR, CAVE_WALL, BRASS_FLOOR, BRASS_WALL, SHRINE_FLOOR, SHRINE_WALL, REEDS, BRIDGE, LAVA, WOOD_WALL, PLANK }
+	DOWN, UP, CAVE_FLOOR, CAVE_WALL, BRASS_FLOOR, BRASS_WALL, SHRINE_FLOOR, SHRINE_WALL, REEDS, BRIDGE, LAVA, WOOD_WALL, PLANK,
+	SNOW, FIELD, HIGHROAD, TRAIL, RAMP_UP, RAMP_DOWN }
 
 ## glyph, colour, walkable, transparent, move cost multiplier
 const INFO: Dictionary = {
@@ -12,7 +13,7 @@ const INFO: Dictionary = {
 	T.DOOR_OPEN: ["'", "c08040", true, true, 1.0], T.WATER: ["~", "4a90d0", true, true, 2.0],
 	T.DEEP: ["~", "2050a0", false, true, 1.0], T.GRASS: ["\"", "5a9a48", true, true, 1.0],
 	T.TREE: ["T", "2f7a3a", false, false, 1.0], T.SWAMP: [",", "6a7a3a", true, true, 1.5],
-	T.ROAD: [".", "c0a070", true, true, 1.0], T.SAND: [".", "d8c890", true, true, 1.0],
+	T.ROAD: ["=", "c0a070", true, true, 1.0], T.SAND: [".", "d8c890", true, true, 1.0],
 	T.ASH: [".", "787070", true, true, 1.0], T.ROCK: ["^", "807868", false, false, 1.0],
 	T.DOWN: [">", "ffffff", true, true, 1.0], T.UP: ["<", "ffffff", true, true, 1.0],
 	T.CAVE_FLOOR: [".", "7a6a58", true, true, 1.0], T.CAVE_WALL: ["#", "5a4a3a", false, false, 1.0],
@@ -20,7 +21,10 @@ const INFO: Dictionary = {
 	T.SHRINE_FLOOR: [".", "804060", true, true, 1.0], T.SHRINE_WALL: ["#", "a03050", false, false, 1.0],
 	T.REEDS: ["|", "8aa850", true, false, 1.5], T.BRIDGE: ["=", "a07040", true, true, 1.0],
 	T.LAVA: ["~", "ff5010", false, true, 1.0], T.WOOD_WALL: ["#", "a07848", false, false, 1.0],
-	T.PLANK: [".", "b08858", true, true, 1.0]}
+	T.PLANK: [".", "b08858", true, true, 1.0],
+	T.SNOW: ["*", "b8d9ee", true, true, 1.4], T.FIELD: [";", "c1b875", true, true, 1.15],
+	T.HIGHROAD: ["=", "d1ae79", true, true, 1.0], T.TRAIL: [".", "958969", true, true, 1.0],
+	T.RAMP_UP: ["▲", "dfc999", true, true, 1.0], T.RAMP_DOWN: ["▼", "dfc999", true, true, 1.0]}
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0),
 	Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
@@ -86,7 +90,10 @@ func actor_at(x: int, y: int) -> Actor:
 	return null
 
 func feature_at(x: int, y: int) -> Dictionary:
-	return features.get(idx(x, y), {})
+	if not inb(x, y):
+		return {}
+	var feature: Dictionary = features.get(idx(x, y), {})
+	return {} if feature.get("hidden", false) else feature
 
 func items_at(x: int, y: int) -> Array:
 	return items.get(idx(x, y), [])
@@ -95,11 +102,7 @@ func add_item(x: int, y: int, it: Item) -> void:
 	var k: int = idx(x, y)
 	if not items.has(k):
 		items[k] = []
-	for o: Item in items[k]:
-		if o.can_stack_with(it):
-			o.count += it.count
-			return
-	(items[k] as Array).append(it)
+	Item.add_to_stacks(items[k], it)
 
 func take_item(x: int, y: int, it: Item) -> void:
 	var k: int = idx(x, y)
@@ -360,7 +363,9 @@ static func from_dict(o: Dictionary) -> GameMap:
 				arr2.append(Item.from_dict(io))
 			f["items"] = arr2
 		m.features[int(k)] = f
+	var retired_npcs: Array = DB.meta.get("retired_npcs", [])
 	for ao: Dictionary in o["actors"]:
-		m.actors.append(Actor.from_dict(ao))
+		if ao["kind"] != "npc" or not retired_npcs.has(ao["def_id"]):
+			m.actors.append(Actor.from_dict(ao))
 	m.labels = o["labels"]
 	return m

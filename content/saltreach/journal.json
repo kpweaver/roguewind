@@ -1,3 +1,39 @@
 [
-{"id": "demo_errand", "name": "The Fisher's Message (demo)", "entries": [{"index": 10, "text": "A fisher by the docks asked me to carry a message to the trader at the tradehouse: the nets are late, hold the order a week."}, {"index": 20, "text": "The trader agreed to hold the order. I should tell the fisher."}, {"index": 100, "text": "The fisher paid me 25 gold for carrying the message.", "finished": true}]}
+{
+"id": "mv_deadtaxman",
+"name": "Death of a Taxman",
+"entries": [
+{"index": 10, "text": "I found a corpse while traveling near Seyda Neen. It seems to be the corpse of one Processus Vitellius, based on some items found on his body. He is carrying a parchment with what look like tax records. He also had 200 gold on his body, probably taxes he'd collected."},
+{"index": 20, "text": "I've spoken to Socucius Ergalla in Seyda Neen about Processus Vitellius. Socucius wants to know if I found the tax money he'd collected on the corpse."},
+{"index": 30, "text": "I've told Socucius the truth about the 200 gold in tax money I found on the corpse of Processus."},
+{"index": 40, "text": "I decided to keep the truth about the 200 gold I found on Processus to myself. Socucius was disappointed that the money had been lost, and saddened by the death of his tax collector. He thanked me for letting him know what had happened.", "finished": true},
+{"index": 45, "text": "Socucius wasn't happy to hear I no longer had the 200 gold that were on the corpse. He's told me I should return when I have the money."},
+{"index": 46, "text": "I've been able to get 200 gold to replace the money on Processus' corpse, and I've brought it to Socucius Ergalla."},
+{"index": 48, "text": "He seemed impressed with my honesty, but confused as to why someone would murder Processus but not take his money. If I can find out who has done this, and execute the murderer, Socucius has promised to pay me 500 gold."},
+{"index": 50, "text": "I've asked around town about the murder of Processus Vitellius. It seems he wasn't a popular person in general, which is no surprise, considering he was a tax collector. Some have suggested I speak with Thavere Vedrano, the lighthouse keeper, as she seemed to have some relationship with him."},
+{"index": 60, "text": "Thavere Vedrano has mentioned to me an argument that Processus had been having with Foryn Gilnith. Apparently, there was some disagreement about the amount of money Gilnith owed, and how much he had really been making with his fishing."},
+{"index": 70, "text": "Gilnith killed Processus, of this there is no doubt. He admits to it openly, and seems not in the least bit ashamed of it. Gilnith contends that Processus was corrupt, as are all the employees in the Census and Excise Office. He claims that Processus was attempting to gouge him on the taxes that were levied, and was taking a cut for himself, spending it on new jewelry and the like."},
+{"index": 80, "text": "I believe Gilnith's story, and have decided to keep this knowledge to myself. Perhaps Processus was a corrupt man, perhaps not. It does not seem a good business to become more involved in.", "finished": true},
+{"index": 85, "text": "I simply can't believe Gilnith's story, and even if it were true, it is no excuse for murder."},
+{"index": 90, "text": "I brought the ring I found on Gilnith's body to Thavere Vedrano in the lighthouse. She was grateful to have something to remember her lover by, and thanked me by giving me two potions of healing."},
+{"index": 100, "text": "After killing Gilnith, I reported my findings to the Census and Excise Office. Socucius seemed pleased to see Processus' murder avenged, and he paid me as promised.", "finished": true}
+]
+},
+{
+"id": "bell_ring", "name": "Fargoth's Missing Ring",
+"entries": [
+  {"index": 10, "text": "Fargoth lost his brass ring while helping unload freight. The watch put the loose items in a box in the Census and Excise Warehouse."},
+  {"index": 100, "text": "I returned the brass ring to Fargoth. He gave me a travel scroll in thanks.", "finished": true}
+]
+},
+{
+"id": "beacon_oil", "name": "A Light Below the Waterline",
+"entries": [
+  {"index": 10, "text": "Hrisskar Flat-Foot asked me to watch the south shore from the lighthouse after dark. Beacon oil has been going missing."},
+  {"index": 20, "text": "From the lookout I saw a blue flame under the south tide gauge, east of Vodunius Nuccius' house. A hatch swung open just above the water."},
+  {"index": 30, "text": "A sealed tin of beacon oil was hidden under the tide gauge. I can bring it to Hrisskar or ask Fargoth about the spare lamp."},
+  {"index": 100, "text": "I brought the missing oil to Hrisskar. He paid me and said he'd see it returned to the lighthouse.", "finished": true},
+  {"index": 110, "text": "Fargoth had been lighting the tide gauge for small boats the main beacon couldn't reach. I handed over the tin so he could ask Thavere about a second lamp.", "finished": true}
+]
+}
 ]

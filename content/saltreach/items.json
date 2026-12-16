@@ -1710,6 +1710,17 @@
 "value": 1
 },
 {
+"id": "kresh_fiber",
+"name": "Kresh Fiber",
+"type": "ingredient",
+"effects": [
+{"eff": "fortify_attribute", "arg": "per"},
+{"eff": "drain_attribute", "arg": "spd"}
+],
+"weight": 0.1,
+"value": 1
+},
+{
 "id": "saltcap",
 "name": "Violet Coprinus",
 "type": "ingredient",
@@ -2502,7 +2513,8 @@
 {
 "id": "pearl",
 "name": "Pearl",
-"type": "misc",
+"type": "ingredient",
+"effects": [{"eff": "drain_attribute", "arg": "agi"}, {"eff": "dispel"}, {"eff": "resist_disease"}],
 "value": 100,
 "weight": 0.1,
 "color": "f0f0ff"
@@ -2557,6 +2569,47 @@
 "quest": true
 },
 {
+"id": "seyda_neen_tax_record",
+"name": "Tax Record",
+"type": "misc",
+"value": 1,
+"weight": 0.1,
+"quest": true
+},
+{
+"id": "bell_ring",
+"name": "Fargoth's Brass Ring",
+"type": "misc",
+"value": 12,
+"weight": 0.1,
+"quest": true
+},
+{
+"id": "beacon_oil",
+"name": "Sealed Beacon Oil Tin",
+"type": "misc",
+"value": 28,
+"weight": 2,
+"quest": true
+},
+{
+"id": "scroll_wayshrine",
+"name": "Scroll of Wayshrine Passage",
+"type": "scroll",
+"value": 42,
+"weight": 0.1,
+"effects": [{"eff": "shrine_passage"}]
+},
+{
+"id": "processus_ring",
+"name": "Processus Vitellius' Ring",
+"type": "clothing",
+"slot": "ring",
+"value": 240,
+"weight": 0.1,
+"quest": true
+},
+{
 "id": "sealed_letter",
 "name": "Sealed Orders",
 "type": "misc",
@@ -2589,6 +2642,37 @@
 "value": 1,
 "weight": 0.1
 },
+{"id": "ampoule_pod", "name": "Ampoule Pod", "type": "ingredient", "effects": [{"eff": "paralyze"}, {"eff": "detect_life"}, {"eff": "drain_attribute", "arg": "wil"}], "weight": 0.1, "value": 2},
+{"id": "ash_yam", "name": "Ash Yam", "type": "ingredient", "effects": [{"eff": "fortify_attribute", "arg": "int"}, {"eff": "fortify_attribute", "arg": "str"}, {"eff": "resist_disease"}], "weight": 0.5, "value": 1},
+{"id": "bittergreen_petals", "name": "Bittergreen Petals", "type": "ingredient", "effects": [{"eff": "invisibility"}, {"eff": "drain_attribute", "arg": "end"}], "weight": 0.1, "value": 5},
+{"id": "black_anther", "name": "Black Anther", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "agi"}, {"eff": "resist_fire"}, {"eff": "drain_attribute", "arg": "end"}, {"eff": "light"}], "weight": 0.1, "value": 2},
+{"id": "black_lichen", "name": "Black Lichen", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "str"}, {"eff": "resist_frost"}, {"eff": "drain_attribute", "arg": "spd"}, {"eff": "cure_poison"}], "weight": 0.1, "value": 2},
+{"id": "bunglers_bane", "name": "Bungler's Bane", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "spd"}, {"eff": "drain_attribute", "arg": "end"}, {"eff": "dispel"}, {"eff": "drain_attribute", "arg": "str"}], "weight": 0.5, "value": 1},
+{"id": "coda_flower", "name": "Coda Flower", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "per"}, {"eff": "drain_attribute", "arg": "int"}, {"eff": "drain_health"}], "weight": 0.1, "value": 23},
+{"id": "comberry", "name": "Comberry", "type": "ingredient", "effects": [{"eff": "drain_fatigue"}, {"eff": "restore_magicka"}], "weight": 0.1, "value": 2},
+{"id": "corkbulb_root", "name": "Corkbulb Root", "type": "ingredient", "effects": [{"eff": "restore_health"}, {"eff": "fortify_attribute", "arg": "luc"}], "weight": 0.1, "value": 5},
+{"id": "gold_kanet", "name": "Gold Kanet", "type": "ingredient", "effects": [{"eff": "drain_health"}, {"eff": "burden"}, {"eff": "drain_attribute", "arg": "luc"}], "weight": 0.1, "value": 5},
+{"id": "green_lichen", "name": "Green Lichen", "type": "ingredient", "effects": [{"eff": "fortify_attribute", "arg": "per"}, {"eff": "cure_disease"}, {"eff": "drain_attribute", "arg": "str"}, {"eff": "drain_health"}], "weight": 0.1, "value": 1},
+{"id": "hackle_lo_leaf", "name": "Hackle-Lo Leaf", "type": "ingredient", "effects": [{"eff": "restore_fatigue"}, {"eff": "paralyze"}], "weight": 0.1, "value": 30},
+{"id": "heather", "name": "Heather", "type": "ingredient", "effects": [{"eff": "feather"}, {"eff": "drain_attribute", "arg": "spd"}, {"eff": "drain_attribute", "arg": "per"}], "weight": 0.1, "value": 1},
+{"id": "hypha_facia", "name": "Hypha Facia", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "luc"}, {"eff": "drain_attribute", "arg": "agi"}, {"eff": "drain_fatigue"}], "weight": 0.1, "value": 1},
+{"id": "red_lichen", "name": "Red Lichen", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "spd"}, {"eff": "light"}, {"eff": "cure_disease"}], "weight": 0.1, "value": 25},
+{"id": "rolands_tear", "name": "Roland's Tear", "type": "ingredient", "effects": [{"eff": "drain_health"}, {"eff": "burden"}, {"eff": "drain_attribute", "arg": "luc"}], "weight": 0.1, "value": 5},
+{"id": "roobrush", "name": "Roobrush", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "wil"}, {"eff": "fortify_attribute", "arg": "agi"}, {"eff": "drain_health"}, {"eff": "cure_poison"}], "weight": 0.1, "value": 1},
+{"id": "spore_pod", "name": "Spore Pod", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "str"}, {"eff": "drain_fatigue"}, {"eff": "paralyze"}], "weight": 0.1, "value": 1},
+{"id": "stoneflower_petals", "name": "Stoneflower Petals", "type": "ingredient", "effects": [{"eff": "fortify_magicka"}, {"eff": "drain_attribute", "arg": "luc"}, {"eff": "fortify_attribute", "arg": "per"}], "weight": 0.1, "value": 1},
+{"id": "trama_root", "name": "Trama Root", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "spd"}], "weight": 0.1, "value": 10},
+{"id": "wickwheat", "name": "Wickwheat", "type": "ingredient", "effects": [{"eff": "restore_health"}, {"eff": "fortify_attribute", "arg": "wil"}, {"eff": "paralyze"}], "weight": 0.1, "value": 1},
+{"id": "willow_anther", "name": "Willow Anther", "type": "ingredient", "effects": [{"eff": "drain_attribute", "arg": "per"}, {"eff": "cure_disease"}], "weight": 0.1, "value": 10},
+{"id": "skull_of_llevule_andrano", "name": "Skull of Llevule Andrano", "type": "misc", "value": 45, "weight": 1.0, "color": "e0d8ba"},
+{"id": "ashes_of_lord_brinne", "name": "Ashes of Lord Brinne", "type": "misc", "value": 30, "weight": 0.5, "color": "aba3a0"},
+{"id": "dagger_of_judgement", "name": "Dagger of Judgement", "type": "weapon", "skill": "short_blade", "chop": [2, 6], "slash": [3, 6], "thrust": [6, 10], "speed": 2.2, "reach": 1.0, "weight": 2.0, "value": 140, "health": 230, "ench_cap": 7},
+{"id": "mentors_ring", "name": "Mentor's Ring", "type": "clothing", "slot": "ring", "weight": 0.1, "value": 220, "ench_cap": 10, "glyph": "=",
+ "ench": {"mode": "use", "cost": 8, "max_charge": 24, "points": 10, "effects": [
+  {"eff": "fortify_attribute", "arg": "int", "min": 7, "max": 7, "dur": 60},
+  {"eff": "fortify_attribute", "arg": "wil", "min": 7, "max": 7, "dur": 60}
+ ]}},
+{"id": "large_kwama_egg", "name": "Large Kwama Egg", "type": "ingredient", "effects": [{"eff": "restore_fatigue"}, {"eff": "paralyze"}, {"eff": "fortify_health"}], "weight": 2.0, "value": 2},
 {
 "id": "gold",
 "name": "Gold",

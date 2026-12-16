@@ -195,11 +195,7 @@ func resist(elem: String) -> float:
 
 # ---------------------------------------------------------------- inventory
 func add_item(it: Item) -> void:
-	for o: Item in inv:
-		if o.can_stack_with(it):
-			o.count += it.count
-			return
-	inv.append(it)
+	Item.add_to_stacks(inv, it)
 
 func find_item(item_id: String) -> Item:
 	for it: Item in inv:

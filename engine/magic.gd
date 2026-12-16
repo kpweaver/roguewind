@@ -146,6 +146,10 @@ static func apply_effect(g: Game, caster: Actor, target: Actor, e: Dictionary, s
 			elif caster.is_player:
 				g.travel(str(g.anchor["map"]), "", Vector2i(int(g.anchor["x"]), int(g.anchor["y"])))
 			return
+		"shrine_passage":
+			if caster.is_player:
+				g.shrine_passage()
+			return
 	if target == null or target.dead:
 		return
 	var harmful: bool = ed.get("harmful", false)

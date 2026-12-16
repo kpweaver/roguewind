@@ -35,8 +35,8 @@
 "giver": "covenant_marshal",
 "faction": "iron_covenant",
 "rank": 0,
-"title": "Dry Reed Cave",
-"offer": "An alit in Dry Reed Cave is driving kagouti toward Pelagiad. Kill it before more settlers are mauled.",
+"title": "Wildlife near Pelagiad",
+"offer": "An alit in a cave east of Pelagiad is driving kagouti toward Pelagiad. Kill it before more settlers are mauled.",
 "type": "kill",
 "target": "reed_stalker",
 "dungeon": "boar_den",
@@ -59,23 +59,6 @@
 "rep": 20,
 "items": [
 "steel_greatsword"
-]
-},
-{
-"id": "q_ledger",
-"giver": "quiet_sela",
-"faction": "quiet_hand",
-"rank": 0,
-"title": "The Census Ledger",
-"offer": "A Census and Excise ledger was hidden in Samarys Ancestral Tomb. The Guild wants it before House Hlaalu does.",
-"type": "fetch",
-"target": "tax_ledger",
-"dungeon": "wight_barrow",
-"done": "Excellent. Names, assessments, bribes\u2014this ledger is worth more than gold to the Guild.",
-"gold": 200,
-"rep": 10,
-"items": [
-"lockpick_fine"
 ]
 },
 {
